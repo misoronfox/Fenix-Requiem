@@ -4,10 +4,12 @@ extends Node2D
 const LevelScript := preload("res://scripts/level.gd")
 const PlayerScript := preload("res://scripts/player.gd")
 const HudScript := preload("res://scripts/hud.gd")
+const CodaScript := preload("res://scripts/coda.gd")
 
 var level: Node2D
 var player: CharacterBody2D
 var hud: Control
+var coda: Node
 var current := 0
 
 
@@ -17,6 +19,8 @@ func _ready() -> void:
 	add_child(layer)
 	hud = HudScript.new()
 	layer.add_child(hud)
+	coda = CodaScript.new()
+	add_child(coda)
 	load_level(0)
 
 
@@ -33,6 +37,7 @@ func load_level(index: int) -> void:
 	player.position = spawn
 	level.add_child(player)
 	level.player = player
+	coda.observe(player, level)
 	player.died.connect(_on_player_died)
 	level.exit_reached.connect(_on_exit_reached)
 

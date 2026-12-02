@@ -13,7 +13,16 @@ var slow_max := 2.5          # segundos de "Tempo Lento" disponibles
 var slow_energy := 2.5
 var echoes := 0              # monedas de oro del submundo (moneda de mejora)
 var combo := 0
-var abilities := {"double_jump": false}
+var abilities := {
+	"double_jump": false,
+	"detonation": false,
+	"tactical_headphones": false,
+	"propulsor_boots": false,
+	"reinforced_suit": false,
+	"resonant_dagger": false,
+	"fireproof_bracers": false,
+	"phoenix_overload": false,
+}
 var near_altar := false
 
 const UPGRADES := {
@@ -30,6 +39,9 @@ func _ready() -> void:
 	_bind("attack", [KEY_J, KEY_Z])
 	_bind("heavy", [KEY_K, KEY_X])
 	_bind("slow", [KEY_L, KEY_SHIFT])
+	_bind("dash", [KEY_Q])
+	_bind("detonation", [KEY_E])
+	_bind("ultimate", [KEY_R])
 	_bind("buy_1", [KEY_1])
 	_bind("buy_2", [KEY_2])
 	_bind("buy_3", [KEY_3])
@@ -53,6 +65,15 @@ func register_grade(grade: int) -> void:
 	stats_changed.emit()
 
 
+## Cuatro niveles de adrenalina, uno por cada tres golpes ritmicos encadenados.
+func adrenaline_level() -> int:
+	return mini(int(combo / 3.0), 4)
+
+
+func is_max_adrenaline() -> bool:
+	return adrenaline_level() >= 4
+
+
 func add_echoes(amount: int) -> void:
 	echoes += amount
 	stats_changed.emit()
@@ -60,7 +81,10 @@ func add_echoes(amount: int) -> void:
 
 func damage_player(amount: int) -> void:
 	hp = max(hp - amount, 0)
-	combo = 0
+	if abilities.reinforced_suit:
+		combo = maxi(combo - 3, 0)
+	else:
+		combo = 0
 	stats_changed.emit()
 
 

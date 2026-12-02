@@ -1,5 +1,5 @@
 extends Control
-## HUD: vida, energía de Tempo Lento, oro, combo y la barra de ritmo.
+## HUD: vida, Tempo, recursos del kit Fenix, oro, combo y barra de ritmo.
 
 var grade_text := ""
 var grade_color := Color.WHITE
@@ -53,11 +53,28 @@ func _draw() -> void:
 	draw_rect(Rect2(8, 18, 102, 5), Color("#0b0a12"))
 	draw_rect(Rect2(9, 19, 100.0 * GameState.slow_energy / GameState.slow_max, 3), Color("#4ff0ff"))
 	_text(Vector2(8, 34), "Oro: %d" % GameState.echoes, 10, Color("#4ff0ff"))
+	_text(Vector2(8, 46), "Adrenalina", 8, Color("#ffd23f"))
+	for level in 4:
+		var active := level < GameState.adrenaline_level()
+		draw_rect(Rect2(67 + level * 11, 39, 9, 5), Color("#ff8a3d") if active else Color("#302638"))
 	_text(Vector2(vw - 208, 16), level_name, 10, Color("#f2f2f2"), HORIZONTAL_ALIGNMENT_RIGHT, 200)
 	if Conductor.speed < 1.0:
-		_text(Vector2(8, 46), "TEMPO LENTO", 10, Color("#4ff0ff"))
+		_text(Vector2(8, 70), "TEMPO LENTO", 8, Color("#4ff0ff"))
 	if GameState.combo > 1:
 		_text(Vector2(vw - 208, 32), "Combo x%d" % GameState.combo, 12, Color("#ffd23f"), HORIZONTAL_ALIGNMENT_RIGHT, 200)
+	var player := get_tree().get_first_node_in_group("player")
+	if player and player.has_method("get_combat_resources"):
+		var resources: Dictionary = player.get_combat_resources()
+		var ultimate_ratio: float = resources.ultimate / resources.ultimate_max
+		_text(Vector2(vw - 208, 46), "[R] Fenix %d%%" % int(ultimate_ratio * 100.0), 9, Color("#ff8a3d"), HORIZONTAL_ALIGNMENT_RIGHT, 200)
+		draw_rect(Rect2(vw - 108, 49, 100, 3), Color("#0b0a12"))
+		draw_rect(Rect2(vw - 107, 50, 98.0 * ultimate_ratio, 1), Color("#ff8a3d"))
+		if resources.detonation_unlocked:
+			var detonation_ratio: float = resources.detonation / resources.detonation_max
+			_text(Vector2(vw - 208, 59), "[E] Detonacion %d%%" % int(detonation_ratio * 100.0), 9, Color("#ffd23f"), HORIZONTAL_ALIGNMENT_RIGHT, 200)
+		else:
+			_text(Vector2(vw - 208, 59), "[E] Detonacion bloqueada", 8, Color("#7a7a8c"), HORIZONTAL_ALIGNMENT_RIGHT, 200)
+	_text(Vector2(8, 58), "[J] Combo  [Q] Emboscada", 8, Color("#f2f2f2"))
 
 	# Barra de ritmo: los pulsos se acercan al centro desde ambos lados
 	var cx := vw * 0.5
@@ -80,7 +97,7 @@ func _draw() -> void:
 	if grade_timer > 0.0:
 		_text(Vector2(cx - 100, by - 14), grade_text, 12, Color(grade_color, grade_timer / 0.6), HORIZONTAL_ALIGNMENT_CENTER, 200)
 	if msg_timer > 0.0:
-		_text(Vector2(cx - 220, 64), msg, 11, Color(1, 1, 1, minf(msg_timer, 1.0)), HORIZONTAL_ALIGNMENT_CENTER, 440)
+		_text(Vector2(cx - 220, 72), msg, 11, Color(1, 1, 1, minf(msg_timer, 1.0)), HORIZONTAL_ALIGNMENT_CENTER, 440)
 
 	# Menú del armero (componente ARPG)
 	if GameState.near_altar:

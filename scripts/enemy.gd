@@ -97,6 +97,13 @@ func _draw() -> void:
 	var f := dir
 	var base := Color("#f2f2f2") if flash else Color("#22222c")
 	var glow := state == State.WINDUP
+	if is_in_group("coda_priority"):
+		var marker_pulse := 1.0 - Conductor.beat_phase()
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(-4, -27 - marker_pulse * 2.0),
+			Vector2(4, -27 - marker_pulse * 2.0),
+			Vector2(0, -21 - marker_pulse * 2.0),
+		]), Color("#4ff0ff", 0.65 + marker_pulse * 0.35))
 	draw_rect(Rect2(-6, -2, 12, 12), base)                        # traje oscuro
 	draw_rect(Rect2(-1, -2, 2, 4), Color("#c0c0c8"))              # camisa
 	draw_rect(Rect2(-5, -10, 10, 8), Color("#0e0e14"))            # máscara ninja

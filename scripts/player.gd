@@ -1,22 +1,65 @@
 extends CharacterBody2D
-## La Agente: movimiento de plataformas + combate cuerpo a cuerpo al ritmo.
+## Agente Fenix: kit definido en el documento de diseno.
+##
+## INTEGRACION
+## - Arremetida Ritmica (J/Z): combo corto de tres golpes. GOOD y PERFECT
+##   mantienen una cadencia mas rapida, aumentan el dano y cargan habilidades.
+## - Emboscada Ignea (Q): avance corto, salto y patada con dano y knockback.
+##   `upgrade_ember_dash()` aplica la futura mejora de Botas con Propulsores.
+## - Detonacion Fenix (E): ataque radial. Empieza bloqueada y se habilita con
+##   `unlock_detonation()` cuando muera el primer minijefe.
+## - Fenix Ascendente (R): ultimate base que alcanza a los enemigos en pantalla.
+## - Tras 3 segundos inmovil, el placeholder baila al pulso de la cancion.
+## - `unlock_progression_reward(id)` conecta todas las recompensas por acto:
+##   tactical_headphones, propulsor_boots, reinforced_suit, resonant_dagger,
+##   fireproof_bracers y phoenix_overload.
+##
+## El mapa actual no necesita cambios. Los jefes futuros solo deben llamar las
+## APIs anteriores. El dibujo procedural es un placeholder reemplazable por
+## sprites definitivos sin modificar este controlador.
 
 signal died
+signal combat_resources_changed
+signal ability_unlocked(ability: String)
 
 const SPEED := 110.0
 const JUMP_VELOCITY := -330.0
 const GRAVITY := 900.0
-const ATTACK_RANGE := 28.0
+const MAX_FALL_SPEED := 500.0
+const ATTACK_RANGE := 30.0
 const SLOW_SPEED := 0.6
+const DASH_SPEED := 255.0
+const DASH_DURATION := 0.22
+const DETONATION_RADIUS := 72.0
+const DETONATION_MAX := 100.0
+const ULTIMATE_MAX := 100.0
+const DANCE_DELAY := 3.0
+const MAX_ADRENALINE_LEVEL := 4
+const RESIDUAL_SPARK_DURATION := 1.8
 
 var facing := 1
 var jumps_left := 1
 var attack_cd := 0.0
 var attack_anim := 0.0
-var attack_heavy := false
-var attack_grade := 0
+var attack_grade := Conductor.Grade.MISS
+var combo_step := 0
+var combo_window := 0.0
 var hurt_cd := 0.0
+var action_lock := 0.0
+var dash_timer := 0.0
+var dash_cooldown := 0.0
+var dash_hits: Dictionary = {}
+var detonation_charge := 0.0
+var ultimate_charge := 0.0
+var detonation_fx := 0.0
+var ultimate_fx := 0.0
+var idle_time := 0.0
+var is_dancing := false
+var anim_time := 0.0
 var is_dead := false
+var _detonation_ready_announced := false
+var _ultimate_ready_announced := false
+var residual_sparks: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -29,100 +72,466 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var real_delta := delta / maxf(Engine.time_scale, 0.01)
+	anim_time += real_delta
+	_update_timers(delta, real_delta)
+	_process_residual_sparks(real_delta)
 	if is_dead:
+		_apply_gravity(delta)
+		move_and_slide()
+		queue_redraw()
 		return
-	# Gravedad y saltos (el doble salto se desbloquea con un ítem del mapa)
-	if is_on_floor():
-		jumps_left = 2 if GameState.abilities.double_jump else 1
+
+	_update_tempo(real_delta)
+	if dash_timer > 0.0:
+		_process_ember_dash()
 	else:
-		velocity.y = minf(velocity.y + GRAVITY * delta, 500.0)
-	if Input.is_action_just_pressed("jump") and jumps_left > 0:
-		velocity.y = JUMP_VELOCITY
-		jumps_left -= 1
+		_process_movement(delta)
+		_process_combat_input()
 
-	var dir := Input.get_axis("move_left", "move_right")
-	velocity.x = dir * SPEED
-	if dir != 0.0:
-		facing = 1 if dir > 0.0 else -1
+	move_and_slide()
+	_update_idle_dance(delta)
+	queue_redraw()
 
-	# Combate
+
+func _update_timers(delta: float, real_delta: float) -> void:
 	attack_cd = maxf(attack_cd - delta, 0.0)
 	attack_anim = maxf(attack_anim - delta, 0.0)
+	combo_window = maxf(combo_window - delta, 0.0)
 	hurt_cd = maxf(hurt_cd - delta, 0.0)
-	if attack_cd <= 0.0:
-		if Input.is_action_just_pressed("attack"):
-			_attack(false)
-		elif Input.is_action_just_pressed("heavy"):
-			_attack(true)
+	action_lock = maxf(action_lock - delta, 0.0)
+	dash_timer = maxf(dash_timer - delta, 0.0)
+	dash_cooldown = maxf(dash_cooldown - real_delta, 0.0)
+	detonation_fx = maxf(detonation_fx - real_delta, 0.0)
+	ultimate_fx = maxf(ultimate_fx - real_delta, 0.0)
+	if combo_window <= 0.0 and attack_anim <= 0.0:
+		combo_step = 0
 
-	# Tempo Lento: ralentiza música y mundo mientras haya energía
-	var real_delta := delta / Engine.time_scale
-	var slowing := Input.is_action_pressed("slow") and GameState.slow_energy > 0.0
+
+func _update_tempo(real_delta: float) -> void:
+	var slowing := Input.is_action_pressed("slow") and GameState.slow_energy > 0.0 and action_lock <= 0.0
 	if slowing:
 		GameState.slow_energy = maxf(GameState.slow_energy - real_delta, 0.0)
 	else:
 		GameState.slow_energy = minf(GameState.slow_energy + real_delta * 0.25, GameState.slow_max)
-	Conductor.set_speed(SLOW_SPEED if slowing else 1.0)
-
-	move_and_slide()
-	queue_redraw()
+	Conductor.set_speed(SLOW_SPEED if slowing else _dynamic_music_speed())
 
 
-func _attack(heavy: bool) -> void:
-	var grade: int = Conductor.evaluate(GameState.timing_bonus)
-	GameState.register_grade(grade)
-	var mult: float = [0.5, 1.0, 1.5][grade]
-	var combo_mult := 1.0 + minf(GameState.combo, 20) * 0.05
-	var dmg := GameState.damage * mult * combo_mult
-	if heavy:
-		dmg *= 2.0
-		# Golpe pesado acertado en el primer tiempo del compás: remate x1.5 extra
-		if grade != Conductor.Grade.MISS and Conductor.nearest_beat() % 4 == 0:
-			dmg *= 1.5
-	for e in get_tree().get_nodes_in_group("enemies"):
-		var d: Vector2 = e.global_position - global_position
-		var in_front := signf(d.x) == facing or absf(d.x) < 6.0
-		if in_front and absf(d.x) <= ATTACK_RANGE and absf(d.y) < 22.0:
-			e.hit(dmg, facing, heavy)
-	attack_cd = 0.45 if heavy else 0.2
-	attack_anim = 0.14
-	attack_heavy = heavy
-	attack_grade = grade
+func _dynamic_music_speed() -> float:
+	if not GameState.abilities.tactical_headphones:
+		return 1.0
+	return 1.0 + GameState.adrenaline_level() * 0.025
+
+
+func _process_movement(delta: float) -> void:
+	if not is_on_floor():
+		_apply_gravity(delta)
+	else:
+		jumps_left = 2 if GameState.abilities.double_jump else 1
+
+	var direction := 0.0 if action_lock > 0.0 else Input.get_axis("move_left", "move_right")
+	velocity.x = move_toward(velocity.x, direction * SPEED, 900.0 * delta)
+	if direction != 0.0:
+		facing = 1 if direction > 0.0 else -1
+	if action_lock <= 0.0 and Input.is_action_just_pressed("jump") and jumps_left > 0:
+		velocity.y = JUMP_VELOCITY
+		jumps_left -= 1
+
+
+func _apply_gravity(delta: float) -> void:
+	velocity.y = minf(velocity.y + GRAVITY * delta, MAX_FALL_SPEED)
+
+
+func _process_combat_input() -> void:
+	if action_lock > 0.0:
+		return
+	if Input.is_action_just_pressed("attack") and attack_cd <= 0.0:
+		_start_rhythmic_attack()
+	elif Input.is_action_just_pressed("dash") and dash_cooldown <= 0.0:
+		_start_ember_dash()
+	elif Input.is_action_just_pressed("detonation"):
+		_try_detonation()
+	elif Input.is_action_just_pressed("ultimate"):
+		_try_phoenix_rising()
+
+
+## Arremetida Ritmica: combo de tres golpes alimentado por el beat.
+func _start_rhythmic_attack() -> void:
+	combo_step = combo_step % 3 + 1 if combo_window > 0.0 else 1
+	attack_grade = Conductor.evaluate(GameState.timing_bonus)
+	GameState.register_grade(attack_grade)
+	var rhythm_multiplier: float = [0.65, 1.0, 1.5][attack_grade]
+	var step_multiplier: float = [1.0, 1.12, 1.35][combo_step - 1]
+	var combo_multiplier := 1.0 + minf(GameState.combo, 20) * 0.04
+	var damage := GameState.damage * rhythm_multiplier * step_multiplier * combo_multiplier * _progression_damage_multiplier()
+	var hits := _hit_enemies_in_front(ATTACK_RANGE + combo_step * 2.0, damage, combo_step == 3)
+	if GameState.abilities.resonant_dagger and attack_grade != Conductor.Grade.MISS:
+		hits += _resonant_dagger_wave(damage * 0.45)
+	if hits > 0:
+		_gain_combat_charge(hits, attack_grade)
+		if GameState.abilities.phoenix_overload and GameState.is_max_adrenaline():
+			_spawn_residual_spark(global_position + Vector2(facing * 22.0, 0))
+	if (
+		GameState.abilities.phoenix_overload
+		and GameState.is_max_adrenaline()
+		and combo_step == 3
+		and attack_grade == Conductor.Grade.PERFECT
+	):
+		_coda_support_pulse()
+	# Coda estabiliza el flujo cuando los Audifonos Tacticos estan mejorados.
+	combo_window = 0.58 + (GameState.adrenaline_level() * 0.045 if GameState.abilities.tactical_headphones else 0.0)
+	attack_cd = [0.24, 0.17, 0.12][attack_grade]
+	attack_anim = 0.16
+	action_lock = minf(attack_cd, 0.13)
+
+
+func _progression_damage_multiplier() -> float:
+	var multiplier := 1.0
+	if GameState.abilities.tactical_headphones:
+		multiplier += GameState.adrenaline_level() * 0.05
+	if GameState.abilities.resonant_dagger:
+		multiplier += 0.25
+	return multiplier
+
+
+## Emboscada Ignea: dash ofensivo corto; la mejora futura extiende el recorrido.
+func _start_ember_dash() -> void:
+	attack_grade = Conductor.evaluate(GameState.timing_bonus)
+	GameState.register_grade(attack_grade)
+	dash_timer = 0.34 if GameState.abilities.propulsor_boots else DASH_DURATION
+	dash_cooldown = 0.65
+	action_lock = dash_timer
+	dash_hits.clear()
+	velocity.y = minf(velocity.y, -125.0)
+	GameState.message.emit("EMBOSCADA IGNEA")
+
+
+func _process_ember_dash() -> void:
+	var speed := 355.0 if GameState.abilities.propulsor_boots else DASH_SPEED
+	velocity.x = facing * speed
+	velocity.y = minf(velocity.y, 70.0)
+	var damage_multiplier := 1.65 if GameState.abilities.propulsor_boots else 1.25
+	var rhythm_multiplier: float = [0.8, 1.0, 1.35][attack_grade]
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(enemy) or dash_hits.has(enemy):
+			continue
+		var offset: Vector2 = enemy.global_position - global_position
+		if absf(offset.x) <= 24.0 and absf(offset.y) <= 24.0:
+			dash_hits[enemy] = true
+			enemy.hit(GameState.damage * damage_multiplier * rhythm_multiplier, facing, true)
+			_gain_combat_charge(1, attack_grade)
+
+
+func _try_detonation() -> void:
+	if not GameState.abilities.detonation:
+		GameState.message.emit("Coda: Detonacion Fenix aun no esta desbloqueada")
+		return
+	if detonation_charge < DETONATION_MAX:
+		GameState.message.emit("Coda: Detonacion al %d%%" % int(detonation_charge))
+		return
+	_start_detonation()
+
+
+## Detonacion Fenix: limpieza radial de carga intermedia.
+func _start_detonation() -> void:
+	detonation_charge = 0.0
+	_detonation_ready_announced = false
+	detonation_fx = 0.48
+	action_lock = 0.42
+	velocity.x = 0.0
+	var radius := _current_detonation_radius()
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(enemy):
+			continue
+		var offset: Vector2 = enemy.global_position - global_position
+		if offset.length() <= radius:
+			enemy.hit(GameState.damage * 2.4, 1 if offset.x >= 0.0 else -1, true)
+	GameState.message.emit("DETONACION FENIX")
+	combat_resources_changed.emit()
+
+
+func _current_detonation_radius() -> float:
+	return 104.0 if GameState.abilities.fireproof_bracers else DETONATION_RADIUS
+
+
+func _try_phoenix_rising() -> void:
+	if ultimate_charge < ULTIMATE_MAX:
+		GameState.message.emit("Coda: Fenix Ascendente al %d%%" % int(ultimate_charge))
+		return
+	_start_phoenix_rising()
+
+
+## Fenix Ascendente: ultimate base, lento y de alcance practicamente total.
+func _start_phoenix_rising() -> void:
+	ultimate_charge = 0.0
+	_ultimate_ready_announced = false
+	ultimate_fx = 0.9
+	action_lock = 0.82
+	velocity = Vector2.ZERO
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if is_instance_valid(enemy):
+			var direction := 1 if enemy.global_position.x >= global_position.x else -1
+			enemy.hit(GameState.damage * 4.5, direction, true)
+	GameState.message.emit("FENIX ASCENDENTE")
+	combat_resources_changed.emit()
+
+
+func _hit_enemies_in_front(reach: float, damage: float, heavy: bool) -> int:
+	var hit_count := 0
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(enemy):
+			continue
+		var offset: Vector2 = enemy.global_position - global_position
+		var in_front := signf(offset.x) == facing or absf(offset.x) < 6.0
+		if in_front and absf(offset.x) <= reach and absf(offset.y) < 24.0:
+			enemy.hit(damage, facing, heavy)
+			hit_count += 1
+	return hit_count
+
+
+## Onda corta de la Daga Resonante. Su cono alcanza enemigos que quedan detras
+## del blanco principal, por eso puede golpear a varios sin modificar el mapa.
+func _resonant_dagger_wave(damage: float) -> int:
+	var hit_count := 0
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if not is_instance_valid(enemy):
+			continue
+		var offset: Vector2 = enemy.global_position - global_position
+		var in_front := signf(offset.x) == facing or absf(offset.x) < 6.0
+		if in_front and absf(offset.x) <= 58.0 and absf(offset.y) <= 30.0:
+			enemy.hit(damage, facing, false)
+			hit_count += 1
+	return hit_count
+
+
+func _spawn_residual_spark(world_position: Vector2) -> void:
+	residual_sparks.append({
+		"position": world_position,
+		"time": RESIDUAL_SPARK_DURATION,
+		"triggered": false,
+	})
+
+
+func _process_residual_sparks(real_delta: float) -> void:
+	for index in range(residual_sparks.size() - 1, -1, -1):
+		var spark: Dictionary = residual_sparks[index]
+		spark.time = maxf(float(spark.time) - real_delta, 0.0)
+		if not spark.triggered and float(spark.time) <= RESIDUAL_SPARK_DURATION * 0.55:
+			spark.triggered = true
+			for enemy in get_tree().get_nodes_in_group("enemies"):
+				if is_instance_valid(enemy) and enemy.global_position.distance_to(spark.position) <= 26.0:
+					enemy.hit(GameState.damage * 0.55, 1 if enemy.global_position.x >= spark.position.x else -1, false)
+		residual_sparks[index] = spark
+		if float(spark.time) <= 0.0:
+			residual_sparks.remove_at(index)
+
+
+func _coda_support_pulse() -> void:
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if is_instance_valid(enemy) and enemy.global_position.distance_to(global_position) <= 86.0:
+			var direction := 1 if enemy.global_position.x >= global_position.x else -1
+			enemy.hit(GameState.damage * 0.8, direction, true)
+	GameState.slow_energy = minf(GameState.slow_energy + 0.35, GameState.slow_max)
+	GameState.message.emit("Coda: pulso de apoyo por combo perfecto")
+
+
+func _gain_combat_charge(hits: int, grade: int) -> void:
+	var detonation_gain: float = [10.0, 18.0, 28.0][grade] * hits
+	var ultimate_gain: float = [5.0, 9.0, 14.0][grade] * hits
+	if GameState.abilities.fireproof_bracers:
+		detonation_gain *= 1.45
+	if GameState.abilities.phoenix_overload and GameState.is_max_adrenaline():
+		ultimate_gain *= 1.6
+	if GameState.abilities.detonation:
+		detonation_charge = minf(detonation_charge + detonation_gain, DETONATION_MAX)
+	ultimate_charge = minf(ultimate_charge + ultimate_gain, ULTIMATE_MAX)
+	if GameState.abilities.detonation and detonation_charge >= DETONATION_MAX and not _detonation_ready_announced:
+		_detonation_ready_announced = true
+		GameState.message.emit("Coda: Detonacion Fenix lista [E]")
+	if ultimate_charge >= ULTIMATE_MAX and not _ultimate_ready_announced:
+		_ultimate_ready_announced = true
+		GameState.message.emit("Coda: Fenix Ascendente listo [R]")
+	combat_resources_changed.emit()
+
+
+func _update_idle_dance(delta: float) -> void:
+	var no_direction := is_zero_approx(Input.get_axis("move_left", "move_right"))
+	var no_action := not (
+		Input.is_action_pressed("jump")
+		or Input.is_action_pressed("attack")
+		or Input.is_action_pressed("dash")
+		or Input.is_action_pressed("detonation")
+		or Input.is_action_pressed("ultimate")
+		or Input.is_action_pressed("slow")
+	)
+	if is_on_floor() and no_direction and no_action and absf(velocity.x) < 2.0 and action_lock <= 0.0:
+		idle_time += delta
+		is_dancing = idle_time >= DANCE_DELAY
+	else:
+		idle_time = 0.0
+		is_dancing = false
+
+
+func unlock_detonation() -> bool:
+	return unlock_progression_reward("detonation")
+
+
+func upgrade_ember_dash() -> bool:
+	return unlock_progression_reward("propulsor_boots")
+
+
+## API unica para recompensas de minijefes, jefes, salas secretas y altares.
+func unlock_progression_reward(reward: String) -> bool:
+	if not GameState.abilities.has(reward):
+		push_warning("Recompensa Fenix desconocida: " + reward)
+		return false
+	if GameState.abilities[reward]:
+		return false
+	GameState.abilities[reward] = true
+	var names := {
+		"detonation": "Coda: Detonacion Fenix desbloqueada",
+		"tactical_headphones": "Audifonos Tacticos mejorados: musica dinamica activa",
+		"propulsor_boots": "Botas con Propulsores: Emboscada Ignea mejorada",
+		"reinforced_suit": "Traje Tactico Reforzado equipado",
+		"resonant_dagger": "Daga Resonante de Escamas de Dragon equipada",
+		"fireproof_bracers": "Brazaletes Ignifugos equipados",
+		"phoenix_overload": "Coda: Sobrecarga Fenix enlazada",
+	}
+	GameState.message.emit(names.get(reward, "Mejora Fenix obtenida"))
+	ability_unlocked.emit(reward)
+	combat_resources_changed.emit()
+	return true
+
+
+func unlock_tactical_headphones() -> bool:
+	return unlock_progression_reward("tactical_headphones")
+
+
+func unlock_reinforced_suit() -> bool:
+	return unlock_progression_reward("reinforced_suit")
+
+
+func unlock_resonant_dagger() -> bool:
+	return unlock_progression_reward("resonant_dagger")
+
+
+func unlock_fireproof_bracers() -> bool:
+	return unlock_progression_reward("fireproof_bracers")
+
+
+func unlock_phoenix_overload() -> bool:
+	return unlock_progression_reward("phoenix_overload")
+
+
+func get_combat_resources() -> Dictionary:
+	return {
+		"detonation_unlocked": GameState.abilities.detonation,
+		"detonation": detonation_charge,
+		"detonation_max": DETONATION_MAX,
+		"ultimate": ultimate_charge,
+		"ultimate_max": ULTIMATE_MAX,
+		"dash_upgraded": GameState.abilities.propulsor_boots,
+		"adrenaline": GameState.adrenaline_level(),
+		"adrenaline_max": MAX_ADRENALINE_LEVEL,
+		"headphones": GameState.abilities.tactical_headphones,
+		"reinforced_suit": GameState.abilities.reinforced_suit,
+		"resonant_dagger": GameState.abilities.resonant_dagger,
+		"fireproof_bracers": GameState.abilities.fireproof_bracers,
+		"overload": GameState.abilities.phoenix_overload,
+	}
 
 
 func take_damage(amount: int) -> void:
-	if hurt_cd > 0.0 or is_dead:
+	if hurt_cd > 0.0 or is_dead or dash_timer > 0.0 or ultimate_fx > 0.0:
 		return
 	GameState.damage_player(amount)
 	hurt_cd = 0.8
 	velocity = Vector2(-facing * 140.0, -150.0)
+	idle_time = 0.0
+	is_dancing = false
 	if GameState.hp <= 0:
 		is_dead = true
+		Conductor.set_speed(1.0)
 		died.emit()
 
 
 func _draw() -> void:
-	var f := float(facing)
+	var phase := Conductor.beat_phase()
+	var pulse := 1.0 - phase
 	var flash := hurt_cd > 0.0 and int(hurt_cd * 20.0) % 2 == 0
 	var body := Color("#f2f2f2") if flash else Color("#15151c")
-	# Silueta provisoria: traje negro, camisa blanca, cabello largo y audífonos
-	var hair := Color("#0b0a12")
+	var hair := Color("#b93328")
+	var fire := Color("#ff6b2c")
+	var offset := Vector2.ZERO
+	var rotation := 0.0
+	if is_dancing:
+		offset = Vector2(sin(phase * TAU) * 2.4, -absf(sin(phase * PI)) * 2.8)
+		rotation = sin(phase * TAU) * 0.07
+	elif dash_timer > 0.0:
+		rotation = facing * 0.12
+	draw_set_transform(offset, rotation, Vector2(1.12, 0.88) if dash_timer > 0.0 else Vector2.ONE)
+
+	# Efectos placeholder de habilidades.
+	if GameState.abilities.tactical_headphones and GameState.adrenaline_level() > 0:
+		for level in GameState.adrenaline_level():
+			draw_arc(Vector2.ZERO, 15.0 + level * 2.5 + pulse, 0, TAU, 28, Color("#4ff0ff", 0.16 + level * 0.04), 1.0)
+	for spark in residual_sparks:
+		var spark_pos := to_local(spark.position)
+		var spark_ratio := float(spark.time) / RESIDUAL_SPARK_DURATION
+		draw_circle(spark_pos, 2.0 + pulse * 1.5, Color("#ffd23f", 0.35 + spark_ratio * 0.55))
+		draw_line(spark_pos, spark_pos + Vector2(sin(anim_time * 9.0) * 4.0, -8.0), Color("#ff6b2c", spark_ratio), 1.5)
+	if dash_timer > 0.0:
+		for trail in 4:
+			draw_circle(Vector2(-facing * (8 + trail * 7), 3), 5.0 - trail * 0.7, Color(fire, 0.42 - trail * 0.08))
+	if detonation_fx > 0.0:
+		var detonation_progress := 1.0 - detonation_fx / 0.48
+		var detonation_radius := _current_detonation_radius()
+		draw_circle(Vector2.ZERO, detonation_radius * detonation_progress, Color(fire, (1.0 - detonation_progress) * 0.28))
+		draw_arc(Vector2.ZERO, detonation_radius * detonation_progress, 0, TAU, 48, Color("#ffd23f"), 2.0)
+	if ultimate_fx > 0.0:
+		var wing := 22.0 + (1.0 - ultimate_fx / 0.9) * 80.0
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(0, -18), Vector2(-wing, -2), Vector2(-wing * 0.55, 10),
+			Vector2(0, 1), Vector2(wing * 0.55, 10), Vector2(wing, -2)
+		]), Color("#ff8a3d", 0.55))
+		draw_circle(Vector2(0, -20 - wing * 0.3), 7.0 + pulse * 3.0, Color("#ffd23f", 0.8))
+
+	# Silueta provisional de la Agente Fenix.
+	draw_ellipse(Vector2(0, 12), Vector2(7, 2), Color(0, 0, 0, 0.35))
 	draw_rect(Rect2(-5, 7, 4, 4), Color("#050508"))
 	draw_rect(Rect2(1, 7, 4, 4), Color("#050508"))
-	draw_rect(Rect2(-5, -4, 10, 12), body)                        # traje
-	draw_rect(Rect2(-1, -4, 2, 5), Color("#e8e8e8"))              # camisa
-	draw_rect(Rect2(-4, -11, 8, 7), Color("#d2ae92"))             # rostro
-	draw_rect(Rect2(-4, -12, 8, 3), hair)                         # cabello
-	draw_rect(Rect2(-f * 4 - (1 if f > 0 else 0), -11, 2, 9 + Conductor.beat_phase()), hair)  # melena
-	draw_rect(Rect2(f * 2, -8, 2, 1), Color("#0b0a12"))           # mirada
-	draw_rect(Rect2(-f * 3 - 1, -8, 2, 2), Color("#d7263d"))      # audífono (siempre escucha metal)
-	if GameState.abilities.double_jump:
-		draw_rect(Rect2(-5, 10, 10, 1), Color("#ffd23f"))       # botas tácticas
-	# Tajo del ataque, coloreado según la precisión rítmica
+	draw_rect(Rect2(-5, -4, 10, 12), body)
+	draw_rect(Rect2(-1, -4, 2, 5), Color("#e8e8e8"))
+	draw_rect(Rect2(-4, -11, 8, 7), Color("#d2ae92"))
+	draw_rect(Rect2(-4, -13, 8, 4), hair)
+	var pony := sin(anim_time * 7.0) * 2.0 - velocity.x * 0.018
+	draw_line(Vector2(-facing * 3, -11), Vector2(-facing * 9 + pony, -5), hair, 4.0)
+	draw_line(Vector2(-facing * 8 + pony, -5), Vector2(-facing * 11 - pony, 2), hair.darkened(0.1), 3.0)
+	draw_rect(Rect2(facing * 2 - 1, -8, 2, 1), Color("#0b0a12"))
+	draw_rect(Rect2(-facing * 4 - 1, -9, 2, 3), Color("#d7263d"))
+
+	# Daga y tajo del combo.
+	var hand := Vector2(facing * 4, -1)
+	var blade_end := hand + Vector2(facing * 12, -8)
 	if attack_anim > 0.0:
 		var colors := [Color("#7a7a8c"), Color("#f2f2f2"), Color("#ffd23f")]
-		var c: Color = colors[attack_grade]
-		var reach := ATTACK_RANGE + (6.0 if attack_heavy else 0.0)
-		var pts := PackedVector2Array([
-			Vector2(f * 6, -10), Vector2(f * reach, -4), Vector2(f * reach, 2), Vector2(f * 6, 6)])
-		draw_colored_polygon(pts, Color(c, attack_anim / 0.14))
+		var slash_color: Color = colors[attack_grade]
+		var reach := ATTACK_RANGE + combo_step * 3.0
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(facing * 5, -11), Vector2(facing * reach, -5),
+			Vector2(facing * reach, 3), Vector2(facing * 5, 6)
+		]), Color(slash_color, attack_anim / 0.16 * 0.65))
+		blade_end = Vector2(facing * 18, -1)
+	draw_line(hand, blade_end, Color("#b8c4d0"), 2.0)
+
+	if is_dancing:
+		draw_circle(Vector2(-9, -16), 1.5 + pulse * 1.5, Color("#ffd23f", 0.5 + pulse * 0.4))
+		draw_circle(Vector2(9, -13), 1.0 + pulse, Color(fire, 0.45 + pulse * 0.4))
+
+
+func draw_ellipse(center: Vector2, radius: Vector2, color: Color) -> void:
+	var points := PackedVector2Array()
+	for index in 20:
+		var angle := TAU * index / 20.0
+		points.append(center + Vector2(cos(angle) * radius.x, sin(angle) * radius.y))
+	draw_colored_polygon(points, color)
