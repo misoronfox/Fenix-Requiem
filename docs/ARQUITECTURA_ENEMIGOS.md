@@ -181,7 +181,7 @@ Auditoría realizada contra `main` (`847a0eb`, kit completo de la Agente Fénix)
 | `apply_status(effect)` | Implementado (F1-08) | El jugador delega en `StatusEffect.apply_to()` y expone `set_status_*`; si el objetivo no lo implementa, el golpe queda en daño puro. |
 | `Conductor` (beats y `sec_per_beat`) | Congelado | Única fuente de tiempo de combate. |
 | Grupos de Coda | Congelado | `heavy_enemies`, `minibosses`, `bosses`, `vulnerable_bosses`. |
-| `level.gd` con mapa ASCII `E` | En migración (F1-09) | Se añade `enemy_legend`/`spawns` sin romper el nivel actual. |
+| `level.gd` con mapa ASCII `E` | Implementado (F1-09) | La letra `E` consulta `enemy_legend` y cae al ninja provisional si el ID no está registrado. |
 | Capas de colisión | En migración (F0-03) | Se definen antes de crear hitboxes. |
 
 ### 4.1 Jugador
@@ -278,7 +278,7 @@ Coda ya está implementada en `scripts/coda.gd`; **no se modifica** para añadir
 
 ### 4.6 Niveles
 
-`level.gd` todavía instancia `EnemyScript.new()` para la letra `E`. La migración (F1-09) mantiene ese comportamiento como *fallback* y añade datos por nivel:
+`level.gd` conserva el ninja provisional como *fallback*, pero la letra `E` ya consulta una leyenda por nivel (F1-09):
 
 ```gdscript
 # En los datos del nivel:
@@ -288,17 +288,12 @@ Coda ya está implementada en `scripts/coda.gd`; **no se modifica** para añadir
     "R": &"flagelante_escarcha",
     "H": &"verdugo_torre",
 },
-"spawns": [
-    {"id": &"capataz_cadenas", "cell": Vector2i(24, 12), "gate": "arena_1"},
-    {"id": &"krampus", "cell": Vector2i(40, 10), "gate": "arena_2"},
-]
 ```
 
+- `level.gd` guarda la leyenda en `enemy_legend` al construir la etapa; por defecto `{"E": &"kurogane_ninja"}`.
+- Para cada `E`, si `EnemyDatabase` tiene el ID, `EnemyFactory.spawn()` crea el enemigo; si no, se instancia el ninja provisional.
 - Las letras de la leyenda son locales a cada nivel; no hay un significado global.
-- `spawns` se usa para minijefes, jefes y encuentros con puerta.
-- El parser actual de `level.gd` se amplía para consultar la leyenda antes de crear el enemigo.
-- `EnemyDatabase.spawn()` es el único punto de creación.
-- Mientras la migración no esté completa, `E` sigue creando el ninja provisional.
+- La lista `spawns` para minijefes/jefes y encuentros con puerta queda pendiente de las tareas de contenido; el contador `enemies_alive` ya funciona con `tree_exited`.
 
 ### 4.7 Capas de colisión (F0-03)
 
@@ -1066,39 +1061,33 @@ El ataque “Terror Nocturno” corta la música. **No se debe detener `Conducto
 
 ### 12.1 `EnemyDatabase`
 
+Implementado en `scripts/enemies/enemy_database.gd` (F1-09) como índice estático:
+
 ```gdscript
-extends Node
-## Autoload: resuelve IDs y crea enemigos.
+class_name EnemyDatabase
+extends RefCounted
 
-const CATALOG_PATH := "res://data/enemies/catalog.tres"
-
-var _by_id: Dictionary = {}
-
-func _ready() -> void:
-    var catalog: EnemyCatalog = load(CATALOG_PATH)
-    for definition in catalog.enemies:
-        assert(definition != null, "Definición nula en el catálogo")
-        assert(not _by_id.has(definition.id), "ID duplicado: %s" % definition.id)
-        _by_id[definition.id] = definition
-
-func get_definition(id: StringName) -> EnemyDefinition:
-    var definition: EnemyDefinition = _by_id.get(id)
-    assert(definition != null, "Enemigo no registrado: %s" % id)
-    return definition
-
-func spawn(id: StringName, parent: Node, position: Vector2) -> EnemyBase:
-    var definition := get_definition(id)
-    var enemy := definition.behavior_scene.instantiate() as EnemyBase
-    enemy.definition = definition
-    enemy.position = position
-    parent.add_child(enemy)
-    return enemy
+static func register(definition: EnemyDefinition) -> bool
+static func load_catalog(catalog: EnemyCatalog) -> PackedStringArray
+static func find(id: StringName) -> EnemyDefinition
+static func has(id: StringName) -> bool
+static func ids() -> PackedStringArray
+static func all() -> Array[EnemyDefinition]
+static func count() -> int
+static func validate() -> PackedStringArray
+static func clear() -> void
 ```
+
+- `register()` rechaza definiciones nulas o sin `id`.
+- `load_catalog()` reemplaza el índice con las entradas del catálogo.
+- `EnemyFactory` (`scripts/enemies/enemy_factory.gd`) instancia `behavior_scene`, asigna `definition` antes de entrar al árbol y coloca el cuerpo.
+- Los IDs se resuelven solo aquí; las tareas de contenido deben registrar sus definiciones (o cargar un `EnemyCatalog`).
+- Escenas base de arquetipo en `scenes/enemies/`: `melee_enemy.tscn`, `heavy_enemy.tscn`, `ranged_enemy.tscn`, `flying_enemy.tscn`, `charger_enemy.tscn`.
 
 ### 12.2 Spawns en el nivel
 
-- Los comunes usan la leyenda de letras del mapa ASCII.
-- Los minijefes y jefes usan la lista `spawns` con `id`, `cell`, `gate` y, opcionalmente, `music`.
+- Los comunes usan la leyenda de letras del mapa ASCII (`enemy_legend`); si el ID no está registrado se usa el ninja provisional.
+- `spawns` para minijefes y jefes queda pendiente de las tareas de contenido.
 - La puerta de arena se cierra al iniciar el encuentro y se abre al morir el enemigo.
 - `enemies_alive` se actualiza con la señal `died`, no con `tree_exited`, para evitar dobles decrementos al liberar el nivel.
 
@@ -1210,6 +1199,7 @@ godot --headless --path . res://tests/attack_test.tscn       # ATTACK_TESTS_OK (
 godot --headless --path . res://tests/projectile_test.tscn   # PROJECTILE_TESTS_OK (F1-06)
 godot --headless --path . res://tests/advanced_attack_test.tscn # ADVANCED_ATTACK_TESTS_OK (F1-07)
 godot --headless --path . res://tests/status_effect_test.tscn   # STATUS_EFFECT_TESTS_OK (F1-08)
+godot --headless --path . res://tests/enemy_database_test.tscn  # ENEMY_DATABASE_TESTS_OK (F1-09)
 ```
 
 `tests/validate_enemies.gd` (F1-12) debe ejecutarse en modo *headless* y comprobar:
