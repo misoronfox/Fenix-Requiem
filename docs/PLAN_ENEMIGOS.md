@@ -301,6 +301,7 @@ LevelData.enemy_legend / spawns
 | F4-01 ✅ | 2026-12-05 | [#30](https://github.com/misoronfox/Fenix-Requiem/pull/30) | Minijefe Profeta Sumergido (`profeta_sumergido.tres`, Acto II) con Marea (`SLOW` 30 %) y Azote de Tentáculos (`SlamAttack`); test `PROFETA_TESTS_OK`. |
 | F4-02 ✅ | 2026-12-05 | [#31](https://github.com/misoronfox/Fenix-Requiem/pull/31) | Minijefe Heraldo de la Abominación (`heraldo_abominacion.tres`, Acto III) con Tajo de Carnicero y Embestida de la Brecha; test `HERALDO_TESTS_OK`. |
 | F4-03 ✅ | 2026-12-05 | [#32](https://github.com/misoronfox/Fenix-Requiem/pull/32) | Minijefe El Alguacil Pestilente (`alguacil_pestilente.tres`, Acto IV) con Segada de Alabarda y Estocada de Miasma (`POISON`); test `ALGUACIL_TESTS_OK`. |
+| F4-04 ✅ | 2026-12-05 | [#33](https://github.com/misoronfox/Fenix-Requiem/pull/33) | Minijefe El Carcelero de los Condenados (`carcelero_condenados.tres`, Acto V) con Segadora y Liberación de Almas (`DISORIENT`); test `CARCELERO_TESTS_OK`. |
 
 ### Fase 0 — Preparación (antes de tocar enemigos)
 
@@ -357,7 +358,7 @@ LevelData.enemy_legend / spawns
 | F4-01 ✅ | Profeta Sumergido (`E2-M1`). | F3-01 | L | Minijefe |
 | F4-02 ✅ | Heraldo de la Abominación (`E3-M1`). | F3-02 | L | Minijefe |
 | F4-03 ✅ | El Alguacil Pestilente (`E4-M1`). | F3-03 | L | Minijefe |
-| F4-04 | El Carcelero de los Condenados (`E5-M1`). | F3-04 | L | Minijefe |
+| F4-04 ✅ | El Carcelero de los Condenados (`E5-M1`). | F3-04 | L | Minijefe |
 | F4-05 | Eco del Fénix Caído (`E6-M1`). | F3-05 | L | Minijefe + lore |
 
 ### Fase 5 — Jefes restantes
@@ -505,7 +506,7 @@ Marcar a medida que cada enemigo cumpla la definición de terminado.
 - [ ] `E5-02` Torturador Abrazador
 - [ ] `E5-03` Espectro de Ceniza
 - [ ] `E5-04` Golem de Basalto
-- [ ] `E5-M1` El Carcelero de los Condenados
+- [x] `E5-M1` El Carcelero de los Condenados
 - [ ] `E5-B1` LuzBell
 
 **Acto VI**
