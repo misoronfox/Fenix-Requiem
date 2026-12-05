@@ -127,6 +127,8 @@ func level_size() -> Vector2:
 
 func _add_solid(r: Rect2) -> StaticBody2D:
 	var body := StaticBody2D.new()
+	body.collision_layer = CollisionLayers.WORLD
+	body.collision_mask = 0
 	var shape := RectangleShape2D.new()
 	shape.size = r.size
 	var col := CollisionShape2D.new()

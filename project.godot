@@ -12,6 +12,16 @@ config/features=PackedStringArray("4.3")
 Conductor="*res://scripts/conductor.gd"
 GameState="*res://scripts/game_state.gd"
 
+[layer_names]
+
+2d_physics/layer_1="world"
+2d_physics/layer_2="player"
+2d_physics/layer_3="enemy"
+2d_physics/layer_4="player_hitbox"
+2d_physics/layer_5="enemy_hitbox"
+2d_physics/layer_6="projectile"
+2d_physics/layer_7="pickup"
+
 [display]
 
 window/size/viewport_width=480

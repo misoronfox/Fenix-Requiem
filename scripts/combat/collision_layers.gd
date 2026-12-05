@@ -1,0 +1,27 @@
+class_name CollisionLayers
+extends RefCounted
+## Capas de física 2D del proyecto (F0-03).
+##
+## La fuente de verdad es `[layer_names]` en `project.godot`. Estas constantes
+## existen para que el código no use números mágicos y para que las máscaras
+## compuestas queden documentadas en un solo lugar.
+
+# Bits de capa (coinciden con 2d_physics/layer_1..layer_7).
+const WORLD := 1 << 0          # 1
+const PLAYER := 1 << 1         # 2
+const ENEMY := 1 << 2          # 4
+const PLAYER_HITBOX := 1 << 3  # 8
+const ENEMY_HITBOX := 1 << 4   # 16
+const PROJECTILE := 1 << 5     # 32
+const PICKUP := 1 << 6         # 64
+
+# Máscaras de cuerpos.
+const PLAYER_BODY_MASK := WORLD | ENEMY
+const ENEMY_BODY_MASK := WORLD | PLAYER | ENEMY
+
+# Máscaras de combate.
+const PLAYER_HITBOX_MASK := ENEMY
+const ENEMY_HITBOX_MASK := PLAYER
+const PLAYER_PROJECTILE_MASK := WORLD | ENEMY
+const ENEMY_PROJECTILE_MASK := WORLD | PLAYER
+const PICKUP_MASK := PLAYER
