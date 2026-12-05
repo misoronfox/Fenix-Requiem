@@ -1,6 +1,6 @@
 # Plan de implementación de enemigos — Fénix: Réquiem
 
-**Versión:** 1.2 (decisiones y catálogo alineados; contratos F0-01 congelados)  
+**Versión:** 1.3 (modelo de datos F1-01 implementado y validado)  
 **Fecha:** 2026-12-05  
 **Fuente de diseño:** `DOCUMENTO DE DISEÑO FENIX.docx`  
 **Documento técnico complementario:** [`ARQUITECTURA_ENEMIGOS.md`](./ARQUITECTURA_ENEMIGOS.md)  
@@ -274,6 +274,7 @@ LevelData.enemy_legend / spawns
 | F0-02 ✅ | 2026-12-05 | [#3](https://github.com/misoronfox/Fenix-Requiem/pull/3) | Tag `backup/pre-enemigos-2026-12-05` + ZIP de `git archive`; arena en `scenes/debug/enemy_arena.tscn` con jugador, HUD, Coda y spawn de prueba. |
 | F0-03 ✅ | 2026-12-05 | [#4](https://github.com/misoronfox/Fenix-Requiem/pull/4) | 7 capas en `project.godot`, constantes en `scripts/combat/collision_layers.gd` y cuerpos existentes migrados. |
 | F0-04 ✅ | 2026-12-05 | [#5](https://github.com/misoronfox/Fenix-Requiem/pull/5) | Registro D-01..D-06, tabla de progresión por acto y catálogo alineado con los IDs del jugador. |
+| F1-01 ✅ | 2026-12-05 | [#6](https://github.com/misoronfox/Fenix-Requiem/pull/6) | 18 recursos en `scripts/enemies/data/` con `validate()`, docs §6 sincronizadas y test headless `ENEMY_DATA_TESTS_OK`. |
 
 ### Fase 0 — Preparación (antes de tocar enemigos)
 
@@ -288,7 +289,7 @@ LevelData.enemy_legend / spawns
 
 | ID | Tarea | Depende | Complejidad | Salida |
 |---|---|---|---|---|
-| F1-01 | Crear recursos: `EnemyDefinition`, `AttackDefinition` y subclases, `BossPhase`, `TelegraphDefinition`, `HitboxDefinition`, `ProjectileDefinition`, `StatusEffectDefinition`, `RewardDefinition`, `EnemyVisualProfile`, `EnemyCatalog`. | F0-01 | M | `scripts/enemies/data/*.gd` |
+| F1-01 ✅ | Crear recursos: `EnemyDefinition`, `AttackDefinition` y subclases, `BossPhase`, `TelegraphDefinition`, `HitboxDefinition`, `ProjectileDefinition`, `StatusEffectDefinition`, `RewardDefinition`, `EnemyVisualProfile`, `EnemyCatalog`. | F0-01 | M | `scripts/enemies/data/*.gd` |
 | F1-02 | Implementar `EnemyBase`: ciclo de vida, HP, estados, beat, knockback, flash, muerte, señales y dibujo de barra. | F1-01 | L | `scripts/enemies/enemy_base.gd` |
 | F1-03 | Implementar hitboxes/hurtboxes y capas de colisión; adaptar la firma `hit()` sin romper al jugador. | F1-02 | M | `scripts/combat/hitbox.gd`, `hurtbox.gd` |
 | F1-04 | Implementar `Telegraph` data-driven: arco, rectángulo, círculo, cono y línea; pulso con el beat. | F1-02 | M | `scripts/fx/telegraph.gd` |

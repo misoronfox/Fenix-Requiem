@@ -420,7 +420,9 @@ enum Role { COMMON, MINIBOSS, BOSS }
 @export var move_speed: float = 45.0
 @export var chase_speed: float = 60.0
 @export var gravity_scale: float = 1.0
+@export var body_size: Vector2 = Vector2(12, 20)
 @export var preferred_range: Vector2 = Vector2(0, 40)
+@export var hover_height: float = 0.0
 @export var stagger_resistance: float = 0.0
 @export var knockback_resistance: float = 0.0
 @export var echo_reward: int = 8
@@ -461,63 +463,35 @@ extends Resource
 @export var knockback: float = 80.0
 @export var heavy: bool = false
 @export var status_effect: StatusEffectDefinition
+@export var hitbox: HitboxDefinition
 
-@export_group("Rango")
+@export_group("Rango y selección")
+@export var aim: Aim = Aim.TARGET
 @export var range_min: float = 0.0
 @export var range_max: float = 40.0
+@export_range(0.0, 100.0) var weight: float = 1.0
 
 @export_group("Presentación")
 @export var telegraph: TelegraphDefinition
 @export var sfx: AudioStream
 @export var vfx_scene: PackedScene
-
-func total_beats() -> float:
-    return windup_beats + active_beats + recover_beats
 ```
+
+Con `enum Aim { TARGET, FACING, SELF }` y los métodos `total_beats()`, `active_start_beat()`, `active_end_beat()`, `is_in_range(distance)`, `requires_hitbox()` y `validate()`.
 
 Subclases:
 
 ```gdscript
-class_name MeleeArcAttackDefinition
-extends AttackDefinition
-
-@export var arc_degrees: float = 90.0
-@export var hitbox_size: Vector2 = Vector2(40, 24)
-@export var hitbox_offset: Vector2 = Vector2(20, 0)
+class_name MeleeArcAttackDefinition   # arc_degrees
+class_name SlamAttackDefinition       # radius, shockwave_scene, shockwave_delay_beats, shockwave_damage_multiplier
+class_name LineAttackDefinition       # pull_force, pierce_walls, line_length(), line_width()
+class_name ProjectileAttackDefinition # projectile, projectile_count, spread_degrees, spread_mode, spawn_offset, inherit_velocity
+class_name DashAttackDefinition       # dash_distance, dash_duration_beats, stop_on_wall, diagonal, landing_telegraph
+class_name ComboAttackDefinition      # steps: Array[AttackStep]
+class_name TeleportAttackDefinition   # teleport_behind_target, teleport_distance, max_offset, invulnerable_during_teleport
 ```
 
-```gdscript
-class_name ProjectileAttackDefinition
-extends AttackDefinition
-
-enum Motion { LINEAR, SINE, HOMING, ARC }
-
-@export var projectile_scene: PackedScene
-@export var projectile_speed: float = 100.0
-@export var projectile_count: int = 1
-@export var spread_degrees: float = 0.0
-@export var projectile_lifetime: float = 4.0
-@export var motion: Motion = Motion.LINEAR
-@export var sine_amplitude: float = 0.0
-@export var sine_frequency: float = 1.0
-```
-
-```gdscript
-class_name DashAttackDefinition
-extends AttackDefinition
-
-@export var dash_distance: float = 120.0
-@export var dash_duration_beats: float = 0.5
-@export var hitbox_size: Vector2 = Vector2(30, 24)
-@export var stop_on_wall: bool = true
-```
-
-```gdscript
-class_name ComboAttackDefinition
-extends AttackDefinition
-
-@export var steps: Array[AttackStep] = []
-```
+`ProjectileAttackDefinition` no duplica datos del proyectil: referencia un `ProjectileDefinition`. `ComboAttackDefinition` y `ProjectileAttackDefinition` devuelven `requires_hitbox() == false`; el resto exige `hitbox`.
 
 ```gdscript
 class_name AttackStep
@@ -525,7 +499,10 @@ extends Resource
 
 @export var attack: AttackDefinition
 @export var delay_beats: float = 0.0
+@export_range(1, 8) var repeat: int = 1
 ```
+
+Cada subclase añade sus reglas a `validate()` (por ejemplo, arco en `(0, 360]`, combo sin pasos, recursión directa o `max_offset >= teleport_distance`). El validador del catálogo (F1-12) reutiliza ese contrato.
 
 **Regla:** si un ataque nuevo se puede describir combinando estas clases, no se crea código. Si necesita una mecánica nueva (por ejemplo, un rayo que rebota), se crea `BounceAttackDefinition` + `BounceAttack`, y se documenta.
 
@@ -535,6 +512,7 @@ extends Resource
 class_name BossPhase
 extends Resource
 
+@export var display_name: String = ""
 @export_range(0.0, 1.0) var hp_threshold: float = 1.0
 @export var attacks: Array[AttackDefinition] = []
 @export var move_speed_multiplier: float = 1.0
@@ -544,9 +522,10 @@ extends Resource
 @export var invulnerable_during_transition: bool = true
 @export var music_intensity: float = 1.0
 @export var telegraph_color_override: Color = Color.TRANSPARENT
+@export_range(1, 8) var max_repeats: int = 2
 ```
 
-Las fases se ordenan de mayor a menor `hp_threshold`. El jefe cambia cuando `hp / max_hp <= threshold`.
+Las fases se ordenan de mayor a menor `hp_threshold`. El jefe cambia cuando `hp / max_hp <= threshold`. `max_repeats` limita cuántas veces seguidas puede repetirse el mismo ataque.
 
 ### 6.4 `TelegraphDefinition`
 
@@ -564,7 +543,10 @@ enum Shape { ARC, RECT, CIRCLE, CONE, LINE }
 @export var pulses_with_beat: bool = true
 @export var fill_alpha: float = 0.25
 @export var outline_alpha: float = 0.8
+@export var follow_attacker: bool = true
 ```
+
+Convención de tamaños: en `ARC`, `CIRCLE` y `CONE` el radio es `size.x`; en `RECT` y `LINE`, `size` es ancho × alto. El ataque muestra la forma durante el `windup` y la oculta al entrar en la ventana activa.
 
 ### 6.5 `HitboxDefinition`
 
@@ -572,13 +554,19 @@ enum Shape { ARC, RECT, CIRCLE, CONE, LINE }
 class_name HitboxDefinition
 extends Resource
 
-@export var shape: Shape2D
-@export var offset: Vector2 = Vector2.ZERO
+enum ShapeKind { RECT, CIRCLE, CAPSULE }
+
+@export var shape_kind: ShapeKind = ShapeKind.RECT
 @export var size: Vector2 = Vector2(24, 16)
-@export var active_from_beat: float = 0.0
-@export var active_to_beat: float = 0.25
+@export var radius: float = 16.0
+@export var offset: Vector2 = Vector2.ZERO
+@export var active_from_beats: float = 0.0
+@export var active_to_beats: float = 0.25
 @export var max_targets: int = 1
+@export var hit_once_per_target: bool = true
 ```
+
+`active_from_beats` y `active_to_beats` son relativos al inicio de la ventana activa. `max_targets = 0` significa sin límite.
 
 ### 6.6 `ProjectileDefinition`
 
@@ -588,6 +576,7 @@ extends Resource
 
 enum Motion { LINEAR, SINE, HOMING, ARC }
 
+@export var id: StringName
 @export var scene: PackedScene
 @export var speed: float = 100.0
 @export var lifetime: float = 4.0
@@ -596,6 +585,13 @@ enum Motion { LINEAR, SINE, HOMING, ARC }
 @export var knockback: float = 80.0
 @export var status_effect: StatusEffectDefinition
 @export var max_pierces: int = 0
+@export var radius: float = 4.0
+@export var color: Color = Color("#d7263d")
+@export var gravity: float = 0.0
+@export var homing_strength: float = 0.0
+@export var sine_amplitude: float = 0.0
+@export var sine_frequency: float = 1.0
+@export var despawn_on_wall: bool = true
 ```
 
 ### 6.7 `StatusEffectDefinition`
@@ -611,6 +607,8 @@ enum Kind { SLOW, POISON, DISORIENT, PULL, BURN }
 @export var duration: float = 1.5
 @export var magnitude: float = 0.4
 @export var max_stacks: int = 1
+@export var tick_interval: float = 0.5
+@export var damage_per_tick: float = 0.0
 @export var color: Color = Color.WHITE
 @export var icon: Texture2D
 ```
@@ -640,6 +638,8 @@ extends Resource
 @export var silhouette: StringName = &"humanoid"
 @export var primary_color: Color = Color("#22222c")
 @export var accent_color: Color = Color("#d7263d")
+@export var outline_color: Color = Color("#0b0a12")
+@export var glow_color: Color = Color("#d7263d")
 @export var scale: Vector2 = Vector2.ONE
 @export var draw_script: Script
 ```
@@ -653,9 +653,27 @@ class_name EnemyCatalog
 extends Resource
 
 @export var enemies: Array[EnemyDefinition] = []
+
+func find(id: StringName) -> EnemyDefinition
+func ids() -> PackedStringArray
+func validate() -> PackedStringArray
 ```
 
-`EnemyDatabase` carga este catálogo al inicio y construye un índice por `id`. Es el único lugar donde se resuelven IDs.
+`EnemyDatabase` carga este catálogo al inicio y construye un índice por `id`. Es el único lugar donde se resuelven IDs. `EnemyCatalog.validate()` comprueba IDs vacíos, duplicados y delega en `EnemyDefinition.validate()`.
+
+### 6.11 Contrato de validación (F1-01)
+
+Todos los recursos implementan `validate() -> PackedStringArray` y devuelven una lista vacía cuando son válidos. Las reglas mínimas:
+
+- IDs y nombres no vacíos en enemigos y ataques.
+- `behavior_scene` nunca nulo; `runner_scene` nunca nulo en ataques.
+- `max_hp > 0`; velocidades y recompensas no negativas.
+- Comunes y minijefes no usan `phases`; los jefes las exigen.
+- `range_max >= range_min`; `cooldown_beats >= 0`.
+- Arcos en `(0, 360]`; proyectiles con `speed > 0` y `lifetime > 0`.
+- `ProjectileAttackDefinition` exige `projectile`; `ComboAttackDefinition` exige pasos y no admite recursión directa.
+
+`tests/enemy_data_test.tscn` valida estos recursos en modo *headless* (`ENEMY_DATA_TESTS_OK`). El validador completo del catálogo llega en F1-12.
 
 ---
 
