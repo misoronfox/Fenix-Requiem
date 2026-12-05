@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_u3bsc"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/boss_enemy.tscn" id="2_y7137"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="3_cjplc"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="4_s7hrl"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/dash_attack.tscn" id="5_33ec2"]
+[ext_resource type="Script" path="res://scripts/enemies/data/dash_attack_definition.gd" id="6_xkjem"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="7_tdorh"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/line_attack.tscn" id="8_8p547"]
+[ext_resource type="Script" path="res://scripts/enemies/data/line_attack_definition.gd" id="9_75jfe"]
+[ext_resource type="Script" path="res://scripts/enemies/data/reward_definition.gd" id="10_6883p"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="11_tyyau"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="12_wxgfy"]
+
+[sub_resource type="Resource" id="Resource_2q0qj"]
+script = ExtResource("4_s7hrl")
+size = Vector2(44, 26)
+radius = 22.0
+offset = Vector2(18, -6)
+
+[sub_resource type="Resource" id="Resource_qhoxf"]
+script = ExtResource("7_tdorh")
+color = Color(0.84313726, 0.14901961, 0.23921569, 1)
+size = Vector2(46, 46)
+offset = Vector2(18, 0)
+arc_degrees = 100.0
+
+[sub_resource type="Resource" id="Resource_vnvvj"]
+script = ExtResource("6_xkjem")
+dash_distance = 110.0
+dash_duration_beats = 0.4
+diagonal = true
+id = &"zarpazo_krampen"
+display_name = "Zarpazo del Krampen"
+runner_scene = ExtResource("5_33ec2")
+windup_beats = 0.8
+active_beats = 0.4
+cooldown_beats = 4.0
+damage = 24.0
+knockback = 260.0
+heavy = true
+hitbox = SubResource("Resource_2q0qj")
+range_max = 140.0
+weight = 1.4
+telegraph = SubResource("Resource_qhoxf")
+
+[sub_resource type="Resource" id="Resource_aups7"]
+script = ExtResource("4_s7hrl")
+size = Vector2(180, 16)
+radius = 0.0
+
+[sub_resource type="Resource" id="Resource_2udgp"]
+script = ExtResource("7_tdorh")
+shape = 4
+color = Color(0.65882355, 0.41960785, 1, 1)
+size = Vector2(180, 16)
+offset = Vector2(0, -4)
+arc_degrees = 120.0
+
+[sub_resource type="Resource" id="Resource_qweoe"]
+script = ExtResource("9_75jfe")
+id = &"sentencia_estrella_alba"
+display_name = "Sentencia de la Estrella del Alba"
+runner_scene = ExtResource("8_8p547")
+active_beats = 0.3
+recover_beats = 1.2
+cooldown_beats = 3.5
+damage = 18.0
+knockback = 180.0
+hitbox = SubResource("Resource_aups7")
+range_min = 60.0
+range_max = 200.0
+telegraph = SubResource("Resource_2udgp")
+
+[sub_resource type="Resource" id="Resource_4d70o"]
+script = ExtResource("3_cjplc")
+display_name = "Krampus"
+attacks = Array[ExtResource("1_u3bsc")]([SubResource("Resource_vnvvj"), SubResource("Resource_qweoe")])
+
+[sub_resource type="Resource" id="Resource_b1uao"]
+script = ExtResource("3_cjplc")
+display_name = "Furia del Krampen"
+hp_threshold = 0.5
+attacks = Array[ExtResource("1_u3bsc")]([SubResource("Resource_vnvvj"), SubResource("Resource_qweoe")])
+move_speed_multiplier = 1.15
+damage_multiplier = 1.25
+cooldown_multiplier = 0.8
+transition_beats = 1.5
+music_intensity = 1.4
+
+[sub_resource type="Resource" id="Resource_jboct"]
+script = ExtResource("10_6883p")
+id = &"krampus_headphones"
+kind = 1
+payload = &"tactical_headphones"
+message = "Audífonos Tácticos desbloqueados"
+
+[sub_resource type="Resource" id="Resource_b5daf"]
+script = ExtResource("12_wxgfy")
+silhouette = &"boss"
+primary_color = Color(0.16470589, 0.101960786, 0.13333334, 1)
+
+[resource]
+script = ExtResource("11_tyyau")
+id = &"krampus"
+display_name = "Krampus"
+role = 2
+behavior_scene = ExtResource("2_y7137")
+max_hp = 320.0
+chase_speed = 65.0
+body_size = Vector2(24, 34)
+preferred_range = Vector2(0, 120)
+stagger_resistance = 0.9
+knockback_resistance = 0.8
+echo_reward = 80
+phases = Array[ExtResource("3_cjplc")]([SubResource("Resource_4d70o"), SubResource("Resource_b1uao")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_b5daf")
+reward = SubResource("Resource_jboct")
+tags = PackedStringArray("coda_priority")
