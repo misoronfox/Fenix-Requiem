@@ -256,7 +256,7 @@ La firma `hit()` se mantiene compatible. Los parámetros nuevos son opcionales y
 | `damage_player(amount)` | No lo usan los enemigos directamente; el jugador lo gestiona en `take_damage` |
 | `stats_changed` / `grade_registered` | Los consume el HUD, no los enemigos |
 
-**Entrega de recompensas:** el enemigo busca al jugador y llama `unlock_progression_reward(id)`. Si el jugador no está disponible (arena de pruebas), escribe `GameState.abilities[id] = true` como *fallback* y registra una advertencia. Nunca duplica el mensaje si la recompensa ya estaba activa.
+**Entrega de recompensas:** `RewardService.grant()` llama `unlock_progression_reward(id)` si hay jugador compatible. Si no lo hay, avisa y no aplica la recompensa de habilidad/mejora; los echoes y el lore sí se entregan. `one_shot` evita duplicados.
 
 ### 4.5 HUD / Coda
 
@@ -1113,13 +1113,17 @@ Para el prototipo, cada jefe/minijefe es un encuentro único. Si más adelante s
 
 ### 13.1 `RewardService`
 
-- Escucha `died(enemy)` o `boss_defeated(definition)`.
-- Lee `definition.reward`.
-- Si es `ECHOES`, llama `GameState.add_echoes(amount)`.
-- Si es `ABILITY`/`UPGRADE`, busca al jugador (`get_first_node_in_group("player")`) y llama `unlock_progression_reward(id)`.
-- Si el jugador no está disponible, usa `GameState.abilities[id] = true` como *fallback* de pruebas y emite una advertencia.
-- Si es `LORE`, emite un mensaje o desbloquea una entrada del códice.
-- `one_shot` evita recompensas duplicadas si el enemigo muere dos veces por un bug.
+Implementado en `scripts/enemies/reward_service.gd` (F1-11).
+
+`RewardService.grant(reward, player)` es el único punto de entrega:
+
+- `ECHOES` → `GameState.add_echoes(amount)`.
+- `ABILITY`/`UPGRADE` → `player.unlock_progression_reward(payload)`; si no hay jugador compatible, avisa y devuelve `false` sin aplicar nada.
+- `LORE` → `GameState.message.emit(message)`.
+- `one_shot` se registra por `id` (o por una clave derivada si falta) y evita entregas duplicadas.
+- `has_delivered()`, `delivered_count()` y `reset()` para HUD, pruebas y nueva partida.
+
+`EnemyBase._grant_rewards()` llama al servicio con `get_player()` y solo emite `reward_granted` si la entrega fue efectiva. Si la definición no trae `reward`, usa `echo_reward` como antes.
 
 ### 13.2 Recompensas de progresión
 
@@ -1209,6 +1213,7 @@ godot --headless --path . res://tests/advanced_attack_test.tscn # ADVANCED_ATTAC
 godot --headless --path . res://tests/status_effect_test.tscn   # STATUS_EFFECT_TESTS_OK (F1-08)
 godot --headless --path . res://tests/enemy_database_test.tscn  # ENEMY_DATABASE_TESTS_OK (F1-09)
 godot --headless --path . res://tests/boss_enemy_test.tscn     # BOSS_TESTS_OK (F1-10)
+godot --headless --path . res://tests/reward_service_test.tscn # REWARD_SERVICE_TESTS_OK (F1-11)
 ```
 
 `tests/validate_enemies.gd` (F1-12) debe ejecutarse en modo *headless* y comprobar:

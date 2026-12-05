@@ -1,6 +1,6 @@
 # Plan de implementación de enemigos — Fénix: Réquiem
 
-**Versión:** 1.12 (`BossEnemy` y `MinibossEnemy` F1-10)  
+**Versión:** 1.13 (recompensas F1-11)  
 **Fecha:** 2026-12-05  
 **Fuente de diseño:** `DOCUMENTO DE DISEÑO FENIX.docx`  
 **Documento técnico complementario:** [`ARQUITECTURA_ENEMIGOS.md`](./ARQUITECTURA_ENEMIGOS.md)  
@@ -284,6 +284,7 @@ LevelData.enemy_legend / spawns
 | F1-08 ✅ | 2026-12-05 | [#13](https://github.com/misoronfox/Fenix-Requiem/pull/13) | `StatusEffect` (SLOW/PULL/DISORIENT/POISON/BURN) con stacks y adaptador en `player.gd`; test `STATUS_EFFECT_TESTS_OK`. |
 | F1-09 ✅ | 2026-12-05 | [#14](https://github.com/misoronfox/Fenix-Requiem/pull/14) | `EnemyDatabase`/`EnemyFactory`, escenas base de arquetipos y `enemy_legend` en `level.gd`; test `ENEMY_DATABASE_TESTS_OK`. |
 | F1-10 ✅ | 2026-12-05 | [#15](https://github.com/misoronfox/Fenix-Requiem/pull/15) | `BossEnemy` con fases, transiciones invulnerables y `max_repeats`; `MinibossEnemy`; `damage_multiplier` por fase; test `BOSS_TESTS_OK`. |
+| F1-11 ✅ | 2026-12-05 | [#16](https://github.com/misoronfox/Fenix-Requiem/pull/16) | `RewardService` con echoes, desbloqueos, lore y one-shot; `EnemyBase` delega en él; test `REWARD_SERVICE_TESTS_OK`. |
 
 ### Fase 0 — Preparación (antes de tocar enemigos)
 
@@ -308,7 +309,7 @@ LevelData.enemy_legend / spawns
 | F1-08 ✅ | Implementar estados alterados (slow, poison, disorient, pull, burn) y adaptador opcional para el jugador. | F1-03 | M | `scripts/combat/status_effect.gd` |
 | F1-09 ✅ | Implementar `EnemyDatabase`, `EnemyFactory` y la leyenda de spawns en `level.gd`. | F1-01 | M | `scripts/enemies/enemy_database.gd` |
 | F1-10 ✅ | Implementar `BossEnemy` y `MinibossEnemy`: fases, selector de ataques, barra de jefe y transiciones. | F1-02, F1-05 | L | `scripts/enemies/boss_enemy.gd` |
-| F1-11 | Implementar recompensas y desbloqueos por enemigo (echoes, habilidades, lore). | F1-09 | M | `scripts/enemies/reward_service.gd` |
+| F1-11 ✅ | Implementar recompensas y desbloqueos por enemigo (echoes, habilidades, lore). | F1-09 | M | `scripts/enemies/reward_service.gd` |
 | F1-12 | Crear overlay de depuración y script de validación del catálogo. | F1-02 | M | `scenes/debug/*`, `tests/validate_enemies.gd` |
 | F1-13 | Documentar convenciones, contratos y “cómo añadir un enemigo”. | F1-01 | S | `docs/ARQUITECTURA_ENEMIGOS.md` |
 
