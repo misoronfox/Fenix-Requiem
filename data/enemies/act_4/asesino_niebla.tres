@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_ec8qu"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="2_s4xv3"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/melee_arc_attack.tscn" id="3_464ck"]
+[ext_resource type="Script" path="res://scripts/enemies/data/melee_arc_attack_definition.gd" id="4_pbebf"]
+[ext_resource type="Script" path="res://scripts/enemies/data/status_effect_definition.gd" id="5_jg4q0"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="6_cjnyw"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/melee_enemy.tscn" id="7_noy8y"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="8_nv152"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="9_nkoj1"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="10_m73eh"]
+
+[sub_resource type="Resource" id="Resource_seuli"]
+script = ExtResource("2_s4xv3")
+size = Vector2(26, 16)
+radius = 12.0
+offset = Vector2(11, -2)
+
+[sub_resource type="Resource" id="Resource_i5meq"]
+script = ExtResource("5_jg4q0")
+id = &"estocada_toxica"
+kind = 1
+duration = 1.6
+damage_per_tick = 2.0
+color = Color(0.78431374, 0.8784314, 0.3764706, 1)
+
+[sub_resource type="Resource" id="Resource_ok1yi"]
+script = ExtResource("6_cjnyw")
+color = Color(0.78431374, 0.8784314, 0.3764706, 1)
+size = Vector2(28, 28)
+offset = Vector2(10, 0)
+arc_degrees = 70.0
+
+[sub_resource type="Resource" id="Resource_q7ai4"]
+script = ExtResource("4_pbebf")
+id = &"estocada_toxica"
+display_name = "Estocada Tóxica"
+runner_scene = ExtResource("3_464ck")
+windup_beats = 0.4
+active_beats = 0.2
+recover_beats = 0.6
+cooldown_beats = 2.2
+damage = 14.0
+knockback = 100.0
+status_effect = SubResource("Resource_i5meq")
+hitbox = SubResource("Resource_seuli")
+range_max = 28.0
+telegraph = SubResource("Resource_ok1yi")
+
+[sub_resource type="Resource" id="Resource_yp76n"]
+script = ExtResource("10_m73eh")
+primary_color = Color(0.16470589, 0.1882353, 0.1882353, 1)
+accent_color = Color(0.78431374, 0.8784314, 0.3764706, 1)
+glow_color = Color(0.78431374, 0.8784314, 0.3764706, 1)
+
+[resource]
+script = ExtResource("9_nkoj1")
+id = &"asesino_niebla"
+display_name = "Asesino de la Niebla"
+act = 4
+behavior_scene = ExtResource("7_noy8y")
+max_hp = 55.0
+move_speed = 70.0
+chase_speed = 95.0
+preferred_range = Vector2(0, 24)
+stagger_resistance = 0.2
+echo_reward = 19
+attacks = Array[ExtResource("1_ec8qu")]([SubResource("Resource_q7ai4")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_yp76n")
+tags = PackedStringArray()

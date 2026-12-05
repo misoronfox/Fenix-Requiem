@@ -427,6 +427,8 @@ LevelData.enemy_legend / spawns
 | E4-M1 | El Alguacil Pestilente | Minijefe | `MinibossEnemy` | Segada de la Alabarda Corroída · Estocada de Miasma | Echoes / mejora (TBD) |
 | E4-B1 | Pazuzu | Jefe | `BossEnemy` | Vendaval de Fiebre y Pestilencia · Juicio del Soberano Alado | `fireproof_bracers` (Brazaletes Ignífugos) |
 
+**IDs técnicos del Acto IV (F3-03):** `zangano_plaga`, `escupe_esporas`, `asesino_niebla`, `portador_inmundicia` en `data/enemies/act_4/`.
+
 ### Acto V — Averno
 
 | ID | Nombre | Rol | Arquetipo | Ataques | Recompensa |

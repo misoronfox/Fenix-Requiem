@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_a3ckb"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="2_kf3to"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/dash_attack.tscn" id="3_jsiwk"]
+[ext_resource type="Script" path="res://scripts/enemies/data/dash_attack_definition.gd" id="4_3bpgt"]
+[ext_resource type="Script" path="res://scripts/enemies/data/status_effect_definition.gd" id="5_woxem"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="6_mnk6p"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/flying_enemy.tscn" id="7_sk0bh"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="8_tn0fy"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="9_imjyw"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="10_7hjdm"]
+
+[sub_resource type="Resource" id="Resource_nuqyv"]
+script = ExtResource("2_kf3to")
+size = Vector2(28, 16)
+radius = 14.0
+offset = Vector2(14, -4)
+
+[sub_resource type="Resource" id="Resource_ks47e"]
+script = ExtResource("5_woxem")
+id = &"aguijon_purulento"
+kind = 1
+duration = 1.2
+tick_interval = 0.4
+damage_per_tick = 1.5
+color = Color(0.6039216, 0.7529412, 0.2901961, 1)
+
+[sub_resource type="Resource" id="Resource_gejsa"]
+script = ExtResource("6_mnk6p")
+color = Color(0.7137255, 0.8784314, 0.41568628, 1)
+size = Vector2(30, 30)
+offset = Vector2(14, 0)
+arc_degrees = 70.0
+
+[sub_resource type="Resource" id="Resource_sbyde"]
+script = ExtResource("4_3bpgt")
+dash_distance = 100.0
+dash_duration_beats = 0.35
+diagonal = true
+id = &"aguijon_purulento"
+display_name = "Aguijón Purulento"
+runner_scene = ExtResource("3_jsiwk")
+windup_beats = 0.6
+active_beats = 0.35
+recover_beats = 0.8
+cooldown_beats = 3.0
+damage = 13.0
+knockback = 140.0
+status_effect = SubResource("Resource_ks47e")
+hitbox = SubResource("Resource_nuqyv")
+range_max = 140.0
+telegraph = SubResource("Resource_gejsa")
+
+[sub_resource type="Resource" id="Resource_ejxsy"]
+script = ExtResource("10_7hjdm")
+silhouette = &"floating"
+primary_color = Color(0.22745098, 0.2901961, 0.13333334, 1)
+accent_color = Color(0.7137255, 0.8784314, 0.41568628, 1)
+glow_color = Color(0.7137255, 0.8784314, 0.41568628, 1)
+
+[resource]
+script = ExtResource("9_imjyw")
+id = &"zangano_plaga"
+display_name = "Zángano de la Plaga"
+act = 4
+behavior_scene = ExtResource("7_sk0bh")
+max_hp = 60.0
+move_speed = 60.0
+chase_speed = 85.0
+body_size = Vector2(14, 16)
+preferred_range = Vector2(0, 130)
+hover_height = 40.0
+stagger_resistance = 0.25
+echo_reward = 20
+attacks = Array[ExtResource("1_a3ckb")]([SubResource("Resource_sbyde")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_ejxsy")
+tags = PackedStringArray()

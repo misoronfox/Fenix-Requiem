@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_ykv3i"]
+[ext_resource type="Script" path="res://scripts/enemies/data/projectile_definition.gd" id="2_apfgc"]
+[ext_resource type="Script" path="res://scripts/enemies/data/status_effect_definition.gd" id="3_0xbci"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/projectile_attack.tscn" id="4_ij0bk"]
+[ext_resource type="Script" path="res://scripts/enemies/data/projectile_attack_definition.gd" id="5_f085c"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="6_fu6kb"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ranged_enemy.tscn" id="7_dpep6"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="8_r4eyk"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="9_0ax8n"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="10_u6eho"]
+
+[sub_resource type="Resource" id="Resource_pp5qu"]
+script = ExtResource("3_0xbci")
+id = &"esporas_toxicas"
+magnitude = 0.3
+color = Color(0.6039216, 0.7529412, 0.2901961, 1)
+
+[sub_resource type="Resource" id="Resource_cnjv4"]
+script = ExtResource("2_apfgc")
+id = &"descarga_fungica"
+speed = 110.0
+lifetime = 3.5
+motion = 1
+damage = 13.0
+knockback = 60.0
+status_effect = SubResource("Resource_pp5qu")
+radius = 8.0
+color = Color(0.6039216, 0.7529412, 0.2901961, 1)
+sine_amplitude = 4.0
+sine_frequency = 0.8
+
+[sub_resource type="Resource" id="Resource_mdtof"]
+script = ExtResource("6_fu6kb")
+shape = 2
+color = Color(0.6039216, 0.7529412, 0.2901961, 1)
+size = Vector2(12, 12)
+offset = Vector2(14, 0)
+arc_degrees = 0.0
+
+[sub_resource type="Resource" id="Resource_ondsu"]
+script = ExtResource("5_f085c")
+projectile = SubResource("Resource_cnjv4")
+spawn_offset = Vector2(14, -8)
+id = &"descarga_fungica"
+display_name = "Descarga Fúngica"
+runner_scene = ExtResource("4_ij0bk")
+windup_beats = 0.9
+active_beats = 0.2
+recover_beats = 1.1
+cooldown_beats = 3.4
+damage = 13.0
+range_min = 70.0
+range_max = 180.0
+telegraph = SubResource("Resource_mdtof")
+
+[sub_resource type="Resource" id="Resource_wsr33"]
+script = ExtResource("10_u6eho")
+primary_color = Color(0.19215687, 0.2509804, 0.16470589, 1)
+accent_color = Color(0.6039216, 0.7529412, 0.2901961, 1)
+glow_color = Color(0.6039216, 0.7529412, 0.2901961, 1)
+
+[resource]
+script = ExtResource("9_0ax8n")
+id = &"escupe_esporas"
+display_name = "Escupe-Esporas"
+act = 4
+behavior_scene = ExtResource("7_dpep6")
+max_hp = 52.0
+move_speed = 30.0
+chase_speed = 40.0
+body_size = Vector2(16, 22)
+preferred_range = Vector2(90, 170)
+stagger_resistance = 0.35
+knockback_resistance = 0.1
+echo_reward = 19
+attacks = Array[ExtResource("1_ykv3i")]([SubResource("Resource_ondsu")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_wsr33")
+tags = PackedStringArray()

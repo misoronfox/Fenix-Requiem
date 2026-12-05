@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_yrtoj"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="2_jbb4i"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/melee_arc_attack.tscn" id="3_1prym"]
+[ext_resource type="Script" path="res://scripts/enemies/data/melee_arc_attack_definition.gd" id="4_fr61o"]
+[ext_resource type="Script" path="res://scripts/enemies/data/status_effect_definition.gd" id="5_ow387"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="6_ywtko"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/heavy_enemy.tscn" id="7_cm47e"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="8_rld4u"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="9_klkmm"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="10_b2bgh"]
+
+[sub_resource type="Resource" id="Resource_304j3"]
+script = ExtResource("2_jbb4i")
+size = Vector2(40, 28)
+radius = 20.0
+offset = Vector2(18, -6)
+
+[sub_resource type="Resource" id="Resource_xei0d"]
+script = ExtResource("5_ow387")
+id = &"gas_pestilente"
+kind = 1
+damage_per_tick = 2.0
+color = Color(0.5411765, 0.7529412, 0.2901961, 1)
+
+[sub_resource type="Resource" id="Resource_uedhb"]
+script = ExtResource("6_ywtko")
+color = Color(0.5411765, 0.7529412, 0.2901961, 1)
+size = Vector2(42, 42)
+offset = Vector2(18, 0)
+arc_degrees = 160.0
+
+[sub_resource type="Resource" id="Resource_fhycv"]
+script = ExtResource("4_fr61o")
+id = &"balanceo_incensario"
+display_name = "Balanceo del Incensario Pestilente"
+runner_scene = ExtResource("3_1prym")
+windup_beats = 1.2
+active_beats = 0.35
+recover_beats = 1.5
+cooldown_beats = 4.0
+damage = 21.0
+knockback = 240.0
+heavy = true
+status_effect = SubResource("Resource_xei0d")
+hitbox = SubResource("Resource_304j3")
+range_max = 44.0
+telegraph = SubResource("Resource_uedhb")
+
+[sub_resource type="Resource" id="Resource_qfqvb"]
+script = ExtResource("10_b2bgh")
+silhouette = &"giant"
+primary_color = Color(0.22745098, 0.22745098, 0.14117648, 1)
+accent_color = Color(0.5411765, 0.7529412, 0.2901961, 1)
+glow_color = Color(0.5411765, 0.7529412, 0.2901961, 1)
+
+[resource]
+script = ExtResource("9_klkmm")
+id = &"portador_inmundicia"
+display_name = "Portador de Inmundicia"
+act = 4
+behavior_scene = ExtResource("7_cm47e")
+max_hp = 120.0
+move_speed = 20.0
+chase_speed = 30.0
+body_size = Vector2(24, 32)
+stagger_resistance = 0.78
+knockback_resistance = 0.6
+echo_reward = 24
+attacks = Array[ExtResource("1_yrtoj")]([SubResource("Resource_fhycv")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_qfqvb")
+tags = PackedStringArray("heavy")
