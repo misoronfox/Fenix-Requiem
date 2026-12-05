@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_mq68v"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="2_sdrrk"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/melee_arc_attack.tscn" id="3_j6xqj"]
+[ext_resource type="Script" path="res://scripts/enemies/data/melee_arc_attack_definition.gd" id="4_7dm14"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="5_2q4aj"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/melee_enemy.tscn" id="6_grgkk"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="7_s53ox"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="8_ldl0w"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="9_er7c0"]
+
+[sub_resource type="Resource" id="Resource_05xn6"]
+script = ExtResource("2_sdrrk")
+size = Vector2(26, 16)
+radius = 12.0
+offset = Vector2(11, -2)
+
+[sub_resource type="Resource" id="Resource_x1guj"]
+script = ExtResource("5_2q4aj")
+color = Color(1, 0.3529412, 0.5411765, 1)
+size = Vector2(28, 28)
+offset = Vector2(10, 0)
+arc_degrees = 80.0
+
+[sub_resource type="Resource" id="Resource_4nit6"]
+script = ExtResource("4_7dm14")
+id = &"zarpazo_umbrio"
+display_name = "Zarpazo Umbrío"
+runner_scene = ExtResource("3_j6xqj")
+windup_beats = 0.35
+active_beats = 0.2
+recover_beats = 0.5
+cooldown_beats = 2.4
+damage = 14.0
+knockback = 120.0
+hitbox = SubResource("Resource_05xn6")
+range_max = 30.0
+telegraph = SubResource("Resource_x1guj")
+
+[sub_resource type="Resource" id="Resource_ylpak"]
+script = ExtResource("9_er7c0")
+silhouette = &"spectral"
+primary_color = Color(0.12156863, 0.101960786, 0.16470589, 1)
+accent_color = Color(1, 0.3529412, 0.5411765, 1)
+glow_color = Color(1, 0.3529412, 0.5411765, 1)
+
+[resource]
+script = ExtResource("8_ldl0w")
+id = &"sombra_pesadilla"
+display_name = "Sombra de Pesadilla"
+act = 6
+behavior_scene = ExtResource("6_grgkk")
+max_hp = 70.0
+move_speed = 65.0
+chase_speed = 90.0
+body_size = Vector2(14, 22)
+preferred_range = Vector2(0, 28)
+stagger_resistance = 0.25
+echo_reward = 25
+attacks = Array[ExtResource("1_mq68v")]([SubResource("Resource_4nit6")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_ylpak")
+tags = PackedStringArray()

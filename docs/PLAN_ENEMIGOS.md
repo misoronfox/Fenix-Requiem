@@ -455,6 +455,8 @@ LevelData.enemy_legend / spawns
 | E6-M1 | Eco del Fénix Caído | Minijefe | `MinibossEnemy` | Tajo de la Hoja Abisal Ardiente · Embate de Ceniza y Ascuas | Lore / mejora (TBD) |
 | E6-B1 | Randall Flagg | Jefe final | `BossEnemy` | Tránsito y Portal · Golpe del Bastón · Terror Nocturno | Final del juego |
 
+**IDs técnicos del Acto VI (F3-05):** `sombra_pesadilla`, `espectro_tropa`, `tejedor_ilusiones`, `mole_ceniza_ruina` en `data/enemies/act_6/`.
+
 ### 7.1 Checklist de progreso
 
 Marcar a medida que cada enemigo cumpla la definición de terminado.

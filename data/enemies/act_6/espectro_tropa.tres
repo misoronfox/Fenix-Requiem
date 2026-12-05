@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_mrppl"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="2_1o0y0"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/melee_arc_attack.tscn" id="3_fbihu"]
+[ext_resource type="Script" path="res://scripts/enemies/data/melee_arc_attack_definition.gd" id="4_3hudy"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="5_fqxct"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/melee_enemy.tscn" id="6_aab7e"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="7_pfeay"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="8_khixm"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="9_ql4k4"]
+
+[sub_resource type="Resource" id="Resource_lleyi"]
+script = ExtResource("2_1o0y0")
+size = Vector2(32, 18)
+radius = 15.0
+offset = Vector2(14, -2)
+
+[sub_resource type="Resource" id="Resource_dwmgw"]
+script = ExtResource("5_fqxct")
+color = Color(0.84313726, 0.14901961, 0.23921569, 1)
+size = Vector2(34, 34)
+offset = Vector2(14, 0)
+arc_degrees = 100.0
+
+[sub_resource type="Resource" id="Resource_4bqdm"]
+script = ExtResource("4_3hudy")
+id = &"tajo_espada_sombria"
+display_name = "Tajo de Espada Sombría"
+runner_scene = ExtResource("3_fbihu")
+windup_beats = 0.55
+recover_beats = 0.8
+cooldown_beats = 2.8
+damage = 16.0
+knockback = 160.0
+hitbox = SubResource("Resource_lleyi")
+range_max = 34.0
+telegraph = SubResource("Resource_dwmgw")
+
+[sub_resource type="Resource" id="Resource_d7ex3"]
+script = ExtResource("9_ql4k4")
+silhouette = &"spectral"
+primary_color = Color(0.16470589, 0.14117648, 0.21960784, 1)
+
+[resource]
+script = ExtResource("8_khixm")
+id = &"espectro_tropa"
+display_name = "Espectro de la Tropa"
+act = 6
+behavior_scene = ExtResource("6_aab7e")
+max_hp = 85.0
+body_size = Vector2(16, 24)
+preferred_range = Vector2(0, 30)
+stagger_resistance = 0.4
+knockback_resistance = 0.15
+echo_reward = 26
+attacks = Array[ExtResource("1_mrppl")]([SubResource("Resource_4bqdm")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_d7ex3")
+tags = PackedStringArray()

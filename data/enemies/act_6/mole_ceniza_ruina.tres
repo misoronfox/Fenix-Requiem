@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_kn7cn"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="2_amuf5"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/slam_attack.tscn" id="3_kooux"]
+[ext_resource type="Script" path="res://scripts/enemies/data/slam_attack_definition.gd" id="4_5gyts"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="5_npvjy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/heavy_enemy.tscn" id="6_nn53l"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="7_guhl3"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="8_s1h06"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="9_qu6yu"]
+
+[sub_resource type="Resource" id="Resource_pidr7"]
+script = ExtResource("2_amuf5")
+size = Vector2(56, 22)
+radius = 56.0
+
+[sub_resource type="Resource" id="Resource_3ejbx"]
+script = ExtResource("5_npvjy")
+shape = 2
+color = Color(1, 0.41568628, 0.23529412, 1)
+size = Vector2(56, 56)
+arc_degrees = 0.0
+
+[sub_resource type="Resource" id="Resource_wmn5d"]
+script = ExtResource("4_5gyts")
+radius = 56.0
+id = &"punio_ruinoso"
+display_name = "Golpe de Puño Ruinoso"
+runner_scene = ExtResource("3_kooux")
+windup_beats = 1.25
+active_beats = 0.35
+recover_beats = 1.6
+cooldown_beats = 4.2
+damage = 26.0
+knockback = 300.0
+heavy = true
+hitbox = SubResource("Resource_pidr7")
+range_max = 48.0
+telegraph = SubResource("Resource_3ejbx")
+
+[sub_resource type="Resource" id="Resource_pp74q"]
+script = ExtResource("9_qu6yu")
+silhouette = &"giant"
+primary_color = Color(0.16470589, 0.14117648, 0.1254902, 1)
+accent_color = Color(1, 0.41568628, 0.23529412, 1)
+glow_color = Color(1, 0.41568628, 0.23529412, 1)
+
+[resource]
+script = ExtResource("8_s1h06")
+id = &"mole_ceniza_ruina"
+display_name = "Mole de Ceniza y Ruina"
+act = 6
+behavior_scene = ExtResource("6_nn53l")
+max_hp = 160.0
+move_speed = 16.0
+chase_speed = 26.0
+body_size = Vector2(28, 36)
+preferred_range = Vector2(0, 44)
+stagger_resistance = 0.85
+knockback_resistance = 0.68
+echo_reward = 30
+attacks = Array[ExtResource("1_kn7cn")]([SubResource("Resource_wmn5d")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_pp74q")
+tags = PackedStringArray("heavy")
