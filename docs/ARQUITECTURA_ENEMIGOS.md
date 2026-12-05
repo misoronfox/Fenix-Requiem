@@ -765,7 +765,7 @@ Implementado en `scripts/enemies/attacks/attack_base.gd` (F1-05):
 - `ACTIVE`: oculta la telegrafía, crea el `Hitbox` enemigo y lo activa durante `active_beats`.
 - `RECOVER`: desactiva y libera el hitbox; el enemigo queda vulnerable.
 - Al terminar emite `finished` y se libera. `cancel()` hace lo mismo al aturdir o morir.
-- `runner_scene` es opcional: si falta, `EnemyBase` elige `MeleeArcAttack`, `SlamAttack` o `LineAttack` por el tipo de definición. Desde F1-07 la resolución vive en `AttackFactory` (`scripts/enemies/attacks/attack_factory.gd`), que también reutiliza `ComboAttack` para sus pasos.
+- `runner_scene` debe apuntar al runner concreto en los recursos de contenido. `AttackFactory` (`scripts/enemies/attacks/attack_factory.gd`) puede resolverlo por tipo cuando falta, pero el validador exige que esté declarado.
 - `damage_multiplier` (F1-10) escala el daño del hitbox; los jefes lo fijan por fase.
 - `EnemyBase._configure_runner()` permite que jefes ajusten el runner antes de ejecutarlo.
 - `EnemyBase` gestiona el cooldown por `attack.id` y solo elige ataques listos (`pick_attack()`).
@@ -1262,30 +1262,68 @@ godot --headless --path . res://tests/validate_enemies.tscn
 - **Errores:** usar `push_error` para fallos de configuración y `push_warning` para degradaciones (por ejemplo, estado no soportado por el jugador).
 - **Formato:** tabs, como el código existente; líneas de hasta ~100 caracteres; comentarios solo donde aportan.
 
+### 16.1 Mapa de archivos
+
+| Ruta | Responsabilidad |
+|---|---|
+| `scripts/enemies/enemy_base.gd` | Vida, estados, knockback, grupos, señales, recompensas y dibujo base. |
+| `scripts/enemies/archetypes/` | `MeleeEnemy`, `HeavyEnemy`, `RangedEnemy`, `FlyingEnemy`, `ChargerEnemy`. |
+| `scripts/enemies/boss_enemy.gd` | Fases, transiciones, intro y selección de ataques de jefe. |
+| `scripts/enemies/miniboss_enemy.gd` | Minijefe de una sola fase. |
+| `scripts/enemies/attacks/` | `AttackBase`, `MeleeArcAttack`, `SlamAttack`, `LineAttack`, `ProjectileAttack`, `DashAttack`, `ComboAttack`, `TeleportAttack`, `AttackFactory`. |
+| `scripts/enemies/data/` | Recursos y clases de datos (`EnemyDefinition`, ataques, fases, recompensas, visual). |
+| `scripts/enemies/enemy_database.gd` | Índice de definiciones por `id`. |
+| `scripts/enemies/enemy_factory.gd` | Instanciación desde `behavior_scene`. |
+| `scripts/enemies/reward_service.gd` | Entrega de echoes, desbloqueos y lore. |
+| `scripts/enemies/enemy_validator.gd` | Validación de catálogo y definiciones. |
+| `scripts/combat/` | `Hitbox`, `Hurtbox`, `Projectile`, `ProjectilePool`, `StatusEffect`, capas. |
+| `scripts/fx/telegraph.gd` | Telegrafía data-driven. |
+| `scripts/debug/enemy_arena.gd` | Arena ejecutable y teclas F1–F6. |
+| `scripts/debug/enemy_debug_overlay.gd` | Overlay con estado/HP/ataque/fase. |
+| `scenes/enemies/` | Escenas base de arquetipos, jefe y minijefe. |
+| `tests/` | Pruebas headless y `validate_enemies.tscn`. |
+
 ---
 
 ## 17. Cómo añadir un enemigo nuevo
 
 1. **Elegir arquetipo.** ¿Se acerca y golpea? `MeleeEnemy`. ¿Es pesado? `HeavyEnemy`. ¿Mantiene distancia? `RangedEnemy`. ¿Vuela? `FlyingEnemy`. ¿Embiste? `ChargerEnemy`. ¿Es jefe/minijefe? `BossEnemy`/`MinibossEnemy`.
 2. **Crear la definición.** Duplicar un `.tres` similar en `data/enemies/<acto>/`; cambiar `id`, nombre, HP, velocidades, rango, recompensa y `behavior_scene`.
-3. **Crear o reutilizar ataques.** Duplicar un `.tres` de ataque similar; ajustar tiempos, daño, rango, *telegraph*, hitbox, proyectil y estado.
-4. **Asignar ataques.** Añadirlos a `definition.attacks`; para jefes, repartirlos en `phases`.
+3. **Crear o reutilizar ataques.** Duplicar un `.tres` de ataque similar; ajustar tiempos, daño, rango, *telegraph*, hitbox, proyectil y estado. Asignar `runner_scene` (el validador lo exige).
+4. **Asignar ataques.** Añadirlos a `definition.attacks`; para jefes, repartirlos en `phases` ordenadas de mayor a menor `hp_threshold`.
 5. **Configurar visual.** Asignar `EnemyVisualProfile` o un `AnimatedSprite2D` si ya existe arte.
-6. **Registrar.** Añadir la definición a `catalog.tres` y la letra/ID al nivel correspondiente.
-7. **Probar.** Arena + plantilla de QA del arquetipo + prueba en el nivel real.
-8. **Documentar.** Añadir la fila al catálogo del plan y, si aporta una mecánica nueva, una sección en este documento.
+6. **Registrar.** Añadir la definición a `catalog.tres` y cargarla:
+   ```gdscript
+   var catalog := load("res://data/enemies/catalog.tres") as EnemyCatalog
+   EnemyDatabase.load_catalog(catalog)
+   ```
+   Para contenido por acto también se puede llamar `EnemyDatabase.register(definition)`.
+7. **Asignar al nivel.** Añadir la letra/ID a `enemy_legend` del nivel; el ID debe existir en `EnemyDatabase` para que `EnemyFactory` lo instancie.
+8. **Validar.** Ejecutar `tests/validate_enemies.tscn` (catálogo) y `tests/enemy_validation_test.tscn` (reglas del validador).
+9. **Probar.** Arena (`F5`/`F6` para el overlay) + plantilla de QA del arquetipo + prueba en el nivel real.
+10. **Documentar.** Añadir la fila al catálogo del plan y, si aporta una mecánica nueva, una sección en este documento.
 
 **No crear** un script `enemigo_x.gd` si el enemigo se puede describir con un arquetipo y datos. Esa es la principal fuente de redundancia que este diseño evita.
+
+### 17.1 Definición de terminado para un enemigo de contenido
+
+- [ ] Definición `.tres` con `id` único y `behavior_scene` que extiende `EnemyBase`.
+- [ ] Ataques con `runner_scene`, `telegraph`, tiempos en beats y rangos coherentes.
+- [ ] Si es jefe: fases ordenadas, transición y recompensa.
+- [ ] Registrado en el catálogo y en la leyenda del nivel.
+- [ ] `validate_enemies.tscn` en OK.
+- [ ] Prueba en arena y en el nivel real, a 1.0x y 0.6x.
+- [ ] Fila marcada en `PLAN_ENEMIGOS.md`.
 
 ---
 
 ## 18. Cómo añadir un ataque nuevo
 
-1. **¿Encaja en un tipo existente?** Si es un arco, usa `MeleeArcAttack`. Si es un proyectil, `ProjectileAttack`. Si es una embestida, `DashAttack`. Si es una secuencia, `ComboAttack`.
+1. **¿Encaja en un tipo existente?** Si es un arco, usa `MeleeArcAttack`. Si es un proyectil, `ProjectileAttack`. Si es una embestida, `DashAttack`. Si es una secuencia, `ComboAttack`. Si es un salto, `TeleportAttack`.
 2. **Si encaja:** crear solo un `.tres` nuevo y asignarlo al enemigo. No tocar código.
 3. **Si no encaja:** crear una subclase de `AttackDefinition` con sus parámetros y una subclase de `AttackBase` con la ejecución.
-4. **Registrar la escena del runner** en el `.tres` (`runner_scene`).
-5. **Añadir validación** en `validate_enemies.gd` si el nuevo tipo tiene requisitos propios.
+4. **Resolver el runner:** asignar `runner_scene` en el `.tres` o registrar la nueva definición en `AttackFactory.create()`.
+5. **Añadir validación** en `EnemyValidator` si el nuevo tipo tiene requisitos propios.
 6. **Documentar** el nuevo tipo en la sección 7 y añadir un ejemplo de uso.
 7. **Probar** que no rompe los ataques existentes y que el *telegraph* sigue siendo legible.
 
@@ -1295,13 +1333,13 @@ godot --headless --path . res://tests/validate_enemies.tscn
 
 El `enemy.gd` actual es un enemigo ninja monolítico. Plan de migración:
 
-1. **Congelar** el comportamiento actual como referencia; no borrarlo hasta que el nuevo sistema esté probado.
-2. **Crear** `EnemyBase` y los arquetipos con el nuevo sistema.
-3. **Convertir** el ninja actual en una `EnemyDefinition` (`kurogane_ninja`) + `MeleeEnemy`, con sus stats y ataque en beat.
-4. **Mantener** la compatibilidad de `hit()` para que `player.gd` siga funcionando.
-5. **Migrar** `level.gd` para usar `EnemyDatabase` y la leyenda de spawns.
-6. **Eliminar** `enemy.gd` solo cuando el ninja migrado pase QA y ningún nivel lo referencie.
-7. **Actualizar** `README.md` y la documentación.
+1. **Congelar** el comportamiento actual como referencia; no borrarlo hasta que el nuevo sistema esté probado. ✅ (tag `backup/pre-enemigos-2026-12-05`)
+2. **Crear** `EnemyBase` y los arquetipos con el nuevo sistema. ✅ F1-02
+3. **Convertir** el ninja actual en una `EnemyDefinition` (`kurogane_ninja`) + `MeleeEnemy`, con sus stats y ataque en beat. Pendiente de contenido.
+4. **Mantener** la compatibilidad de `hit()` para que `player.gd` siga funcionando. ✅
+5. **Migrar** `level.gd` para usar `EnemyDatabase` y la leyenda de spawns. ✅ F1-09
+6. **Eliminar** `enemy.gd` solo cuando el ninja migrado pase QA y ningún nivel lo referencie. Pendiente.
+7. **Actualizar** `README.md` y la documentación. ✅ F1-13
 
 **Riesgo:** el ninja actual usa `Conductor.beat` directamente y dibuja con `_draw`. La migración debe preservar su cadencia y su *telegraph* antes de añadir los 36 enemigos.
 
@@ -1321,6 +1359,8 @@ El `enemy.gd` actual es un enemigo ninja monolítico. Plan de migración:
 - [ ] ¿Funciona a 0.6x y 1.0x de velocidad?
 - [ ] ¿Se probó con 3–5 instancias?
 - [ ] ¿No hay números mágicos ni IDs hardcodeados?
+- [ ] ¿`validate_enemies.tscn` sigue en OK y las pruebas headless pasan?
+- [ ] ¿El overlay muestra estado/HP/ataque/fase sin errores?
 - [ ] ¿La documentación y el catálogo están actualizados?
 
 ---
@@ -1352,5 +1392,6 @@ El `enemy.gd` actual es un enemigo ninja monolítico. Plan de migración:
 - Actualizar la sección 7 si se añade un tipo de ataque.
 - Actualizar la sección 17/18 si cambia el flujo de trabajo.
 - Mantener el catálogo del plan (`PLAN_ENEMIGOS.md`) sincronizado con `catalog.tres`.
+- Añadir cada nueva prueba headless a §15.2 y al flujo de validación.
 - Revisar este documento al cerrar cada acto.
 
