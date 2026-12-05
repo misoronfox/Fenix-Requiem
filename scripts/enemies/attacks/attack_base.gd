@@ -21,6 +21,8 @@ var attacker: Node2D
 var target: Node2D
 var facing := 1.0
 var phase := Phase.IDLE
+## Multiplicador de daño para fases de jefe (F1-10).
+var damage_multiplier := 1.0
 
 var _phase_time := 0.0
 var _telegraph: Telegraph
@@ -154,7 +156,7 @@ func _spawn_hitbox() -> void:
 		return
 	_hitbox = Hitbox.new()
 	_hitbox.team = CollisionLayers.Team.ENEMY
-	_hitbox.damage = definition.damage
+	_hitbox.damage = definition.damage * damage_multiplier
 	_hitbox.knockback = definition.knockback
 	_hitbox.heavy = definition.heavy
 	_hitbox.status_effect = definition.status_effect

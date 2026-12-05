@@ -18,6 +18,8 @@ var team := CollisionLayers.Team.ENEMY
 var direction := Vector2.RIGHT
 var source: Node2D
 var pool_key := ""
+## Multiplicador de daño (fases de jefe, F1-10).
+var damage_multiplier := 1.0
 ## Si tiene tamaño, el proyectil muere al salir de este rectángulo.
 var bounds := Rect2()
 var active := false
@@ -226,9 +228,9 @@ func _try_hit(node: Node) -> void:
 		from_dir = direction.x
 
 	if node.has_method("hit"):
-		node.hit(definition.damage, int(round(from_dir)), false)
+		node.hit(definition.damage * damage_multiplier, int(round(from_dir)), false)
 	elif node.has_method("take_damage"):
-		node.take_damage(int(round(definition.damage)))
+		node.take_damage(int(round(definition.damage * damage_multiplier)))
 
 	if definition.status_effect != null and node.has_method("apply_status"):
 		node.apply_status(definition.status_effect)
