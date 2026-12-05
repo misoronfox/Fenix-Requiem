@@ -1088,15 +1088,28 @@ Para el prototipo, cada jefe/minijefe es un encuentro único. Si más adelante s
 
 ### 15.1 Arena de enemigos
 
-`scenes/debug/enemy_arena.tscn` debe permitir:
+La arena existe desde **F0-02** en `scenes/debug/enemy_arena.tscn`. Se ejecuta directamente, sin pasar por el nivel ASCII:
 
-- Elegir cualquier `EnemyDefinition` del catálogo.
+```bash
+godot --path . res://scenes/debug/enemy_arena.tscn
+```
+
+Estado actual (F0-02):
+
+- Arena plana de 960 × 320 con suelo, paredes y tres puntos de aparición.
+- Reutiliza el jugador real, el HUD, Coda y el reloj de `Conductor`.
+- El único enemigo instanciable es el ninja provisional de `enemy.gd`.
+- Teclas: `F1` reinicia, `F2`/`N` invoca un ninja en el ratón, `F3` limpia, `F4` cura y recoloca al jugador.
+- Panel de depuración con número de enemigos, invocados y FPS.
+
+Pendiente para F1-09/F1-12:
+
+- Elegir cualquier `EnemyDefinition` del catálogo por ID.
 - Instanciar 1, 3 o 10 copias.
 - Activar/desactivar hitboxes y *telegraphs*.
-- Congelar el beat, avanzar un beat, cambiar la velocidad del tiempo.
+- Congelar el beat, avanzar un beat y cambiar la velocidad del tiempo.
 - Hacer al jugador invulnerable o inmóvil.
 - Mostrar estado, HP, ataque actual, cooldown y fase.
-- Reiniciar el encuentro con una tecla.
 - Probar el corte de música de Randall sin detener el reloj.
 
 ### 15.2 Validación automática
