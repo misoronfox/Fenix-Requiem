@@ -1,16 +1,19 @@
 extends Node2D
-## Arena de pruebas aislada para enemigos (F0-02).
+## Arena de pruebas aislada para enemigos (F0-02, F1-12).
 ##
 ## Reutiliza el jugador, el HUD, Coda y la lógica de beat del juego real, pero
-## sustituye el nivel ASCII por una arena plana. Mientras F1-09 no exista, el
-## único enemigo disponible es el ninja provisional de `enemy.gd`; a partir de
-## esa tarea, `_spawn_enemy()` se conectará a `EnemyDatabase` sin tocar la arena.
+## sustituye el nivel ASCII por una arena plana. `_spawn_enemy()` intenta
+## `EnemyFactory` si el ID está registrado y cae al ninja provisional si no.
+## El overlay F1-12 muestra el enemigo seleccionado (F5 cicla, F6 oculta).
 
 const PlayerScript := preload("res://scripts/player.gd")
 const HudScript := preload("res://scripts/hud.gd")
 const CodaScript := preload("res://scripts/coda.gd")
 const ArenaLevelScript := preload("res://scripts/debug/arena_level.gd")
 const NinjaScript := preload("res://scripts/enemy.gd")
+const DebugOverlayScript := preload("res://scripts/debug/enemy_debug_overlay.gd")
+
+const DEFAULT_ENEMY_ID := &"kurogane_ninja"
 
 const DEBUG_LAYER := 20
 
@@ -19,6 +22,7 @@ var player: CharacterBody2D
 var hud: Control
 var coda: Node
 var debug_label: Label
+var debug_overlay: EnemyDebugOverlay
 var refresh_timer := 0.0
 var spawned := 0
 
@@ -30,6 +34,9 @@ func _ready() -> void:
 	_build_scene()
 	_build_debug_overlay()
 	_spawn_starting_enemies()
+	debug_overlay = DebugOverlayScript.new()
+	add_child(debug_overlay)
+	debug_overlay.select(get_tree().get_first_node_in_group("enemies") as EnemyBase)
 	_refresh_debug_label()
 
 
@@ -62,8 +69,8 @@ func _build_scene() -> void:
 	player.add_child(camera)
 	camera.make_current()
 
-	hud.level_name = "Arena de enemigos · F0-02"
-	hud.show_message("F2/N invoca un ninja en el ratón · F3 limpia · F4 cura")
+	hud.level_name = "Arena de enemigos · F1-12"
+	hud.show_message("F2/N invoca · F3 limpia · F4 cura · F5 objetivo · F6 overlay")
 
 
 func _spawn_starting_enemies() -> void:
@@ -72,12 +79,17 @@ func _spawn_starting_enemies() -> void:
 
 
 func _spawn_enemy(at: Vector2) -> CharacterBody2D:
-	# TODO(F1-09): sustituir por EnemyDatabase.spawn(&"ninja", ...).
-	var enemy: CharacterBody2D = NinjaScript.new()
-	enemy.position = Vector2(
+	var position := Vector2(
 		clampf(at.x, 24.0, arena.arena_size().x - 24.0),
 		clampf(at.y, 32.0, arena.floor_y() - 10.0)
 	)
+	if EnemyDatabase.has(DEFAULT_ENEMY_ID):
+		var spawned_enemy := EnemyFactory.spawn(DEFAULT_ENEMY_ID, arena, position)
+		if spawned_enemy != null:
+			spawned += 1
+			return spawned_enemy
+	var enemy: CharacterBody2D = NinjaScript.new()
+	enemy.position = position
 	arena.add_child(enemy)
 	spawned += 1
 	return enemy
@@ -115,7 +127,7 @@ func _refresh_debug_label() -> void:
 	if debug_label == null:
 		return
 	var enemies: int = get_tree().get_nodes_in_group("enemies").size()
-	debug_label.text = "ARENA DE ENEMIGOS (F0-02)\nEnemigos: %d  ·  Invocados: %d  ·  FPS: %d\nF1 reiniciar · F2/N invocar · F3 limpiar · F4 curar" % [
+	debug_label.text = "ARENA DE ENEMIGOS (F1-12)\nEnemigos: %d  ·  Invocados: %d  ·  FPS: %d\nF1 reiniciar · F2/N invocar · F3 limpiar · F4 curar · F5 objetivo · F6 overlay" % [
 		enemies, spawned, Engine.get_frames_per_second()
 	]
 
@@ -143,6 +155,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			player.velocity = Vector2.ZERO
 			GameState.message.emit("Arena: vida y posición restauradas")
 			_refresh_debug_label()
+		KEY_F5:
+			if debug_overlay != null:
+				debug_overlay.cycle_target()
+		KEY_F6:
+			if debug_overlay != null:
+				debug_overlay.toggle()
 
 
 func _on_player_died() -> void:
