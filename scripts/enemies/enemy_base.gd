@@ -439,7 +439,6 @@ func _queue_hit_sound() -> void:
 
 
 # --- Recompensas -------------------------------------------------------------
-# TODO(F1-11): mover a `RewardService` y usar `reward_granted` como notificación.
 
 
 func _grant_rewards() -> void:
@@ -449,23 +448,8 @@ func _grant_rewards() -> void:
 		if echoes > 0:
 			GameState.add_echoes(echoes)
 		return
-	match reward.kind:
-		RewardDefinition.Kind.ECHOES:
-			GameState.add_echoes(reward.amount)
-		RewardDefinition.Kind.ABILITY, RewardDefinition.Kind.UPGRADE:
-			_unlock_for_player(reward.payload)
-		RewardDefinition.Kind.LORE:
-			if not reward.message.is_empty():
-				GameState.message.emit(reward.message)
-	reward_granted.emit(reward)
-
-
-func _unlock_for_player(payload: StringName) -> void:
-	if payload == &"":
-		return
-	var player := get_player()
-	if player and player.has_method("unlock_progression_reward"):
-		player.unlock_progression_reward(String(payload))
+	if RewardService.grant(reward, get_player()):
+		reward_granted.emit(reward)
 
 
 # --- Dibujo ------------------------------------------------------------------
