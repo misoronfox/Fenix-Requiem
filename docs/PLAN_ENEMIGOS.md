@@ -384,7 +384,7 @@ LevelData.enemy_legend / spawns
 
 | ID | Nombre | Rol | Arquetipo | Ataques | Recompensa |
 |---|---|---|---|---|---|
-| E1-01 | Diablillo de Cenizas | Común | `MeleeEnemy` | Varetazo de Abedul | Echoes |
+| E1-01 | Diablillo de Cenizas | Común | `ChargerEnemy` | Varetazo de Abedul | Echoes |
 | E1-02 | Espectro de la Opulencia | Común | `MeleeEnemy` | Segada de Cadenas | Echoes |
 | E1-03 | Flagelante de Escarcha | Común | `RangedEnemy` | Latigazo Glacial | Echoes |
 | E1-04 | Verdugo de la Torre | Común | `HeavyEnemy` | Tajo de Ejecución | Echoes |
@@ -438,7 +438,7 @@ LevelData.enemy_legend / spawns
 |---|---|---|---|---|---|
 | E5-01 | Sabueso de Magma | Común | `ChargerEnemy` | Embestida de Brasas | Echoes |
 | E5-02 | Torturador Abrazador | Común | `MeleeEnemy` | Latigazo Ígneo + Maza de Púas | Echoes |
-| E5-03 | Espectro de Ceniza | Común | `MeleeEnemy` | Lamento de Brasas | Echoes |
+| E5-03 | Espectro de Ceniza | Común | `RangedEnemy` | Lamento de Brasas | Echoes |
 | E5-04 | Golem de Basalto | Común | `HeavyEnemy` | Puño Sísmico de Magma | Echoes |
 | E5-M1 | El Carcelero de los Condenados | Minijefe | `MinibossEnemy` | Tajo de la Segadora Infernal · Liberación de las Almas | Echoes / mejora (TBD) |
 | E5-B1 | LuzBell | Jefe | `BossEnemy` | 4 ataques (ver ficha) | Progreso al Acto VI (TBD) |
@@ -449,7 +449,7 @@ LevelData.enemy_legend / spawns
 
 | ID | Nombre | Rol | Arquetipo | Ataques | Recompensa |
 |---|---|---|---|---|---|
-| E6-01 | Sombra de Pesadilla | Común | `MeleeEnemy` | Zarpazo Umbrío | Echoes |
+| E6-01 | Sombra de Pesadilla | Común | `ChargerEnemy` | Zarpazo Umbrío | Echoes |
 | E6-02 | Espectro de la Tropa | Común | `MeleeEnemy` | Tajo de Espada Sombría | Echoes |
 | E6-03 | Tejedor de Ilusiones | Común | `RangedEnemy` | Esfera de Pesadilla | Echoes |
 | E6-04 | Mole de Ceniza y Ruina | Común | `HeavyEnemy` | Golpe de Puño Ruinoso | Echoes |
@@ -457,6 +457,8 @@ LevelData.enemy_legend / spawns
 | E6-B1 | Randall Flagg | Jefe final | `BossEnemy` | Tránsito y Portal · Golpe del Bastón · Terror Nocturno | Final del juego |
 
 **IDs técnicos del Acto VI (F3-05):** `sombra_pesadilla`, `espectro_tropa`, `tejedor_ilusiones`, `mole_ceniza_ruina` en `data/enemies/act_6/`.
+
+**Pase de variedad (F3-06):** el Diablillo y la Sombra pasan a `ChargerEnemy`, y el Espectro de Ceniza a `RangedEnemy`, para que cada acto cubra los cuatro roles. Ver [`VARIEDAD_POR_ACTO.md`](./VARIEDAD_POR_ACTO.md).
 
 ### 7.1 Checklist de progreso
 

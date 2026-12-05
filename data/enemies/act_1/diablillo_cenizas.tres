@@ -2,39 +2,43 @@
 
 [ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_q5gff"]
 [ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="2_pap6j"]
-[ext_resource type="PackedScene" path="res://scenes/attacks/melee_arc_attack.tscn" id="3_leocs"]
-[ext_resource type="Script" path="res://scripts/enemies/data/melee_arc_attack_definition.gd" id="4_jj4hj"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/dash_attack.tscn" id="3_q5gff"]
+[ext_resource type="Script" path="res://scripts/enemies/data/dash_attack_definition.gd" id="4_pap6j"]
 [ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="5_lndrb"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/melee_enemy.tscn" id="6_ne2iw"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/charger_enemy.tscn" id="6_leocs"]
 [ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="7_r84td"]
 [ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="8_2bo7w"]
 [ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="9_vuma8"]
 
-[sub_resource type="Resource" id="Resource_odd65"]
+[sub_resource type="Resource" id="Resource_jj4hj"]
 script = ExtResource("2_pap6j")
 size = Vector2(22, 16)
 radius = 10.0
 offset = Vector2(10, -2)
 
-[sub_resource type="Resource" id="Resource_3atg2"]
+[sub_resource type="Resource" id="Resource_lndrb"]
 script = ExtResource("5_lndrb")
 color = Color(1, 0.6039216, 0.3529412, 1)
 size = Vector2(26, 26)
 offset = Vector2(8, 0)
-arc_degrees = 70.0
+arc_degrees = 80.0
 
-[sub_resource type="Resource" id="Resource_1giig"]
-script = ExtResource("4_jj4hj")
+[sub_resource type="Resource" id="Resource_ne2iw"]
+script = ExtResource("4_pap6j")
+dash_distance = 42.0
+dash_duration_beats = 0.3
 id = &"varetazo_abedul"
 display_name = "Varetazo de Abedul"
-runner_scene = ExtResource("3_leocs")
+runner_scene = ExtResource("3_q5gff")
 windup_beats = 0.5
+active_beats = 0.3
 recover_beats = 0.75
 cooldown_beats = 2.5
 damage = 8.0
-hitbox = SubResource("Resource_odd65")
-range_max = 26.0
-telegraph = SubResource("Resource_3atg2")
+knockback = 70.0
+hitbox = SubResource("Resource_jj4hj")
+range_max = 30.0
+telegraph = SubResource("Resource_lndrb")
 
 [sub_resource type="Resource" id="Resource_ho044"]
 script = ExtResource("9_vuma8")
@@ -46,14 +50,14 @@ glow_color = Color(1, 0.5411765, 0.2901961, 1)
 script = ExtResource("8_2bo7w")
 id = &"diablillo_cenizas"
 display_name = "Diablillo de Cenizas"
-behavior_scene = ExtResource("6_ne2iw")
+behavior_scene = ExtResource("6_leocs")
 max_hp = 26.0
 move_speed = 55.0
 chase_speed = 70.0
-preferred_range = Vector2(0, 18)
+preferred_range = Vector2(0, 60)
 stagger_resistance = 0.2
 echo_reward = 7
-attacks = Array[ExtResource("1_q5gff")]([SubResource("Resource_1giig")])
+attacks = Array[ExtResource("1_q5gff")]([SubResource("Resource_ne2iw")])
 status_immunities = PackedStringArray()
 visual = SubResource("Resource_ho044")
 tags = PackedStringArray()

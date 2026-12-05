@@ -2,21 +2,21 @@
 
 [ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_2hs3p"]
 [ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="2_e1blu"]
-[ext_resource type="PackedScene" path="res://scenes/attacks/melee_arc_attack.tscn" id="3_3r110"]
-[ext_resource type="Script" path="res://scripts/enemies/data/melee_arc_attack_definition.gd" id="4_11sew"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/line_attack.tscn" id="3_2hs3p"]
+[ext_resource type="Script" path="res://scripts/enemies/data/line_attack_definition.gd" id="4_e1blu"]
 [ext_resource type="Script" path="res://scripts/enemies/data/status_effect_definition.gd" id="5_s2rx3"]
 [ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="6_w0fw2"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/melee_enemy.tscn" id="7_l7pgj"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ranged_enemy.tscn" id="7_3r110"]
 [ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="8_dyea7"]
 [ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="9_5sdx3"]
 [ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="10_upfbf"]
 
-[sub_resource type="Resource" id="Resource_v1y7c"]
+[sub_resource type="Resource" id="Resource_11sew"]
 script = ExtResource("2_e1blu")
-size = Vector2(36, 18)
-offset = Vector2(14, -4)
+size = Vector2(110, 12)
+radius = 0.0
 
-[sub_resource type="Resource" id="Resource_n06qp"]
+[sub_resource type="Resource" id="Resource_s2rx3"]
 script = ExtResource("5_s2rx3")
 id = &"lamento_brasas"
 kind = 4
@@ -24,28 +24,29 @@ duration = 1.3
 damage_per_tick = 2.0
 color = Color(1, 0.6039216, 0.3529412, 1)
 
-[sub_resource type="Resource" id="Resource_254ir"]
+[sub_resource type="Resource" id="Resource_w0fw2"]
 script = ExtResource("6_w0fw2")
+shape = 4
 color = Color(1, 0.6039216, 0.3529412, 1)
-size = Vector2(38, 38)
-offset = Vector2(14, 0)
-arc_degrees = 120.0
+size = Vector2(110, 12)
+offset = Vector2(0, -4)
+arc_degrees = 80.0
 
-[sub_resource type="Resource" id="Resource_ncosv"]
-script = ExtResource("4_11sew")
+[sub_resource type="Resource" id="Resource_l7pgj"]
+script = ExtResource("4_e1blu")
 id = &"lamento_brasas"
 display_name = "Lamento de Brasas"
-runner_scene = ExtResource("3_3r110")
-windup_beats = 0.55
-active_beats = 0.3
-recover_beats = 0.8
-cooldown_beats = 2.8
+runner_scene = ExtResource("3_2hs3p")
+windup_beats = 0.8
+recover_beats = 0.9
+cooldown_beats = 3.0
 damage = 13.0
 knockback = 110.0
-status_effect = SubResource("Resource_n06qp")
-hitbox = SubResource("Resource_v1y7c")
-range_max = 44.0
-telegraph = SubResource("Resource_254ir")
+status_effect = SubResource("Resource_s2rx3")
+hitbox = SubResource("Resource_11sew")
+range_min = 50.0
+range_max = 140.0
+telegraph = SubResource("Resource_w0fw2")
 
 [sub_resource type="Resource" id="Resource_xm2pi"]
 script = ExtResource("10_upfbf")
@@ -59,15 +60,15 @@ script = ExtResource("9_5sdx3")
 id = &"espectro_ceniza"
 display_name = "Espectro de Ceniza"
 act = 5
-behavior_scene = ExtResource("7_l7pgj")
+behavior_scene = ExtResource("7_3r110")
 max_hp = 62.0
-move_speed = 55.0
-chase_speed = 75.0
+move_speed = 40.0
+chase_speed = 55.0
 body_size = Vector2(14, 22)
-preferred_range = Vector2(0, 50)
+preferred_range = Vector2(70, 150)
 stagger_resistance = 0.3
 echo_reward = 21
-attacks = Array[ExtResource("1_2hs3p")]([SubResource("Resource_ncosv")])
+attacks = Array[ExtResource("1_2hs3p")]([SubResource("Resource_l7pgj")])
 status_immunities = PackedStringArray()
 visual = SubResource("Resource_xm2pi")
 tags = PackedStringArray()

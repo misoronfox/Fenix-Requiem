@@ -32,10 +32,12 @@ func _test_sombra(catalog: EnemyCatalog) -> void:
 	_check(definition != null, "existe la Sombra de Pesadilla")
 	if definition == null:
 		return
-	_check(definition.behavior_scene == preload("res://scenes/enemies/melee_enemy.tscn"), "la Sombra usa MeleeEnemy")
+	_check(definition.behavior_scene == preload("res://scenes/enemies/charger_enemy.tscn"), "la Sombra usa ChargerEnemy")
 	_check(definition.visual != null and definition.visual.silhouette == &"spectral", "la Sombra usa silueta espectral")
-	var attack := definition.attacks[0] as MeleeArcAttackDefinition
+	var attack := definition.attacks[0] as DashAttackDefinition
 	_check(attack != null and attack.id == &"zarpazo_umbrio", "el ataque es Zarpazo Umbrío")
+	if attack != null:
+		_check(attack.dash_distance <= 80.0, "el zarpazo es una embestida corta")
 
 
 func _test_tropa(catalog: EnemyCatalog) -> void:
