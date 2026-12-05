@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_3to7p"]
+[ext_resource type="Script" path="res://scripts/enemies/data/projectile_definition.gd" id="2_rk1ke"]
+[ext_resource type="Script" path="res://scripts/enemies/data/status_effect_definition.gd" id="3_n4uxw"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/projectile_attack.tscn" id="4_qdqst"]
+[ext_resource type="Script" path="res://scripts/enemies/data/projectile_attack_definition.gd" id="5_hqq6f"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="6_5eff8"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ranged_enemy.tscn" id="7_lkswv"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="8_jp3nt"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="9_a3fd4"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="10_o76u4"]
+
+[sub_resource type="Resource" id="Resource_xfbac"]
+script = ExtResource("3_n4uxw")
+id = &"esfera_pesadilla"
+kind = 2
+duration = 1.4
+color = Color(0.7529412, 0.3764706, 1, 1)
+
+[sub_resource type="Resource" id="Resource_7r0vn"]
+script = ExtResource("2_rk1ke")
+id = &"esfera_pesadilla"
+speed = 130.0
+lifetime = 3.5
+damage = 15.0
+status_effect = SubResource("Resource_xfbac")
+radius = 8.0
+color = Color(0.7529412, 0.3764706, 1, 1)
+
+[sub_resource type="Resource" id="Resource_83qjs"]
+script = ExtResource("6_5eff8")
+shape = 2
+color = Color(0.7529412, 0.3764706, 1, 1)
+size = Vector2(13, 13)
+offset = Vector2(14, 0)
+arc_degrees = 0.0
+
+[sub_resource type="Resource" id="Resource_co23f"]
+script = ExtResource("5_hqq6f")
+projectile = SubResource("Resource_7r0vn")
+spawn_offset = Vector2(14, -8)
+id = &"esfera_pesadilla"
+display_name = "Esfera de Pesadilla"
+runner_scene = ExtResource("4_qdqst")
+windup_beats = 0.9
+active_beats = 0.2
+recover_beats = 1.1
+cooldown_beats = 3.2
+damage = 15.0
+range_min = 70.0
+range_max = 180.0
+telegraph = SubResource("Resource_83qjs")
+
+[sub_resource type="Resource" id="Resource_ak3ea"]
+script = ExtResource("10_o76u4")
+primary_color = Color(0.16470589, 0.1254902, 0.21960784, 1)
+accent_color = Color(0.7529412, 0.3764706, 1, 1)
+glow_color = Color(0.7529412, 0.3764706, 1, 1)
+
+[resource]
+script = ExtResource("9_a3fd4")
+id = &"tejedor_ilusiones"
+display_name = "Tejedor de Ilusiones"
+act = 6
+behavior_scene = ExtResource("7_lkswv")
+max_hp = 60.0
+move_speed = 34.0
+chase_speed = 44.0
+body_size = Vector2(12, 22)
+preferred_range = Vector2(90, 170)
+stagger_resistance = 0.25
+echo_reward = 24
+attacks = Array[ExtResource("1_3to7p")]([SubResource("Resource_co23f")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_ak3ea")
+tags = PackedStringArray()
