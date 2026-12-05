@@ -1180,22 +1180,22 @@ La arena existe desde **F0-02** en `scenes/debug/enemy_arena.tscn`. Se ejecuta d
 godot --path . res://scenes/debug/enemy_arena.tscn
 ```
 
-Estado actual (F0-02):
+Estado actual (F1-12):
 
 - Arena plana de 960 × 320 con suelo, paredes y tres puntos de aparición.
 - Reutiliza el jugador real, el HUD, Coda y el reloj de `Conductor`.
-- El único enemigo instanciable es el ninja provisional de `enemy.gd`.
-- Teclas: `F1` reinicia, `F2`/`N` invoca un ninja en el ratón, `F3` limpia, `F4` cura y recoloca al jugador.
+- `_spawn_enemy()` usa `EnemyFactory` si `EnemyDatabase` tiene `kurogane_ninja`; si no, cae al ninja provisional.
+- Teclas: `F1` reinicia, `F2`/`N` invoca en el ratón, `F3` limpia, `F4` cura y recoloca, `F5` cambia el objetivo del overlay y `F6` lo oculta.
 - Panel de depuración con número de enemigos, invocados y FPS.
+- `EnemyDebugOverlay` (`scripts/debug/enemy_debug_overlay.gd`) muestra ID, HP, estado, ataque actual, cooldown, posición y fase de jefe del objetivo.
 
-Pendiente para F1-09/F1-12:
+Pendiente para tareas de contenido:
 
-- Elegir cualquier `EnemyDefinition` del catálogo por ID.
+- Elegir cualquier `EnemyDefinition` del catálogo por ID desde la arena.
 - Instanciar 1, 3 o 10 copias.
 - Activar/desactivar hitboxes y *telegraphs*.
 - Congelar el beat, avanzar un beat y cambiar la velocidad del tiempo.
 - Hacer al jugador invulnerable o inmóvil.
-- Mostrar estado, HP, ataque actual, cooldown y fase.
 - Probar el corte de música de Randall sin detener el reloj.
 
 ### 15.2 Validación automática
@@ -1214,24 +1214,27 @@ godot --headless --path . res://tests/status_effect_test.tscn   # STATUS_EFFECT_
 godot --headless --path . res://tests/enemy_database_test.tscn  # ENEMY_DATABASE_TESTS_OK (F1-09)
 godot --headless --path . res://tests/boss_enemy_test.tscn     # BOSS_TESTS_OK (F1-10)
 godot --headless --path . res://tests/reward_service_test.tscn # REWARD_SERVICE_TESTS_OK (F1-11)
+godot --headless --path . res://tests/enemy_validation_test.tscn # ENEMY_VALIDATION_TESTS_OK (F1-12)
+godot --headless --path . res://tests/debug_overlay_test.tscn   # DEBUG_OVERLAY_TESTS_OK (F1-12)
+godot --headless --path . res://tests/validate_enemies.tscn     # ENEMY_VALIDATION_OK (F1-12)
 ```
 
-`tests/validate_enemies.gd` (F1-12) debe ejecutarse en modo *headless* y comprobar:
+`tests/validate_enemies.tscn` (F1-12) se ejecuta en modo *headless* y comprueba:
 
 - IDs únicos y no vacíos.
-- `behavior_scene` no nulo y con script `EnemyBase`.
-- `attacks` no vacío en comunes, minijefes y jefes.
+- `behavior_scene` instanciable y con script que extiende `EnemyBase`.
+- `attacks` no vacío en comunes, minijefes y jefes (según `EnemyDefinition.validate()`).
 - Cada ataque tiene `runner_scene`, `telegraph` y tiempos válidos.
-- Los ataques de proyectil tienen `projectile_scene`.
-- Los ataques de arco tienen `arc_degrees > 0`.
-- Las fases están ordenadas y tienen al menos un ataque.
-- Las recompensas tienen un `id` válido.
-- No hay referencias a IDs inexistentes.
+- Los ataques de proyectil validan su `ProjectileDefinition`.
+- Los ataques de arco tienen `arc_degrees` en rango.
+- Las fases están ordenadas de mayor a menor umbral y tienen al menos un ataque.
+- Las recompensas `ABILITY`/`UPGRADE` usan un payload canónico y `LORE` trae mensaje.
+- No hay IDs duplicados.
 
 Ejemplo de ejecución:
 
 ```bash
-godot --headless --path . --script res://tests/validate_enemies.gd
+godot --headless --path . res://tests/validate_enemies.tscn
 ```
 
 ### 15.3 Pruebas manuales

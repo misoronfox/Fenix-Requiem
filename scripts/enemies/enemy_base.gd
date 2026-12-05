@@ -286,6 +286,13 @@ func is_attack_ready(attack: AttackDefinition) -> bool:
 	return float(_cooldowns.get(_attack_key(attack), 0.0)) <= 0.0
 
 
+## Tiempo restante de cooldown para el ataque (0 si está listo).
+func cooldown_left(attack: AttackDefinition) -> float:
+	if attack == null:
+		return 0.0
+	return float(_cooldowns.get(_attack_key(attack), 0.0))
+
+
 func mark_attack_used(attack: AttackDefinition) -> void:
 	if attack == null:
 		return
