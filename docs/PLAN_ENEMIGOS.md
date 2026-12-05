@@ -1,6 +1,6 @@
 # Plan de implementación de enemigos — Fénix: Réquiem
 
-**Versión:** 1.14 (overlay de depuración y validador F1-12)  
+**Versión:** 1.15 (documentación de convenciones y contratos F1-13)  
 **Fecha:** 2026-12-05  
 **Fuente de diseño:** `DOCUMENTO DE DISEÑO FENIX.docx`  
 **Documento técnico complementario:** [`ARQUITECTURA_ENEMIGOS.md`](./ARQUITECTURA_ENEMIGOS.md)  
@@ -286,6 +286,7 @@ LevelData.enemy_legend / spawns
 | F1-10 ✅ | 2026-12-05 | [#15](https://github.com/misoronfox/Fenix-Requiem/pull/15) | `BossEnemy` con fases, transiciones invulnerables y `max_repeats`; `MinibossEnemy`; `damage_multiplier` por fase; test `BOSS_TESTS_OK`. |
 | F1-11 ✅ | 2026-12-05 | [#16](https://github.com/misoronfox/Fenix-Requiem/pull/16) | `RewardService` con echoes, desbloqueos, lore y one-shot; `EnemyBase` delega en él; test `REWARD_SERVICE_TESTS_OK`. |
 | F1-12 ✅ | 2026-12-05 | [#17](https://github.com/misoronfox/Fenix-Requiem/pull/17) | `EnemyDebugOverlay` en la arena (F5/F6) y `EnemyValidator` + `validate_enemies.tscn`; tests `DEBUG_OVERLAY_TESTS_OK`, `ENEMY_VALIDATION_TESTS_OK`. |
+| F1-13 ✅ | 2026-12-05 | [#18](https://github.com/misoronfox/Fenix-Requiem/pull/18) | Convenciones, mapa de archivos, guía “cómo añadir un enemigo” y definición de terminado en `ARQUITECTURA_ENEMIGOS.md`. |
 
 ### Fase 0 — Preparación (antes de tocar enemigos)
 
@@ -312,7 +313,7 @@ LevelData.enemy_legend / spawns
 | F1-10 ✅ | Implementar `BossEnemy` y `MinibossEnemy`: fases, selector de ataques, barra de jefe y transiciones. | F1-02, F1-05 | L | `scripts/enemies/boss_enemy.gd` |
 | F1-11 ✅ | Implementar recompensas y desbloqueos por enemigo (echoes, habilidades, lore). | F1-09 | M | `scripts/enemies/reward_service.gd` |
 | F1-12 ✅ | Crear overlay de depuración y script de validación del catálogo. | F1-02 | M | `scenes/debug/*`, `tests/validate_enemies.gd` |
-| F1-13 | Documentar convenciones, contratos y “cómo añadir un enemigo”. | F1-01 | S | `docs/ARQUITECTURA_ENEMIGOS.md` |
+| F1-13 ✅ | Documentar convenciones, contratos y "cómo añadir un enemigo". | F1-01 | S | `docs/ARQUITECTURA_ENEMIGOS.md` |
 
 ### Fase 2 — Vertical slice del Acto I
 
