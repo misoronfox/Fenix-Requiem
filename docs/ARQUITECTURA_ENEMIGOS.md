@@ -761,7 +761,7 @@ Implementado en `scripts/enemies/attacks/attack_base.gd` (F1-05):
 - `ACTIVE`: oculta la telegrafía, crea el `Hitbox` enemigo y lo activa durante `active_beats`.
 - `RECOVER`: desactiva y libera el hitbox; el enemigo queda vulnerable.
 - Al terminar emite `finished` y se libera. `cancel()` hace lo mismo al aturdir o morir.
-- `runner_scene` es opcional: si falta, `EnemyBase` elige `MeleeArcAttack`, `SlamAttack` o `LineAttack` por el tipo de definición.
+- `runner_scene` es opcional: si falta, `EnemyBase` elige `MeleeArcAttack`, `SlamAttack` o `LineAttack` por el tipo de definición. Desde F1-07 la resolución vive en `AttackFactory` (`scripts/enemies/attacks/attack_factory.gd`), que también reutiliza `ComboAttack` para sus pasos.
 - `EnemyBase` gestiona el cooldown por `attack.id` y solo elige ataques listos (`pick_attack()`).
 
 ### 7.3 `MeleeArcAttack`
@@ -816,27 +816,33 @@ Implementado en `scripts/combat/projectile.gd`, con pool en `scripts/combat/proj
 
 ### 7.7 `DashAttack`
 
-1. Fija la dirección al iniciar el windup (no persigue durante el dash).
-2. Durante `active`, mueve al enemigo a una velocidad/distancia definida y activa el hitbox.
-3. Se detiene en paredes si `stop_on_wall` es verdadero.
-4. Al terminar, pasa a `recover` y queda vulnerable.
-5. Para ataques aéreos, usa una trayectoria diagonal y un punto de impacto marcado.
+Implementado en `scripts/enemies/attacks/dash_attack.gd`.
+
+1. La dirección se fija en `_begin_windup()` (horizontal o diagonal según `diagonal`) y no persigue durante el dash.
+2. La ventana `ACTIVE` dura `dash_duration_beats` (no `active_beats`) y recorre `dash_distance` a velocidad constante.
+3. El hitbox heredado permanece activo durante todo el desplazamiento.
+4. Con `stop_on_wall`, `test_move()` detiene el avance antes de atravesar una pared; el ataque sigue su curso.
+5. `landing_telegraph` queda como gancho visual para el pulido por acto.
 
 ### 7.8 `ComboAttack`
 
-1. Ejecuta una lista de `AttackStep` con `delay_beats` entre pasos.
-2. Cada paso puede ser un ataque completo o un hitbox simple.
-3. Cada paso tiene su propio *telegraph* breve.
-4. El combo termina cuando se agotan los pasos o el enemigo es interrumpido.
-5. Si un paso es interrumpido, el combo se cancela y el enemigo pasa a `STAGGER`.
+Implementado en `scripts/enemies/attacks/combo_attack.gd`.
+
+1. No tiene hitbox propio: encadena `AttackStep` con `AttackFactory`.
+2. Cada paso respeta su `delay_beats` y su `repeat`; los hijos conservan su propia telegrafía, hitbox y recuperación.
+3. Los runners hijos se añaden al combo con `set_process(false)` y el combo los avanza manualmente para controlar el ritmo.
+4. El combo termina cuando se agotan los pasos o se cancela; `cancel()` interrumpe también al hijo en curso.
+5. La señal `finished` llega a `EnemyBase`, que devuelve al enemigo a `CHASE`.
 
 ### 7.9 `TeleportAttack`
 
-1. Desaparece al enemigo (VFX + invulnerabilidad breve).
-2. Elige una posición válida dentro de la arena, a una distancia mínima/máxima del jugador.
-3. Reaparece con *telegraph* y ejecuta el ataque asociado (proyectil, slam o combo).
-4. Nunca aparece encima del jugador ni fuera de los límites.
-5. Si no encuentra posición válida, usa un fallback seguro (por ejemplo, el centro de la arena).
+Implementado en `scripts/enemies/attacks/teleport_attack.gd`.
+
+1. Durante el `windup` el enemigo permanece en su sitio y se calcula el destino.
+2. El destino queda detrás del objetivo (`teleport_behind_target`) a `teleport_distance`, limitado por `max_offset`.
+3. Al entrar en `ACTIVE`, el cuerpo salta al destino, se orienta al objetivo y recién entonces se activa el hitbox heredado.
+4. `invulnerable_during_teleport` se delega a `attacker.set_invulnerable(bool)` si existe; si no, el runner sigue sin invulnerabilidad real.
+5. El límite de arena queda como gancho pendiente para los jefes que lo necesiten.
 
 ---
 
@@ -1187,6 +1193,7 @@ godot --headless --path . res://tests/combat_hitbox_test.tscn # COMBAT_HITBOX_TE
 godot --headless --path . res://tests/telegraph_test.tscn    # TELEGRAPH_TESTS_OK (F1-04)
 godot --headless --path . res://tests/attack_test.tscn       # ATTACK_TESTS_OK (F1-05)
 godot --headless --path . res://tests/projectile_test.tscn   # PROJECTILE_TESTS_OK (F1-06)
+godot --headless --path . res://tests/advanced_attack_test.tscn # ADVANCED_ATTACK_TESTS_OK (F1-07)
 ```
 
 `tests/validate_enemies.gd` (F1-12) debe ejecutarse en modo *headless* y comprobar:
