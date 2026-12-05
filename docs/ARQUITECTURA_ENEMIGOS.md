@@ -1248,6 +1248,7 @@ godot --headless --path . res://tests/carcelero_test.tscn       # CARCELERO_TEST
 godot --headless --path . res://tests/eco_fenix_test.tscn       # ECO_FENIX_TESTS_OK (F4-05)
 godot --headless --path . res://tests/cthulhu_test.tscn         # CTHULHU_TESTS_OK (F5-01)
 godot --headless --path . res://tests/tifon_test.tscn           # TIFON_TESTS_OK (F5-02)
+godot --headless --path . res://tests/pazuzu_test.tscn          # PAZUZU_TESTS_OK (F5-03)
 ```
 
 `tests/validate_enemies.tscn` (F1-12) se ejecuta en modo *headless* y comprueba:

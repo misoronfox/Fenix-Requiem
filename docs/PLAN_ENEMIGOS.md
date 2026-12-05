@@ -305,6 +305,7 @@ LevelData.enemy_legend / spawns
 | F4-05 ✅ | 2026-12-05 | [#34](https://github.com/misoronfox/Fenix-Requiem/pull/34) | Minijefe Eco del Fénix Caído (`eco_fenix_caido.tres`, Acto VI) con Hoja Abisal, Embate de Ceniza (`BURN`) y cierre `LORE`; test `ECO_FENIX_TESTS_OK`. |
 | F5-01 ✅ | 2026-12-05 | [#35](https://github.com/misoronfox/Fenix-Requiem/pull/35) | Jefe Cthulhu (`cthulhu.tres`, Acto II, 2 fases) con Singularidad (`PULL`), Aplastamiento y `propulsor_boots`; test `CTHULHU_TESTS_OK`. |
 | F5-02 ✅ | 2026-12-05 | [#36](https://github.com/misoronfox/Fenix-Requiem/pull/36) | Jefe Tifón (`tifon.tres`, Acto III, 2 fases) con Aliento (`BURN`), Cataclismo (`ComboAttack`) y `resonant_dagger`; test `TIFON_TESTS_OK`. |
+| F5-03 ✅ | 2026-12-05 | [#37](https://github.com/misoronfox/Fenix-Requiem/pull/37) | Jefe Pazuzu (`pazuzu.tres`, Acto IV, 2 fases) con Vendaval (`POISON`), Juicio y `fireproof_bracers`; test `PAZUZU_TESTS_OK`. |
 
 ### Fase 0 — Preparación (antes de tocar enemigos)
 
@@ -370,7 +371,7 @@ LevelData.enemy_legend / spawns
 |---|---|---|---|---|
 | F5-01 ✅ | Cthulhu (`E2-B1`). | F3-01, F1-10 | L | Jefe |
 | F5-02 ✅ | Tifón (`E3-B1`). | F3-02, F1-10 | L | Jefe |
-| F5-03 | Pazuzu (`E4-B1`). | F3-03, F1-10 | L | Jefe |
+| F5-03 ✅ | Pazuzu (`E4-B1`). | F3-03, F1-10 | L | Jefe |
 | F5-04 | LuzBell (`E5-B1`). | F3-04, F1-10 | L | Jefe |
 | F5-05 | Randall Flagg (`E6-B1`). | F3-05, F1-10 | L | Jefe final |
 
@@ -502,7 +503,7 @@ Marcar a medida que cada enemigo cumpla la definición de terminado.
 - [ ] `E4-03` Asesino de la Niebla
 - [ ] `E4-04` Portador de Inmundicia
 - [x] `E4-M1` El Alguacil Pestilente
-- [ ] `E4-B1` Pazuzu
+- [x] `E4-B1` Pazuzu
 
 **Acto V**
 - [ ] `E5-01` Sabueso de Magma
