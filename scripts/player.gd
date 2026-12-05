@@ -60,6 +60,9 @@ var is_dead := false
 var _detonation_ready_announced := false
 var _ultimate_ready_announced := false
 var residual_sparks: Array[Dictionary] = []
+var status_speed_scale := 1.0
+var status_pull := Vector2.ZERO
+var status_disoriented := false
 
 
 func _ready() -> void:
@@ -91,6 +94,8 @@ func _physics_process(delta: float) -> void:
 		_process_movement(delta)
 		_process_combat_input()
 
+	if status_pull.length_squared() > 0.0:
+		global_position += status_pull * delta
 	move_and_slide()
 	_update_idle_dance(delta)
 	queue_redraw()
@@ -132,7 +137,10 @@ func _process_movement(delta: float) -> void:
 		jumps_left = 2 if GameState.abilities.double_jump else 1
 
 	var direction := 0.0 if action_lock > 0.0 else Input.get_axis("move_left", "move_right")
-	velocity.x = move_toward(velocity.x, direction * SPEED, 900.0 * delta)
+	if status_disoriented and direction != 0.0:
+		direction = -direction
+	var speed := SPEED * status_speed_scale
+	velocity.x = move_toward(velocity.x, direction * speed, 900.0 * delta)
 	if direction != 0.0:
 		facing = 1 if direction > 0.0 else -1
 	if action_lock <= 0.0 and Input.is_action_just_pressed("jump") and jumps_left > 0:
@@ -455,6 +463,24 @@ func take_damage(amount: int) -> void:
 		is_dead = true
 		Conductor.set_speed(1.0)
 		died.emit()
+
+
+## Aplica un estado alterado (F1-08). Los ataques enemigos llaman a este método
+## solo si existe; si no, el golpe se queda en daño puro.
+func apply_status(effect: StatusEffectDefinition) -> StatusEffect:
+	return StatusEffect.apply_to(self, effect)
+
+
+func set_status_speed_scale(value: float) -> void:
+	status_speed_scale = clampf(value, 0.1, 1.0)
+
+
+func set_status_pull(velocity: Vector2) -> void:
+	status_pull = velocity
+
+
+func set_status_disoriented(value: bool) -> void:
+	status_disoriented = value
 
 
 func _draw() -> void:

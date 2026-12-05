@@ -178,7 +178,7 @@ Auditoría realizada contra `main` (`847a0eb`, kit completo de la Agente Fénix)
 | `enemy.hit(dmg: float, from_dir: int, heavy: bool = false)` | Congelado | El jugador ya invoca esta firma; cualquier parámetro nuevo debe tener valor por defecto. |
 | `unlock_progression_reward(id: String) -> bool` | Congelado | Único punto para entregar recompensas de progresión. |
 | `get_combat_resources() -> Dictionary` | Congelado | Solo lo consume Coda/HUD; los enemigos no lo necesitan. |
-| `apply_status(effect)` | Propuesto, opcional | Si no existe, el ataque aplica solo daño y avisa una vez por enemigo. |
+| `apply_status(effect)` | Implementado (F1-08) | El jugador delega en `StatusEffect.apply_to()` y expone `set_status_*`; si el objetivo no lo implementa, el golpe queda en daño puro. |
 | `Conductor` (beats y `sec_per_beat`) | Congelado | Única fuente de tiempo de combate. |
 | Grupos de Coda | Congelado | `heavy_enemies`, `minibosses`, `bosses`, `vulnerable_bosses`. |
 | `level.gd` con mapa ASCII `E` | En migración (F1-09) | Se añade `enemy_legend`/`spawns` sin romper el nivel actual. |
@@ -193,7 +193,10 @@ El jugador es responsabilidad de otro compañero. Los enemigos solo usan esta in
 | Grupo `"player"` | Grupo | Localizar al objetivo | Congelado |
 | `global_position` | `Vector2` | Distancia y dirección | Congelado |
 | `take_damage(amount: int)` | Método | Aplicar daño | Congelado, **no cambiar** |
-| `apply_status(effect: StatusEffectDefinition)` | Método opcional | Aplicar slow/poison/disorient | **Propuesto**, coordinar |
+| `apply_status(effect: StatusEffectDefinition)` | Método opcional | Aplicar slow/poison/disorient | **Implementado (F1-08)** |
+| `set_status_speed_scale(value: float)` | Método opcional | Adaptador de movimiento para `SLOW` | Implementado (F1-08) |
+| `set_status_pull(velocity: Vector2)` | Método opcional | Adaptador de movimiento para `PULL` | Implementado (F1-08) |
+| `set_status_disoriented(value: bool)` | Método opcional | Adaptador de input para `DISORIENT` | Implementado (F1-08) |
 | `is_dead` | `bool` | Evitar atacar a un jugador muerto | Congelado |
 | `facing` | `int` | Reacciones direccionales | Congelado |
 | `unlock_progression_reward(id)` | Método | Entregar recompensas de progresión | Congelado |
@@ -954,23 +957,35 @@ Para tiempos fraccionarios (0.5 beats), no basta con contar beats enteros. Se ac
 | `PULL` | Atrae al jugador hacia el enemigo | Capataz, Krampus, Cthulhu |
 | `BURN` | Daño breve y VFX de fuego | Tifón, Acto V |
 
-### 10.2 Contrato con el jugador
+### 10.2 Contrato con el jugador (implementado en F1-08)
+
+`scripts/combat/status_effect.gd` implementa el contrato:
 
 ```gdscript
-# En el ataque, al impactar:
-func _apply_effects(target: Node, effect: StatusEffectDefinition) -> void:
-    if effect == null:
-        return
-    if target.has_method("apply_status"):
-        target.apply_status(effect)
-    else:
-        push_warning("El jugador no implementa apply_status(); se omite %s" % effect.id)
+# Cualquier ataque o proyectil puede hacer:
+if target.has_method("apply_status"):
+    target.apply_status(effect)
+
+# El jugador implementa:
+func apply_status(effect: StatusEffectDefinition) -> StatusEffect:
+    return StatusEffect.apply_to(self, effect)
 ```
 
+- `StatusEffect.apply_to(target, def, source)` crea un nodo hijo del objetivo.
+- Reutiliza un estado existente con el mismo `id` y suma acumulaciones hasta `max_stacks`.
+- Duración y ticks avanzan en `_physics_process`; `step(delta)` permite pruebas deterministas.
+- `SLOW` fija `set_status_speed_scale(1 - magnitude * stacks)`.
+- `PULL` calcula una velocidad hacia `source` y la entrega con `set_status_pull()`.
+- `DISORIENT` activa `set_status_disoriented(true)`.
+- `POISON` y `BURN` aplican `damage_per_tick * stacks` cada `tick_interval` con `take_damage(int)`.
+- Al expirar restaura velocidad 1, pull cero y desorientación falsa.
+- Si el objetivo no expone los métodos `set_status_*`, el estado no altera movimiento; nunca rompe el combate.
+
+El jugador ya lee `status_speed_scale`, `status_pull` y `status_disoriented` en su movimiento. Los enemigos que quieran recibir estados del jugador deben implementar los mismos tres métodos `set_status_*` y `take_damage`.
+
 - El enemigo no modifica directamente `GameState.hp` ni la velocidad del jugador.
-- El jugador decide cómo representar el estado y cuánto dura.
 - Los estados tienen un límite de stacks y una duración; no se acumulan indefinidamente.
-- Los jefes pueden ser inmunes a `PULL` o `DISORIENT`; se declara en `status_immunities`.
+- Los jefes pueden ser inmunes a `PULL` o `DISORIENT`; se declarará en `status_immunities` cuando exista el control de inmunidades (F1-10).
 
 ### 10.3 Representación
 
@@ -1194,6 +1209,7 @@ godot --headless --path . res://tests/telegraph_test.tscn    # TELEGRAPH_TESTS_O
 godot --headless --path . res://tests/attack_test.tscn       # ATTACK_TESTS_OK (F1-05)
 godot --headless --path . res://tests/projectile_test.tscn   # PROJECTILE_TESTS_OK (F1-06)
 godot --headless --path . res://tests/advanced_attack_test.tscn # ADVANCED_ATTACK_TESTS_OK (F1-07)
+godot --headless --path . res://tests/status_effect_test.tscn   # STATUS_EFFECT_TESTS_OK (F1-08)
 ```
 
 `tests/validate_enemies.gd` (F1-12) debe ejecutarse en modo *headless* y comprobar:
