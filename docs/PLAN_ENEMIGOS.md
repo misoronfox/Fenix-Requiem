@@ -297,6 +297,7 @@ LevelData.enemy_legend / spawns
 | F3-03 ✅ | 2026-12-05 | [#26](https://github.com/misoronfox/Fenix-Requiem/pull/26) | 4 comunes del Acto IV en `data/enemies/act_4/` (POISON, SLOW, vuelo y arco pesado); test `ACT4_COMMONS_TESTS_OK`. |
 | F3-04 ✅ | 2026-12-05 | [#27](https://github.com/misoronfox/Fenix-Requiem/pull/27) | 4 comunes del Acto V en `data/enemies/act_5/` (BURN, combo con remate pesado, espectro y sismo); test `ACT5_COMMONS_TESTS_OK`. |
 | F3-05 ✅ | 2026-12-05 | [#28](https://github.com/misoronfox/Fenix-Requiem/pull/28) | 4 comunes del Acto VI en `data/enemies/act_6/` (siluetas espectrales, DISORIENT y sismo); test `ACT6_COMMONS_TESTS_OK`. |
+| F3-06 ✅ | 2026-12-05 | [#29](https://github.com/misoronfox/Fenix-Requiem/pull/29) | Pase de variedad por acto (`VARIEDAD_POR_ACTO.md`), ajustes de arquetipo en Actos I/V/VI y catálogo externo (`rebuild_catalog.tscn`). |
 
 ### Fase 0 — Preparación (antes de tocar enemigos)
 
@@ -344,7 +345,7 @@ LevelData.enemy_legend / spawns
 | F3-03 ✅ | Acto IV: `E4-01` a `E4-04`. | F2-05 | M | 4 enemigos |
 | F3-04 ✅ | Acto V: `E5-01` a `E5-04`. | F2-05 | M | 4 enemigos |
 | F3-05 ✅ | Acto VI: `E6-01` a `E6-04`. | F2-05 | M | 4 enemigos |
-| F3-06 | Pase de variedad: asegurar que cada acto tenga al menos un cuerpo a cuerpo rápido, uno pesado, uno a distancia y uno volador o embestidor. | F3-01..05 | S | Tabla de roles por acto |
+| F3-06 ✅ | Pase de variedad: asegurar que cada acto tenga al menos un cuerpo a cuerpo rápido, uno pesado, uno a distancia y uno volador o embestidor. | F3-01..05 | S | Tabla de roles por acto |
 
 ### Fase 4 — Minijefes restantes
 
