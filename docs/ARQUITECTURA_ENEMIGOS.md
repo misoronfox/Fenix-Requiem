@@ -1189,6 +1189,17 @@ Estado actual (F1-12):
 - Panel de depuración con número de enemigos, invocados y FPS.
 - `EnemyDebugOverlay` (`scripts/debug/enemy_debug_overlay.gd`) muestra ID, HP, estado, ataque actual, cooldown, posición y fase de jefe del objetivo.
 
+### 15.1.1 Arena del Acto I (F2-04)
+
+`scenes/debug/act1_arena.tscn` monta la vertical slice completa:
+
+- Carga `data/enemies/catalog.tres` en `EnemyDatabase`.
+- Ronda 1: 2 diablillos, flagelante y verdugo.
+- Ronda 2: Capataz de las Cadenas (recompensa `detonation`).
+- Ronda 3: Krampus (dos fases, recompensa `tactical_headphones`).
+- Al limpiar la última ronda muestra “Acto I completado”.
+- `F1` reinicia, `F2` salta de ronda, `F5`/`F6` controlan el overlay.
+
 Pendiente para tareas de contenido:
 
 - Elegir cualquier `EnemyDefinition` del catálogo por ID desde la arena.
@@ -1220,6 +1231,7 @@ godot --headless --path . res://tests/validate_enemies.tscn     # ENEMY_VALIDATI
 godot --headless --path . res://tests/act1_commons_test.tscn    # ACT1_COMMONS_TESTS_OK (F2-01)
 godot --headless --path . res://tests/capataz_test.tscn         # CAPATAZ_TESTS_OK (F2-02)
 godot --headless --path . res://tests/krampus_test.tscn         # KRAMPUS_TESTS_OK (F2-03)
+godot --headless --path . res://tests/act1_arena_test.tscn      # ACT1_ARENA_TESTS_OK (F2-04)
 ```
 
 `tests/validate_enemies.tscn` (F1-12) se ejecuta en modo *headless* y comprueba:
@@ -1282,6 +1294,7 @@ godot --headless --path . res://tests/validate_enemies.tscn
 | `scripts/combat/` | `Hitbox`, `Hurtbox`, `Projectile`, `ProjectilePool`, `StatusEffect`, capas. |
 | `scripts/fx/telegraph.gd` | Telegrafía data-driven. |
 | `scripts/debug/enemy_arena.gd` | Arena ejecutable y teclas F1–F6. |
+| `scripts/debug/act1_arena.gd` | Vertical slice del Acto I por rondas (F2-04). |
 | `scripts/debug/enemy_debug_overlay.gd` | Overlay con estado/HP/ataque/fase. |
 | `scenes/enemies/` | Escenas base de arquetipos, jefe y minijefe. |
 | `tests/` | Pruebas headless y `validate_enemies.tscn`. |
