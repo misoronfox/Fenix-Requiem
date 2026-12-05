@@ -1,6 +1,6 @@
 extends Node2D
 ## Etapa: se construye desde un mapa ASCII (16 px por celda).
-##   #  muro/suelo      P  inicio de la Agente   E  enemigo
+##   #  muro/suelo      P  inicio de la Agente   E  enemigo (según `enemy_legend`)
 ##   D  ítem Botas tácticas (doble salto)  C  maletín con oro
 ##   G  puerta de seguridad (se abre al eliminar a todos los enemigos)
 ##   U  armero (mejoras ARPG)       X  salida de la etapa
@@ -9,6 +9,10 @@ signal exit_reached
 
 const TILE := 16
 const EnemyScript := preload("res://scripts/enemy.gd")
+## Mapa por defecto para el carácter `E`. Cada nivel puede sobrescribirlo con
+## la clave `enemy_legend`. Si el ID no está registrado, se usa el ninja
+## provisional para no romper las etapas actuales.
+const DEFAULT_ENEMY_LEGEND := {"E": &"kurogane_ninja"}
 
 const LEVELS := [
 	{
@@ -72,6 +76,7 @@ var altar_rect := Rect2()
 var gate_body: StaticBody2D
 var gate_cells: Array = []
 var enemies_alive := 0
+var enemy_legend: Dictionary = DEFAULT_ENEMY_LEGEND
 var finished := false
 var pulse := 0.0
 
@@ -79,6 +84,7 @@ var pulse := 0.0
 func build(index: int) -> Vector2:
 	data = LEVELS[index]
 	rows = data.rows
+	enemy_legend = data.get("enemy_legend", DEFAULT_ENEMY_LEGEND)
 	height = rows.size()
 	width = (rows[0] as String).length()
 	var spawn := Vector2.ZERO
@@ -98,11 +104,10 @@ func build(index: int) -> Vector2:
 				"P":
 					spawn = feet
 				"E":
-					var e: CharacterBody2D = EnemyScript.new()
-					e.position = feet
-					add_child(e)
-					enemies_alive += 1
-					e.tree_exited.connect(_on_enemy_gone)
+					var e := _spawn_enemy(c, feet)
+					if e != null:
+						enemies_alive += 1
+						e.tree_exited.connect(_on_enemy_gone)
 				"D":
 					pickups.append({"pos": feet, "type": "double_jump", "taken": false})
 				"C":
@@ -123,6 +128,20 @@ func build(index: int) -> Vector2:
 
 func level_size() -> Vector2:
 	return Vector2(width * TILE, height * TILE)
+
+
+## Resuelve el carácter del mapa con la leyenda del nivel. Si no hay una
+## definición registrada para el ID, cae al ninja provisional.
+func _spawn_enemy(cell: String, feet: Vector2) -> Node2D:
+	var id: StringName = enemy_legend.get(cell, &"")
+	if id != &"" and EnemyDatabase.has(id):
+		var spawned := EnemyFactory.spawn(id, self, feet)
+		if spawned != null:
+			return spawned
+	var legacy: CharacterBody2D = EnemyScript.new()
+	legacy.position = feet
+	add_child(legacy)
+	return legacy
 
 
 func _add_solid(r: Rect2) -> StaticBody2D:
