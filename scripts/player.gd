@@ -63,6 +63,8 @@ var residual_sparks: Array[Dictionary] = []
 
 
 func _ready() -> void:
+	collision_layer = CollisionLayers.PLAYER
+	collision_mask = CollisionLayers.PLAYER_BODY_MASK
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(10, 22)
 	var col := CollisionShape2D.new()

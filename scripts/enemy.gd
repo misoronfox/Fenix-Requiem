@@ -21,6 +21,8 @@ var flash := 0.0
 
 
 func _ready() -> void:
+	collision_layer = CollisionLayers.ENEMY
+	collision_mask = CollisionLayers.ENEMY_BODY_MASK
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(12, 20)
 	var col := CollisionShape2D.new()

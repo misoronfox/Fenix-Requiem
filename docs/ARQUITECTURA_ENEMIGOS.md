@@ -297,6 +297,27 @@ Coda ya está implementada en `scripts/coda.gd`; **no se modifica** para añadir
 - `EnemyDatabase.spawn()` es el único punto de creación.
 - Mientras la migración no esté completa, `E` sigue creando el ninja provisional.
 
+### 4.7 Capas de colisión (F0-03)
+
+Definidas en `project.godot` (`[layer_names]`) y en `scripts/combat/collision_layers.gd`. El código debe usar las constantes `CollisionLayers`, nunca valores numéricos sueltos.
+
+| Capa | Bit | Valor | Uso | Máscara por defecto |
+|---|---|---|---|---|
+| `world` | 1 | 1 | Suelo, paredes, plataformas | 0 (estático) |
+| `player` | 2 | 2 | Cuerpo de la Agente | `world` + `enemy` |
+| `enemy` | 3 | 4 | Cuerpo de enemigos | `world` + `player` + `enemy` |
+| `player_hitbox` | 4 | 8 | Ataques de la Agente | `enemy` |
+| `enemy_hitbox` | 5 | 16 | Ataques de enemigos | `player` |
+| `projectile` | 6 | 32 | Proyectiles | `world` + objetivo del equipo |
+| `pickup` | 7 | 64 | Ítems y recogibles | `player` |
+
+Reglas:
+
+- Los `Hitbox` son `Area2D` en la capa de su equipo y detectan solo el cuerpo contrario.
+- Un proyectil enemigo usa `ENEMY_PROJECTILE_MASK` (`world` + `player`); uno del jugador usa `PLAYER_PROJECTILE_MASK` (`world` + `enemy`).
+- Los cuerpos no detectan hitboxes; la detección vive en el `Area2D`.
+- Los pickups son `Area2D` con `PICKUP_MASK`; el nivel actual sigue usando distancia manual hasta que se migre.
+
 ---
 
 ## 5. Jerarquía de comportamiento

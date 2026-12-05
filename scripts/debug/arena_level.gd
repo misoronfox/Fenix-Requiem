@@ -51,6 +51,8 @@ func _build_collisions() -> void:
 
 func _add_static(rect: Rect2) -> void:
 	var body := StaticBody2D.new()
+	body.collision_layer = CollisionLayers.WORLD
+	body.collision_mask = 0
 	var shape := RectangleShape2D.new()
 	shape.size = rect.size
 	var collider := CollisionShape2D.new()
