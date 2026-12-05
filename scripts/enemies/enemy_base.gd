@@ -49,6 +49,8 @@ var current_attack: AttackDefinition = null
 
 var _stagger_timer := 0.0
 var _dead := false
+var _runner: AttackBase = null
+var _cooldowns := {}
 
 
 func _ready() -> void:
@@ -120,7 +122,10 @@ func _physics_process(delta: float) -> void:
 
 	_apply_gravity(delta)
 	_tick_stagger(delta)
-	if state != State.STAGGER:
+	tick_cooldowns(delta)
+	if state == State.ATTACK:
+		velocity.x = move_toward(velocity.x, 0.0, move_speed * 8.0 * delta)
+	elif state != State.STAGGER:
 		_think(delta)
 
 	velocity.x += knock
@@ -202,6 +207,10 @@ func die() -> void:
 	_dead = true
 	state = State.DEAD
 	hp = 0.0
+	if _runner != null:
+		var runner := _runner
+		_runner = null
+		runner.cancel()
 	current_attack = null
 	velocity = Vector2.ZERO
 	knock = 0.0
@@ -250,9 +259,12 @@ func attacks_in_range(distance: float) -> Array[AttackDefinition]:
 	return result
 
 
-## Elige un ataque por rango y peso. `rng` permite pruebas deterministas.
+## Elige un ataque por rango, cooldown y peso. `rng` permite pruebas deterministas.
 func pick_attack(distance: float, rng: RandomNumberGenerator = null) -> AttackDefinition:
-	var candidates := attacks_in_range(distance)
+	var candidates: Array[AttackDefinition] = []
+	for attack in attacks_in_range(distance):
+		if is_attack_ready(attack):
+			candidates.append(attack)
 	if candidates.is_empty():
 		return null
 	var total := 0.0
@@ -268,11 +280,95 @@ func pick_attack(distance: float, rng: RandomNumberGenerator = null) -> AttackDe
 	return candidates[candidates.size() - 1]
 
 
-## F1-05 conecta aquí el `AttackRunner`. Hasta entonces no hay ataque posible.
-func try_start_attack(attack: AttackDefinition) -> bool:
-	if attack == null or state == State.DEAD or state == State.STAGGER:
+func is_attack_ready(attack: AttackDefinition) -> bool:
+	if attack == null:
 		return false
-	return false
+	return float(_cooldowns.get(_attack_key(attack), 0.0)) <= 0.0
+
+
+func mark_attack_used(attack: AttackDefinition) -> void:
+	if attack == null:
+		return
+	_cooldowns[_attack_key(attack)] = maxf(attack.cooldown_beats, 0.0) * Conductor.sec_per_beat
+
+
+## Público para pruebas y para el runner; no lo llama el juego directamente.
+func tick_cooldowns(delta: float) -> void:
+	for key in _cooldowns.keys():
+		_cooldowns[key] = maxf(float(_cooldowns[key]) - delta, 0.0)
+
+
+func _attack_key(attack: AttackDefinition) -> String:
+	if attack.id != &"":
+		return String(attack.id)
+	return "__anon_%d" % attack.get_instance_id()
+
+
+## Arranca el runner del ataque. Devuelve `false` si no hay runner disponible o
+## el enemigo está aturdido, muerto o ya atacando.
+func try_start_attack(attack: AttackDefinition) -> bool:
+	if attack == null or state == State.DEAD or state == State.STAGGER or state == State.ATTACK:
+		return false
+	if not is_attack_ready(attack):
+		return false
+	var runner := _create_runner(attack)
+	if runner == null:
+		return false
+	runner.definition = attack
+	add_child(runner)
+	if not runner.execute(self, get_player()):
+		runner.queue_free()
+		return false
+	_runner = runner
+	runner.finished.connect(_on_attack_finished)
+	runner.hit_landed.connect(_on_attack_landed)
+	current_attack = attack
+	state = State.ATTACK
+	mark_attack_used(attack)
+	attack_started.emit(attack)
+	return true
+
+
+func _create_runner(attack: AttackDefinition) -> AttackBase:
+	if attack.runner_scene != null:
+		var node := attack.runner_scene.instantiate()
+		if node is AttackBase:
+			return node as AttackBase
+		push_warning("%s: runner_scene no es AttackBase" % attack.id)
+		node.queue_free()
+		return null
+	if attack is MeleeArcAttackDefinition:
+		return MeleeArcAttack.new()
+	if attack is SlamAttackDefinition:
+		return SlamAttack.new()
+	if attack is LineAttackDefinition:
+		return LineAttack.new()
+	push_warning("%s: sin runner para este tipo de ataque" % attack.id)
+	return null
+
+
+func _on_attack_finished(runner: AttackBase) -> void:
+	if runner != _runner:
+		return
+	_runner = null
+	if current_attack != null:
+		attack_finished.emit(current_attack)
+	current_attack = null
+	if state == State.ATTACK:
+		state = State.CHASE
+
+
+func attack_runner() -> AttackBase:
+	return _runner
+
+
+func _on_attack_landed(target_node: Node, damage: float) -> void:
+	_on_attack_hit(target_node, damage)
+
+
+## Gancho para VFX/sonido por enemigo cuando un ataque impacta.
+func _on_attack_hit(_target: Node, _damage: float) -> void:
+	pass
 
 
 ## Marca al enemigo como consciente del jugador. Los arquetipos lo llaman al
@@ -300,8 +396,12 @@ func fail_attack() -> void:
 		state = State.CHASE
 
 
-## Llamado por el runner al terminar o al interrumpirse un ataque.
+## Cancela el runner en curso (aturdimiento, muerte o interrupción).
 func interrupt_attack() -> void:
+	if _runner != null:
+		var runner := _runner
+		_runner = null
+		runner.cancel()
 	fail_attack()
 
 

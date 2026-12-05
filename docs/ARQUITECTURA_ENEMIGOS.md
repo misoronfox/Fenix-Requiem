@@ -356,6 +356,7 @@ Responsabilidades:
 - Conectar la señal `Conductor.beat` y repartir el pulso a `_on_beat_tick()`.
 - Registrarse en `enemies` y, según rol/etiquetas, en `bosses`, `minibosses`, `heavy_enemies` y `coda_priority`.
 - Filtrar ataques por rango y peso (`attacks_in_range()`, `pick_attack()`).
+- Gestionar cooldown por ataque y arrancar el runner con `try_start_attack()`.
 - Emitir `health_changed`, `damaged`, `died`, `reward_granted`, `attack_started` y `attack_finished`.
 - Servir de base para los cinco arquetipos comunes y para `BossEnemy`.
 
@@ -377,7 +378,7 @@ Firma de daño compatible con el kit actual: `hit(dmg: float, from_dir: int, hea
 No debe:
 
 - Decidir qué ataque usar (eso es del arquetipo).
-- Ejecutar ataques: `try_start_attack()` queda como punto de conexión para F1-05.
+- Ejecutar ataques: eso lo hace `AttackBase`; `try_start_attack()` solo lo instancia y conecta sus señales.
 - Dibujar telegrafía concreta (eso es de `Telegraph`).
 - Contener lógica de un enemigo específico ni conocer IDs.
 
@@ -393,7 +394,7 @@ Implementados en `scripts/enemies/archetypes/`:
 - `flying_enemy.gd` — mantiene `hover_height` y elige picada o ataque a distancia.
 - `charger_enemy.gd` — se alinea, fija dirección y elige un `DashAttackDefinition`.
 
-Los cinco son delgados: el moveset real sale de `EnemyDefinition.attacks` cuando F1-05 conecte el runner.
+Los cinco son delgados: el moveset real sale de `EnemyDefinition.attacks` y lo ejecuta `AttackBase` (F1-05).
 
 ### 5.3 `BossEnemy`
 
@@ -737,78 +738,58 @@ sequenceDiagram
 class_name AttackBase
 extends Node2D
 
-signal hit_landed(target: Node)
-signal finished
+enum Phase { IDLE, WINDUP, ACTIVE, RECOVER, DONE }
+
+signal finished(attack: AttackBase)
+signal hit_landed(target: Node, damage: float)
 
 var definition: AttackDefinition
-var attacker: EnemyBase
+var attacker: Node2D
 var target: Node2D
+var facing := 1.0
 
-var _elapsed_beats: float = 0.0
-var _is_finished: bool = false
-
-func setup(p_attacker: EnemyBase, p_definition: AttackDefinition, p_target: Node2D) -> void:
-    attacker = p_attacker
-    definition = p_definition
-    target = p_target
-
-func start() -> void:
-    _elapsed_beats = 0.0
-    _is_finished = false
-    _on_start()
-
-func _physics_process(delta: float) -> void:
-    if _is_finished:
-        return
-    _elapsed_beats += delta / Conductor.sec_per_beat
-    _tick(delta)
-    if _elapsed_beats >= definition.total_beats():
-        _finish()
-
-func _finish() -> void:
-    if _is_finished:
-        return
-    _is_finished = true
-    _on_finish()
-    finished.emit()
-    queue_free()
-
-func _on_start() -> void:
-    push_error("AttackBase._on_start() debe implementarse")
-
-func _tick(_delta: float) -> void:
-    push_error("AttackBase._tick() debe implementarse")
-
-func _on_finish() -> void:
-    pass
+func execute(owner: Node2D, attack_target: Node2D) -> bool
+func advance(delta: float) -> void   # público para pruebas deterministas
+func cancel() -> void
+func configure_hitbox(hitbox: Hitbox) -> void
 ```
 
-> Si el proyecto se mantiene en Godot 4.7, se puede usar `@abstract` en `_on_start()` y `_tick()` para que el editor avise si una subclase no los implementa. Si se quiere compatibilidad con 4.3, dejar los `push_error`.
->
-> **Nota de versión:** `project.godot` declara Godot 4.7, pero el `README.md` todavía dice “Godot 4.3 o superior”. Confirmar la versión mínima antes de usar `@abstract`, diccionarios tipados u otras características recientes.
+Implementado en `scripts/enemies/attacks/attack_base.gd` (F1-05):
+
+- Las fases se miden en beats convertidos con `Conductor.sec_per_beat`.
+- `WINDUP`: crea `Telegraph` si la definición lo trae y lo mantiene durante la preparación.
+- `ACTIVE`: oculta la telegrafía, crea el `Hitbox` enemigo y lo activa durante `active_beats`.
+- `RECOVER`: desactiva y libera el hitbox; el enemigo queda vulnerable.
+- Al terminar emite `finished` y se libera. `cancel()` hace lo mismo al aturdir o morir.
+- `runner_scene` es opcional: si falta, `EnemyBase` elige `MeleeArcAttack`, `SlamAttack` o `LineAttack` por el tipo de definición.
+- `EnemyBase` gestiona el cooldown por `attack.id` y solo elige ataques listos (`pick_attack()`).
 
 ### 7.3 `MeleeArcAttack`
 
-1. Al iniciar, muestra el *telegraph* de arco.
-2. Durante `windup`, el enemigo no hace daño.
-3. Al entrar en `active`, crea o activa un `Area2D` con forma de arco/rectángulo delante del enemigo.
-4. Aplica daño una vez por objetivo y por ataque.
-5. Al terminar `active`, desactiva el hitbox.
-6. Durante `recover`, el enemigo queda vulnerable.
+Implementado en `scripts/enemies/attacks/melee_arc_attack.gd`.
+
+1. El `Telegraph` de arco se muestra durante `windup`.
+2. En `active`, el `Hitbox` usa la forma y el `offset` de `HitboxDefinition`, orientados por `facing`.
+3. Daña una vez por objetivo (`hit_once_per_target`).
+4. En `recover`, el enemigo queda vulnerable.
 
 ### 7.4 `SlamAttack`
 
-1. Muestra un círculo/rectángulo en el suelo.
-2. En `active`, aplica daño en el área y genera una onda visual.
-3. La onda puede ser solo VFX o un segundo hitbox pequeño; si hace daño, debe estar telegrafiada.
-4. La recuperación es más larga que la de un ataque ligero.
+Implementado en `scripts/enemies/attacks/slam_attack.gd`.
+
+1. La telegrafía es circular.
+2. En `active`, el hitbox es un círculo centrado en el atacante con `radius` de la definición.
+3. La onda de choque (`shockwave_scene`) y el daño secundario quedan pendientes; `shockwave_damage_multiplier` aún no se usa.
+4. La recuperación suele ser más larga que la de un ataque ligero (dato, no código).
 
 ### 7.5 `LineAttack`
 
-1. Muestra una línea/rectángulo desde el enemigo hasta `length`.
-2. En `active`, comprueba objetivos dentro de la franja.
-3. Puede aplicar `pull_force` (Capataz) o un estado (Flagelante, Alguacil).
-4. No atraviesa paredes si el diseño lo requiere; usar *raycast* para recortar la línea.
+Implementado en `scripts/enemies/attacks/line_attack.gd`.
+
+1. La telegrafía es una `LINE` que sale del atacante hacia `facing`.
+2. En `active`, el hitbox es un rectángulo de `size.x` de largo y `size.y` de grosor, centrado a media longitud.
+3. `pull_force` y `pierce_walls` están en la definición; su efecto llega con el pulido de actos.
+4. No atraviesa paredes mientras `pierce_walls` sea falso (recorte por *raycast* pendiente).
 
 ### 7.6 `ProjectileAttack`
 
@@ -1189,6 +1170,7 @@ godot --headless --path . res://tests/enemy_data_test.tscn    # ENEMY_DATA_TESTS
 godot --headless --path . res://tests/enemy_base_test.tscn    # ENEMY_BASE_TESTS_OK (F1-02)
 godot --headless --path . res://tests/combat_hitbox_test.tscn # COMBAT_HITBOX_TESTS_OK (F1-03)
 godot --headless --path . res://tests/telegraph_test.tscn    # TELEGRAPH_TESTS_OK (F1-04)
+godot --headless --path . res://tests/attack_test.tscn       # ATTACK_TESTS_OK (F1-05)
 ```
 
 `tests/validate_enemies.gd` (F1-12) debe ejecutarse en modo *headless* y comprobar:
