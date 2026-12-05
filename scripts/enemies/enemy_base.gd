@@ -343,6 +343,8 @@ func _create_runner(attack: AttackDefinition) -> AttackBase:
 		return SlamAttack.new()
 	if attack is LineAttackDefinition:
 		return LineAttack.new()
+	if attack is ProjectileAttackDefinition:
+		return ProjectileAttack.new()
 	push_warning("%s: sin runner para este tipo de ataque" % attack.id)
 	return null
 
