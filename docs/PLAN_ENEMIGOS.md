@@ -1,6 +1,6 @@
 # Plan de implementación de enemigos — Fénix: Réquiem
 
-**Versión:** 1.23 (comunes del Acto IV F3-03)  
+**Versión:** 1.24 (comunes del Acto V F3-04)  
 **Fecha:** 2026-12-05  
 **Fuente de diseño:** `DOCUMENTO DE DISEÑO FENIX.docx`  
 **Documento técnico complementario:** [`ARQUITECTURA_ENEMIGOS.md`](./ARQUITECTURA_ENEMIGOS.md)  
@@ -295,6 +295,7 @@ LevelData.enemy_legend / spawns
 | F3-01 ✅ | 2026-12-05 | [#24](https://github.com/misoronfox/Fenix-Requiem/pull/24) | 4 comunes del Acto II en `data/enemies/act_2/` (proyectil senoidal, dash, DISORIENT y sismo); test `ACT2_COMMONS_TESTS_OK`. |
 | F3-02 ✅ | 2026-12-05 | [#25](https://github.com/misoronfox/Fenix-Requiem/pull/25) | 4 comunes del Acto III en `data/enemies/act_3/` (combo, BURN, vuelo y sismo); test `ACT3_COMMONS_TESTS_OK`. |
 | F3-03 ✅ | 2026-12-05 | [#26](https://github.com/misoronfox/Fenix-Requiem/pull/26) | 4 comunes del Acto IV en `data/enemies/act_4/` (POISON, SLOW, vuelo y arco pesado); test `ACT4_COMMONS_TESTS_OK`. |
+| F3-04 ✅ | 2026-12-05 | [#27](https://github.com/misoronfox/Fenix-Requiem/pull/27) | 4 comunes del Acto V en `data/enemies/act_5/` (BURN, combo con remate pesado, espectro y sismo); test `ACT5_COMMONS_TESTS_OK`. |
 
 ### Fase 0 — Preparación (antes de tocar enemigos)
 
@@ -340,7 +341,7 @@ LevelData.enemy_legend / spawns
 | F3-01 ✅ | Acto II: `E2-01` a `E2-04`. | F2-05 | M | 4 enemigos |
 | F3-02 ✅ | Acto III: `E3-01` a `E3-04`. | F2-05 | M | 4 enemigos |
 | F3-03 ✅ | Acto IV: `E4-01` a `E4-04`. | F2-05 | M | 4 enemigos |
-| F3-04 | Acto V: `E5-01` a `E5-04`. | F2-05 | M | 4 enemigos |
+| F3-04 ✅ | Acto V: `E5-01` a `E5-04`. | F2-05 | M | 4 enemigos |
 | F3-05 | Acto VI: `E6-01` a `E6-04`. | F2-05 | M | 4 enemigos |
 | F3-06 | Pase de variedad: asegurar que cada acto tenga al menos un cuerpo a cuerpo rápido, uno pesado, uno a distancia y uno volador o embestidor. | F3-01..05 | S | Tabla de roles por acto |
 
@@ -440,6 +441,8 @@ LevelData.enemy_legend / spawns
 | E5-04 | Golem de Basalto | Común | `HeavyEnemy` | Puño Sísmico de Magma | Echoes |
 | E5-M1 | El Carcelero de los Condenados | Minijefe | `MinibossEnemy` | Tajo de la Segadora Infernal · Liberación de las Almas | Echoes / mejora (TBD) |
 | E5-B1 | LuzBell | Jefe | `BossEnemy` | 4 ataques (ver ficha) | Progreso al Acto VI (TBD) |
+
+**IDs técnicos del Acto V (F3-04):** `sabueso_magma`, `torturador_abrazador`, `espectro_ceniza`, `golem_basalto` en `data/enemies/act_5/`.
 
 ### Acto VI — Pesadilla / Randall Flagg
 
