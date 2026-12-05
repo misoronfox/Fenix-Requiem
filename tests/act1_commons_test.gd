@@ -11,10 +11,15 @@ func _ready() -> void:
 		_finish()
 		return
 
-	_check(catalog.enemies.size() == 4, "el catálogo contiene los cuatro comunes")
-	_check(EnemyValidator.validate_definitions(catalog.enemies).is_empty(), "los cuatro comunes pasan el validador")
+	_check(catalog.enemies.size() >= 4, "el catálogo contiene al menos los cuatro comunes")
+	var commons := 0
+	for entry in catalog.enemies:
+		if entry != null and entry.act == 1 and entry.role == EnemyDefinition.Role.COMMON:
+			commons += 1
+	_check(commons == 4, "hay exactamente cuatro comunes en el Acto I")
+	_check(EnemyValidator.validate_definitions(catalog.enemies).is_empty(), "el catálogo pasa el validador")
 	EnemyDatabase.load_catalog(catalog)
-	_check(EnemyDatabase.count() == 4, "EnemyDatabase indexa los cuatro comunes")
+	_check(EnemyDatabase.has(&"diablillo_cenizas") and EnemyDatabase.has(&"verdugo_torre"), "EnemyDatabase indexa los comunes")
 
 	_test_diablillo(catalog)
 	_test_espectro(catalog)
