@@ -1,0 +1,1238 @@
+# Arquitectura de enemigos — Fénix: Réquiem
+
+**Versión:** 1.0  
+**Fecha:** 2026-12-04  
+**Proyecto:** `Fenix-Requiem` (Godot 4.7, 2D)  
+**Plan de implementación:** [`PLAN_ENEMIGOS.md`](./PLAN_ENEMIGOS.md)
+
+---
+
+## 1. Propósito
+
+Este documento explica **cómo se construyen los enemigos** para que el código sea mantenible, reutilizable y fácil de extender. No repite la lista de tareas ni el catálogo; eso está en el plan. Aquí se documentan:
+
+- La jerarquía de clases y el reparto de responsabilidades.
+- Los contratos con el jugador, `Conductor`, `GameState`, HUD y niveles.
+- El modelo de datos (recursos `.tres`).
+- El sistema de ataques, telegrafía, estados y fases.
+- Las convenciones para añadir un enemigo o un ataque sin duplicar código.
+- El plan de migración desde el `enemy.gd` actual.
+
+**Regla de oro:** si dos enemigos solo difieren en estadísticas, colores, daño o tiempos, **no se crea una clase nueva**: se crea otra definición de datos. Solo se añade código cuando cambia la forma de moverse, decidir o atacar.
+
+---
+
+## 2. Principios técnicos
+
+1. **Herencia para familias de comportamiento, no para cada enemigo.**  
+   `MeleeEnemy`, `RangedEnemy`, `FlyingEnemy`, `ChargerEnemy` y `BossEnemy` cubren a los 36 enemigos. Las variantes son datos.
+
+2. **Polimorfismo en los ataques.**  
+   Cada tipo de ataque es una clase que extiende `AttackBase`. El enemigo no sabe *cómo* se ejecuta un ataque; solo pide a su `AttackRunner` que lo ejecute.
+
+3. **Composición para lo que varía.**  
+   Telegrafía, hitbox, proyectil, estado alterado y recompensa son recursos/nodos independientes que se combinan. No se heredan 36 variantes de “enemigo con látigo”.
+
+4. **Datos tipados, no diccionarios sueltos.**  
+   Los recursos usan `@export` y clases con `class_name`. Evitar `Dictionary` para parámetros de combate; se pierde validación y autocompletado.
+
+5. **Una única fuente de tiempo.**  
+   Todos los tiempos de ataque se miden en *beats* contra `Conductor`. No hay `Timer` independientes para windup/active/recover.
+
+6. **Contratos estables.**  
+   El jugador, el HUD y los niveles dependen de pocas funciones y señales. Cambiarlas requiere coordinar con el equipo.
+
+7. **Legibilidad antes que espectáculo.**  
+   Todo ataque tiene aviso, ventana activa y recuperación. Los VFX nunca tapan la telegrafía.
+
+8. **Rendimiento por diseño.**  
+   Recursos compartidos, *pooling* de proyectiles, apagado fuera de pantalla y límites de VFX.
+
+---
+
+## 3. Vista general de clases
+
+### 3.1 Comportamiento
+
+```mermaid
+classDiagram
+    CharacterBody2D <|-- EnemyBase
+    EnemyBase <|-- MeleeEnemy
+    MeleeEnemy <|-- HeavyEnemy
+    EnemyBase <|-- RangedEnemy
+    EnemyBase <|-- FlyingEnemy
+    EnemyBase <|-- ChargerEnemy
+    EnemyBase <|-- BossEnemy
+    BossEnemy <|-- MinibossEnemy
+
+    class EnemyBase {
+        +EnemyDefinition definition
+        +State state
+        +float hp
+        +hit(dmg, from_dir, heavy)
+        +_behavior_tick(delta)
+        +_select_attack() AttackDefinition
+        +_on_beat(beat_index)
+        +_die()
+    }
+
+    class MeleeEnemy {
+        +_behavior_tick(delta)
+        +_select_attack() AttackDefinition
+    }
+
+    class HeavyEnemy {
+        +float stagger_resistance
+        +bool super_armor
+    }
+
+    class RangedEnemy {
+        +Vector2 preferred_range
+        +_keep_distance(delta)
+    }
+
+    class FlyingEnemy {
+        +float hover_height
+        +_return_to_hover()
+    }
+
+    class ChargerEnemy {
+        +_align_and_charge()
+    }
+
+    class BossEnemy {
+        +Array~BossPhase~ phases
+        +int phase_index
+        +_select_attack() AttackDefinition
+        +_change_phase()
+    }
+
+    class MinibossEnemy {
+        +bool is_miniboss
+    }
+```
+
+### 3.2 Ataques
+
+```mermaid
+classDiagram
+    Node2D <|-- AttackBase
+    AttackBase <|-- MeleeArcAttack
+    AttackBase <|-- SlamAttack
+    AttackBase <|-- LineAttack
+    AttackBase <|-- ProjectileAttack
+    AttackBase <|-- DashAttack
+    AttackBase <|-- ComboAttack
+    AttackBase <|-- TeleportAttack
+
+    class AttackBase {
+        +AttackDefinition definition
+        +EnemyBase attacker
+        +Node2D target
+        +start()
+        +_tick(delta)
+        +_finish()
+        +signal hit_landed(target)
+        +signal finished()
+    }
+```
+
+### 3.3 Datos
+
+```mermaid
+classDiagram
+    Resource <|-- EnemyDefinition
+    Resource <|-- AttackDefinition
+    AttackDefinition <|-- MeleeArcAttackDefinition
+    AttackDefinition <|-- SlamAttackDefinition
+    AttackDefinition <|-- LineAttackDefinition
+    AttackDefinition <|-- ProjectileAttackDefinition
+    AttackDefinition <|-- DashAttackDefinition
+    AttackDefinition <|-- ComboAttackDefinition
+    AttackDefinition <|-- TeleportAttackDefinition
+    Resource <|-- BossPhase
+    Resource <|-- TelegraphDefinition
+    Resource <|-- HitboxDefinition
+    Resource <|-- ProjectileDefinition
+    Resource <|-- StatusEffectDefinition
+    Resource <|-- RewardDefinition
+    Resource <|-- EnemyVisualProfile
+    Resource <|-- EnemyCatalog
+```
+
+**Por qué separar definición y ejecución:** el `.tres` describe *qué* hace el ataque (daño, tiempos, forma, color). La clase `AttackBase` y sus subclases describen *cómo* se ejecuta. Así se pueden crear decenas de ataques nuevos sin escribir código nuevo.
+
+---
+
+## 4. Contratos con otros sistemas
+
+### 4.0 Estado de congelación (F0-01)
+
+Auditoría realizada contra `main` (`847a0eb`, kit completo de la Agente Fénix). Los contratos marcados como **congelados** no cambian sin coordinar con el responsable del jugador; los marcados como **en migración** se resuelven en las tareas indicadas.
+
+| Contrato | Estado | Regla para los enemigos |
+|---|---|---|
+| Grupo `"player"` + `global_position` | Congelado | Localizar al objetivo solo por grupo. |
+| `take_damage(amount: int)` | Congelado | No cambiar la firma; el jugador gestiona invulnerabilidad, combo y muerte. |
+| `is_dead: bool`, `facing: int` | Congelado | Solo lectura. |
+| `enemy.hit(dmg: float, from_dir: int, heavy: bool = false)` | Congelado | El jugador ya invoca esta firma; cualquier parámetro nuevo debe tener valor por defecto. |
+| `unlock_progression_reward(id: String) -> bool` | Congelado | Único punto para entregar recompensas de progresión. |
+| `get_combat_resources() -> Dictionary` | Congelado | Solo lo consume Coda/HUD; los enemigos no lo necesitan. |
+| `apply_status(effect)` | Propuesto, opcional | Si no existe, el ataque aplica solo daño y avisa una vez por enemigo. |
+| `Conductor` (beats y `sec_per_beat`) | Congelado | Única fuente de tiempo de combate. |
+| Grupos de Coda | Congelado | `heavy_enemies`, `minibosses`, `bosses`, `vulnerable_bosses`. |
+| `level.gd` con mapa ASCII `E` | En migración (F1-09) | Se añade `enemy_legend`/`spawns` sin romper el nivel actual. |
+| Capas de colisión | En migración (F0-03) | Se definen antes de crear hitboxes. |
+
+### 4.1 Jugador
+
+El jugador es responsabilidad de otro compañero. Los enemigos solo usan esta interfaz:
+
+| Elemento | Tipo | Uso | Estado |
+|---|---|---|---|
+| Grupo `"player"` | Grupo | Localizar al objetivo | Congelado |
+| `global_position` | `Vector2` | Distancia y dirección | Congelado |
+| `take_damage(amount: int)` | Método | Aplicar daño | Congelado, **no cambiar** |
+| `apply_status(effect: StatusEffectDefinition)` | Método opcional | Aplicar slow/poison/disorient | **Propuesto**, coordinar |
+| `is_dead` | `bool` | Evitar atacar a un jugador muerto | Congelado |
+| `facing` | `int` | Reacciones direccionales | Congelado |
+| `unlock_progression_reward(id)` | Método | Entregar recompensas de progresión | Congelado |
+| `ability_unlocked(ability)` | Señal | Confirmar el desbloqueo | Congelado |
+| `combat_resources_changed` | Señal | Refrescar la interfaz de recursos | Congelado |
+
+**Compatibilidad:** si `apply_status` no existe, el ataque aplica solo el daño y emite una advertencia en la consola de depuración. No se debe romper el combate del jugador por un estado no soportado.
+
+### 4.2 Enemigo visto por el jugador
+
+| Elemento | Tipo | Uso |
+|---|---|---|
+| Grupo `"enemies"` | Grupo | El jugador busca objetivos |
+| `hit(dmg: float, from_dir: int, heavy: bool = false)` | Método | Recibir daño y knockback |
+| `global_position` | `Vector2` | Distancia para el ataque del jugador |
+| `died(enemy)` | Señal | Recompensas, contadores, puertas |
+| `health_changed(current, maximum)` | Señal | Barras de vida |
+| `definition` | `EnemyDefinition` | ID, rol, recompensa |
+
+La firma `hit()` se mantiene compatible. Los parámetros nuevos son opcionales y con valores por defecto.
+
+**Grupos que los enemigos deben habitar:**
+
+| Grupo | Quién lo usa | Cuándo se asigna |
+|---|---|---|
+| `enemies` | Jugador y Coda | Siempre. |
+| `heavy_enemies` | Coda | Arquetipo `HeavyEnemy` o rol equivalente. |
+| `minibosses` | Coda | `MinibossEnemy`. |
+| `bosses` | Coda | `BossEnemy` con varias fases. |
+| `vulnerable_bosses` | Coda | Solo durante la ventana de castigo del jefe. |
+| `coda_priority` | Coda (lo gestiona ella) | No lo asigna el enemigo. |
+
+### 4.3 Conductor
+
+`Conductor` es el reloj musical y la única fuente de tiempo de combate.
+
+| Elemento | Uso |
+|---|---|
+| `beat(beat_index)` | Señal para iniciar ataques y transiciones |
+| `beat_index` | Beat actual |
+| `beat_phase() -> float` | Fase 0–1 dentro del beat; se usa para pulir el *telegraph* |
+| `nearest_beat() -> int` | Cuantizar acciones |
+| `evaluate(bonus)` | Calidad rítmica del jugador (no la usan los enemigos) |
+| `sec_per_beat` | Convertir beats a segundos cuando haga falta |
+| `song_position` | Tiempo de canción; útil para depuración |
+| `set_speed(value)` | Lo controla el jugador (Tempo Lento); los enemigos no lo tocan |
+
+**Tiempo y `Engine.time_scale`:** los temporizadores de ataque acumulan `delta / Conductor.sec_per_beat`. Como `delta` ya viene escalado por `Engine.time_scale`, los beats avanzan al mismo ritmo que la música ralentizada. No usar `Time.get_ticks_msec()` para esto.
+
+### 4.4 GameState
+
+| Elemento | Uso |
+|---|---|
+| `add_echoes(amount)` | Recompensa de enemigos comunes |
+| `message` (señal) | Avisos al HUD |
+| `abilities` (diccionario) | Estado de los desbloqueos; los enemigos **no** lo escriben directamente salvo fallback |
+| `damage_player(amount)` | No lo usan los enemigos directamente; el jugador lo gestiona en `take_damage` |
+| `stats_changed` / `grade_registered` | Los consume el HUD, no los enemigos |
+
+**Entrega de recompensas:** el enemigo busca al jugador y llama `unlock_progression_reward(id)`. Si el jugador no está disponible (arena de pruebas), escribe `GameState.abilities[id] = true` como *fallback* y registra una advertencia. Nunca duplica el mensaje si la recompensa ya estaba activa.
+
+### 4.5 HUD / Coda
+
+Los enemigos no conocen al HUD. La integración actual es por **grupos** (Coda escanea `get_nodes_in_group`) y por señales propias del enemigo para la barra de jefe:
+
+| Elemento | Cuándo | Uso |
+|---|---|---|
+| Grupo `heavy_enemies` | Al aparecer una unidad pesada | Aviso de Coda. |
+| Grupo `minibosses` | Al aparecer un minijefe | Aviso de Coda. |
+| Grupo `bosses` | Al aparecer un jefe | Aviso de Coda. |
+| Grupo `vulnerable_bosses` | Durante la ventana de castigo | Aviso “usa Fénix Ascendente”. |
+| `threat_spawned(definition)` | Al aparecer un minijefe o jefe | Gancho opcional para HUD/radar. |
+| `boss_health_changed(current, maximum, display_name)` | Al dañar a un jefe | Barra de jefe. |
+| `boss_phase_changed(phase_index, display_name)` | Al cambiar de fase | Aviso y música. |
+| `boss_defeated(definition)` | Al morir un jefe | Cierre de arena / recompensa. |
+| `died(enemy)` | Al morir cualquier enemigo | Contadores, puertas, drops. |
+
+Coda ya está implementada en `scripts/coda.gd`; **no se modifica** para añadir enemigos. Basta con que `EnemyBase` asigne los grupos correctos.
+
+### 4.6 Niveles
+
+`level.gd` todavía instancia `EnemyScript.new()` para la letra `E`. La migración (F1-09) mantiene ese comportamiento como *fallback* y añade datos por nivel:
+
+```gdscript
+# En los datos del nivel:
+"enemy_legend": {
+    "E": &"diablillo_cenizas",
+    "F": &"espectro_opulencia",
+    "R": &"flagelante_escarcha",
+    "H": &"verdugo_torre",
+},
+"spawns": [
+    {"id": &"capataz_cadenas", "cell": Vector2i(24, 12), "gate": "arena_1"},
+    {"id": &"krampus", "cell": Vector2i(40, 10), "gate": "arena_2"},
+]
+```
+
+- Las letras de la leyenda son locales a cada nivel; no hay un significado global.
+- `spawns` se usa para minijefes, jefes y encuentros con puerta.
+- El parser actual de `level.gd` se amplía para consultar la leyenda antes de crear el enemigo.
+- `EnemyDatabase.spawn()` es el único punto de creación.
+- Mientras la migración no esté completa, `E` sigue creando el ninja provisional.
+
+---
+
+## 5. Jerarquía de comportamiento
+
+### 5.1 `EnemyBase`
+
+Responsabilidades:
+
+- Leer `definition` y aplicar estadísticas.
+- Gestionar HP, muerte, *hit flash*, knockback y barra de vida.
+- Conectar la señal `Conductor.beat`.
+- Ejecutar la máquina de estados común.
+- Instanciar y ejecutar `AttackRunner`.
+- Emitir señales de vida, ataque, muerte y recompensa.
+- Servir de base para los arquetipos.
+
+No debe:
+
+- Decidir qué ataque usar (eso es del arquetipo).
+- Dibujar telegrafía concreta (eso es de `Telegraph`).
+- Contener lógica de un enemigo específico.
+- Conocer IDs de enemigos.
+
+### 5.2 `MeleeEnemy`
+
+- Persigue al jugador hasta `preferred_range`.
+- Se detiene, elige un ataque cuerpo a cuerpo y lo ejecuta.
+- Hace *strafe* o retrocede brevemente tras la recuperación.
+- Usa `MeleeArcAttack` o `SlamAttack` según su definición.
+
+### 5.3 `HeavyEnemy`
+
+- Extiende `MeleeEnemy`.
+- Velocidad baja, HP alto, `stagger_resistance` alto.
+- Superarmadura parcial durante el windup: los golpes ligeros no lo interrumpen; los pesados sí.
+- Mayor knockback y tiempo de recuperación.
+- No necesita una IA distinta; solo parámetros y reglas de interrupción.
+
+### 5.4 `RangedEnemy`
+
+- Mantiene una distancia preferida (`preferred_range`).
+- Retrocede si el jugador se acerca demasiado; avanza si se aleja en exceso.
+- Hace *strafe* para no quedarse quieto.
+- Elige ataques de proyectil o de línea.
+- No dispara si no tiene línea de tiro o si el jugador está a quemarropa.
+
+### 5.5 `FlyingEnemy`
+
+- Flota a una altura objetivo.
+- Se posiciona en horizontal y elige una picada o un ataque a distancia.
+- Tras la picada, vuelve a la altura de vuelo.
+- Usa `DashAttack` con trayectoria diagonal y un punto de impacto marcado.
+- No colisiona con el suelo como un caminante; usa límites de arena y *raycasts* para no atravesar paredes.
+
+### 5.6 `ChargerEnemy`
+
+- Se alinea con el jugador en el eje horizontal.
+- Telegrafía la línea de carga y fija la dirección.
+- Ejecuta un `DashAttack` con hitbox activo solo durante el desplazamiento.
+- Se detiene en paredes o al final del dash y queda vulnerable.
+- No cambia de dirección a mitad de la carga.
+
+### 5.7 `BossEnemy`
+
+- Extiende `EnemyBase`.
+- Tiene una lista de `BossPhase`.
+- Selecciona ataques por fase, distancia, cooldown y peso.
+- Evita repetir el mismo ataque más de N veces seguidas.
+- Gestiona transiciones de fase invulnerables y señales de HUD.
+- Puede tener introducción, muerte y recompensa.
+- No contiene la lógica de cada ataque; solo la secuencia.
+
+### 5.8 `MinibossEnemy`
+
+- Extiende `BossEnemy`.
+- Una sola fase, sin transición.
+- Barra de minijefe y recompensa.
+- Se usa para los 6 minijefes.
+
+---
+
+## 6. Modelo de datos
+
+### 6.1 `EnemyDefinition`
+
+```gdscript
+class_name EnemyDefinition
+extends Resource
+
+enum Role { COMMON, MINIBOSS, BOSS }
+
+@export var id: StringName
+@export var display_name: String = ""
+@export_range(1, 6) var act: int = 1
+@export var role: Role = Role.COMMON
+@export var behavior_scene: PackedScene
+
+@export_group("Estadísticas")
+@export var max_hp: float = 30.0
+@export var move_speed: float = 45.0
+@export var chase_speed: float = 60.0
+@export var gravity_scale: float = 1.0
+@export var preferred_range: Vector2 = Vector2(0, 40)
+@export var stagger_resistance: float = 0.0
+@export var knockback_resistance: float = 0.0
+@export var echo_reward: int = 8
+
+@export_group("Combate")
+@export var attacks: Array[AttackDefinition] = []
+@export var phases: Array[BossPhase] = []
+@export var status_immunities: PackedStringArray = []
+
+@export_group("Presentación")
+@export var visual: EnemyVisualProfile
+@export var reward: RewardDefinition
+@export var tags: PackedStringArray = []
+```
+
+**Uso:** un `.tres` por enemigo. `behavior_scene` decide el arquetipo; `attacks` y `phases` deciden el moveset. `visual` y `reward` son opcionales pero recomendados. Si `reward` es `null`, se usa `echo_reward` como recompensa simple de echoes; si `reward` existe, tiene prioridad.
+
+### 6.2 `AttackDefinition` y subclases
+
+La clase base contiene lo común a todos los ataques:
+
+```gdscript
+class_name AttackDefinition
+extends Resource
+
+@export var id: StringName
+@export var display_name: String = ""
+@export var runner_scene: PackedScene
+
+@export_group("Tiempos en beats")
+@export var windup_beats: float = 1.0
+@export var active_beats: float = 0.25
+@export var recover_beats: float = 1.0
+@export var cooldown_beats: float = 2.0
+
+@export_group("Impacto")
+@export var damage: float = 5.0
+@export var knockback: float = 80.0
+@export var heavy: bool = false
+@export var status_effect: StatusEffectDefinition
+
+@export_group("Rango")
+@export var range_min: float = 0.0
+@export var range_max: float = 40.0
+
+@export_group("Presentación")
+@export var telegraph: TelegraphDefinition
+@export var sfx: AudioStream
+@export var vfx_scene: PackedScene
+
+func total_beats() -> float:
+    return windup_beats + active_beats + recover_beats
+```
+
+Subclases:
+
+```gdscript
+class_name MeleeArcAttackDefinition
+extends AttackDefinition
+
+@export var arc_degrees: float = 90.0
+@export var hitbox_size: Vector2 = Vector2(40, 24)
+@export var hitbox_offset: Vector2 = Vector2(20, 0)
+```
+
+```gdscript
+class_name ProjectileAttackDefinition
+extends AttackDefinition
+
+enum Motion { LINEAR, SINE, HOMING, ARC }
+
+@export var projectile_scene: PackedScene
+@export var projectile_speed: float = 100.0
+@export var projectile_count: int = 1
+@export var spread_degrees: float = 0.0
+@export var projectile_lifetime: float = 4.0
+@export var motion: Motion = Motion.LINEAR
+@export var sine_amplitude: float = 0.0
+@export var sine_frequency: float = 1.0
+```
+
+```gdscript
+class_name DashAttackDefinition
+extends AttackDefinition
+
+@export var dash_distance: float = 120.0
+@export var dash_duration_beats: float = 0.5
+@export var hitbox_size: Vector2 = Vector2(30, 24)
+@export var stop_on_wall: bool = true
+```
+
+```gdscript
+class_name ComboAttackDefinition
+extends AttackDefinition
+
+@export var steps: Array[AttackStep] = []
+```
+
+```gdscript
+class_name AttackStep
+extends Resource
+
+@export var attack: AttackDefinition
+@export var delay_beats: float = 0.0
+```
+
+**Regla:** si un ataque nuevo se puede describir combinando estas clases, no se crea código. Si necesita una mecánica nueva (por ejemplo, un rayo que rebota), se crea `BounceAttackDefinition` + `BounceAttack`, y se documenta.
+
+### 6.3 `BossPhase`
+
+```gdscript
+class_name BossPhase
+extends Resource
+
+@export_range(0.0, 1.0) var hp_threshold: float = 1.0
+@export var attacks: Array[AttackDefinition] = []
+@export var move_speed_multiplier: float = 1.0
+@export var damage_multiplier: float = 1.0
+@export var cooldown_multiplier: float = 1.0
+@export var transition_beats: float = 2.0
+@export var invulnerable_during_transition: bool = true
+@export var music_intensity: float = 1.0
+@export var telegraph_color_override: Color = Color.TRANSPARENT
+```
+
+Las fases se ordenan de mayor a menor `hp_threshold`. El jefe cambia cuando `hp / max_hp <= threshold`.
+
+### 6.4 `TelegraphDefinition`
+
+```gdscript
+class_name TelegraphDefinition
+extends Resource
+
+enum Shape { ARC, RECT, CIRCLE, CONE, LINE }
+
+@export var shape: Shape = Shape.ARC
+@export var color: Color = Color.WHITE
+@export var size: Vector2 = Vector2(40, 20)
+@export var offset: Vector2 = Vector2.ZERO
+@export var arc_degrees: float = 90.0
+@export var pulses_with_beat: bool = true
+@export var fill_alpha: float = 0.25
+@export var outline_alpha: float = 0.8
+```
+
+### 6.5 `HitboxDefinition`
+
+```gdscript
+class_name HitboxDefinition
+extends Resource
+
+@export var shape: Shape2D
+@export var offset: Vector2 = Vector2.ZERO
+@export var size: Vector2 = Vector2(24, 16)
+@export var active_from_beat: float = 0.0
+@export var active_to_beat: float = 0.25
+@export var max_targets: int = 1
+```
+
+### 6.6 `ProjectileDefinition`
+
+```gdscript
+class_name ProjectileDefinition
+extends Resource
+
+enum Motion { LINEAR, SINE, HOMING, ARC }
+
+@export var scene: PackedScene
+@export var speed: float = 100.0
+@export var lifetime: float = 4.0
+@export var motion: Motion = Motion.LINEAR
+@export var damage: float = 8.0
+@export var knockback: float = 80.0
+@export var status_effect: StatusEffectDefinition
+@export var max_pierces: int = 0
+```
+
+### 6.7 `StatusEffectDefinition`
+
+```gdscript
+class_name StatusEffectDefinition
+extends Resource
+
+enum Kind { SLOW, POISON, DISORIENT, PULL, BURN }
+
+@export var id: StringName
+@export var kind: Kind = Kind.SLOW
+@export var duration: float = 1.5
+@export var magnitude: float = 0.4
+@export var max_stacks: int = 1
+@export var color: Color = Color.WHITE
+@export var icon: Texture2D
+```
+
+### 6.8 `RewardDefinition`
+
+```gdscript
+class_name RewardDefinition
+extends Resource
+
+enum Kind { ECHOES, ABILITY, UPGRADE, LORE }
+
+@export var id: StringName
+@export var kind: Kind = Kind.ECHOES
+@export var amount: int = 0
+@export var payload: StringName
+@export var message: String = ""
+@export var one_shot: bool = true
+```
+
+### 6.9 `EnemyVisualProfile`
+
+```gdscript
+class_name EnemyVisualProfile
+extends Resource
+
+@export var silhouette: StringName = &"humanoid"
+@export var primary_color: Color = Color("#22222c")
+@export var accent_color: Color = Color("#d7263d")
+@export var scale: Vector2 = Vector2.ONE
+@export var draw_script: Script
+```
+
+Para el prototipo, `EnemyVisual` dibuja siluetas placeholder (humanoide, bestia, flotante, gigante, espectral, jefe) con los colores del perfil. El arte final se conecta después con `AnimatedSprite2D` o `Sprite2D` sin tocar la lógica.
+
+### 6.10 `EnemyCatalog`
+
+```gdscript
+class_name EnemyCatalog
+extends Resource
+
+@export var enemies: Array[EnemyDefinition] = []
+```
+
+`EnemyDatabase` carga este catálogo al inicio y construye un índice por `id`. Es el único lugar donde se resuelven IDs.
+
+---
+
+## 7. Ejecución de ataques
+
+### 7.1 Flujo
+
+```mermaid
+sequenceDiagram
+    participant E as EnemyBase
+    participant C as Conductor
+    participant T as Telegraph
+    participant A as AttackRunner
+    participant H as Hitbox
+    participant P as Player
+
+    E->>C: nearest_beat()
+    E->>A: create(definition)
+    E->>T: show(definition.telegraph)
+    A->>A: windup (beats)
+    C-->>A: beat
+    A->>H: activate(active window)
+    H->>P: take_damage()
+    A->>A: recover (beats)
+    A->>T: hide()
+    A-->>E: finished
+```
+
+### 7.2 `AttackBase`
+
+```gdscript
+class_name AttackBase
+extends Node2D
+
+signal hit_landed(target: Node)
+signal finished
+
+var definition: AttackDefinition
+var attacker: EnemyBase
+var target: Node2D
+
+var _elapsed_beats: float = 0.0
+var _is_finished: bool = false
+
+func setup(p_attacker: EnemyBase, p_definition: AttackDefinition, p_target: Node2D) -> void:
+    attacker = p_attacker
+    definition = p_definition
+    target = p_target
+
+func start() -> void:
+    _elapsed_beats = 0.0
+    _is_finished = false
+    _on_start()
+
+func _physics_process(delta: float) -> void:
+    if _is_finished:
+        return
+    _elapsed_beats += delta / Conductor.sec_per_beat
+    _tick(delta)
+    if _elapsed_beats >= definition.total_beats():
+        _finish()
+
+func _finish() -> void:
+    if _is_finished:
+        return
+    _is_finished = true
+    _on_finish()
+    finished.emit()
+    queue_free()
+
+func _on_start() -> void:
+    push_error("AttackBase._on_start() debe implementarse")
+
+func _tick(_delta: float) -> void:
+    push_error("AttackBase._tick() debe implementarse")
+
+func _on_finish() -> void:
+    pass
+```
+
+> Si el proyecto se mantiene en Godot 4.7, se puede usar `@abstract` en `_on_start()` y `_tick()` para que el editor avise si una subclase no los implementa. Si se quiere compatibilidad con 4.3, dejar los `push_error`.
+>
+> **Nota de versión:** `project.godot` declara Godot 4.7, pero el `README.md` todavía dice “Godot 4.3 o superior”. Confirmar la versión mínima antes de usar `@abstract`, diccionarios tipados u otras características recientes.
+
+### 7.3 `MeleeArcAttack`
+
+1. Al iniciar, muestra el *telegraph* de arco.
+2. Durante `windup`, el enemigo no hace daño.
+3. Al entrar en `active`, crea o activa un `Area2D` con forma de arco/rectángulo delante del enemigo.
+4. Aplica daño una vez por objetivo y por ataque.
+5. Al terminar `active`, desactiva el hitbox.
+6. Durante `recover`, el enemigo queda vulnerable.
+
+### 7.4 `SlamAttack`
+
+1. Muestra un círculo/rectángulo en el suelo.
+2. En `active`, aplica daño en el área y genera una onda visual.
+3. La onda puede ser solo VFX o un segundo hitbox pequeño; si hace daño, debe estar telegrafiada.
+4. La recuperación es más larga que la de un ataque ligero.
+
+### 7.5 `LineAttack`
+
+1. Muestra una línea/rectángulo desde el enemigo hasta `length`.
+2. En `active`, comprueba objetivos dentro de la franja.
+3. Puede aplicar `pull_force` (Capataz) o un estado (Flagelante, Alguacil).
+4. No atraviesa paredes si el diseño lo requiere; usar *raycast* para recortar la línea.
+
+### 7.6 `ProjectileAttack`
+
+1. En `active`, instancia o reutiliza proyectiles del pool.
+2. Configura dirección, velocidad, movimiento (lineal, senoidal, homing, arco), daño, knockback y estado.
+3. El proyectil se limpia al impactar, al expirar o al salir de la pantalla.
+4. Los proyectiles enemigos usan una capa de colisión propia y no colisionan entre sí.
+5. El `max_pierces` limita cuántos objetivos puede atravesar.
+
+### 7.7 `DashAttack`
+
+1. Fija la dirección al iniciar el windup (no persigue durante el dash).
+2. Durante `active`, mueve al enemigo a una velocidad/distancia definida y activa el hitbox.
+3. Se detiene en paredes si `stop_on_wall` es verdadero.
+4. Al terminar, pasa a `recover` y queda vulnerable.
+5. Para ataques aéreos, usa una trayectoria diagonal y un punto de impacto marcado.
+
+### 7.8 `ComboAttack`
+
+1. Ejecuta una lista de `AttackStep` con `delay_beats` entre pasos.
+2. Cada paso puede ser un ataque completo o un hitbox simple.
+3. Cada paso tiene su propio *telegraph* breve.
+4. El combo termina cuando se agotan los pasos o el enemigo es interrumpido.
+5. Si un paso es interrumpido, el combo se cancela y el enemigo pasa a `STAGGER`.
+
+### 7.9 `TeleportAttack`
+
+1. Desaparece al enemigo (VFX + invulnerabilidad breve).
+2. Elige una posición válida dentro de la arena, a una distancia mínima/máxima del jugador.
+3. Reaparece con *telegraph* y ejecuta el ataque asociado (proyectil, slam o combo).
+4. Nunca aparece encima del jugador ni fuera de los límites.
+5. Si no encuentra posición válida, usa un fallback seguro (por ejemplo, el centro de la arena).
+
+---
+
+## 8. Máquina de estados
+
+```mermaid
+stateDiagram-v2
+    [*] --> SPAWN
+    SPAWN --> IDLE
+    IDLE --> PATROL
+    IDLE --> CHASE
+    PATROL --> CHASE: jugador en rango
+    CHASE --> WINDUP: ataque seleccionado
+    WINDUP --> ACTIVE: fin del windup
+    ACTIVE --> RECOVER: fin de la ventana activa
+    RECOVER --> CHASE: fin de la recuperación
+    CHASE --> STAGGER: golpe pesado
+    WINDUP --> STAGGER: golpe pesado interrumpible
+    STAGGER --> CHASE: fin del aturdimiento
+    CHASE --> PHASE: umbral de vida
+    PHASE --> CHASE: transición terminada
+    CHASE --> DEAD: vida <= 0
+    DEAD --> [*]
+```
+
+### Reglas
+
+- `WINDUP`, `ACTIVE` y `RECOVER` se miden en beats. El enemigo no elige un ataque nuevo hasta que termina `RECOVER`.
+- `STAGGER` solo se aplica si el ataque recibido es `heavy` y el enemigo no tiene superarmadura para ese ataque.
+- `PHASE` solo existe en jefes; durante la transición son invulnerables y no atacan.
+- `DEAD` desactiva colisiones, IA y señales duplicadas; emite la recompensa una vez.
+- Si el jugador desaparece o muere, el enemigo vuelve a `IDLE`/`PATROL` y no genera errores.
+
+### Temporización
+
+```gdscript
+func _on_beat(beat_index: int) -> void:
+    if state == State.WINDUP:
+        _windup_beats_left -= 1
+        if _windup_beats_left <= 0:
+            _enter_state(State.ACTIVE)
+    elif state == State.ACTIVE:
+        _active_beats_left -= 1
+        if _active_beats_left <= 0:
+            _enter_state(State.RECOVER)
+    elif state == State.RECOVER:
+        _recover_beats_left -= 1
+        if _recover_beats_left <= 0:
+            _enter_state(State.CHASE)
+```
+
+Para tiempos fraccionarios (0.5 beats), no basta con contar beats enteros. Se acumula `delta / Conductor.sec_per_beat` y se compara con los valores de la definición. El ejemplo anterior es conceptual; la implementación final debe soportar fracciones.
+
+---
+
+## 9. Telegrafía y legibilidad
+
+### 9.1 Responsabilidades
+
+- `Telegraph` es un `Node2D` hijo del enemigo o del ataque.
+- Se configura con `TelegraphDefinition`.
+- Dibuja la forma y la anima con `Conductor.beat_phase()`.
+- Se muestra al iniciar el windup y se oculta al terminar el active.
+- No aplica daño; solo comunica.
+
+### 9.2 Formas
+
+| Forma | Uso | Ejemplo |
+|---|---|---|
+| `ARC` | Arcos y tajos | Diablillo, Espectro, Verdugo |
+| `RECT` | Franjas lineales | Flagelante, Capataz, Alguacil |
+| `CIRCLE` | Impactos en área | Krampus, Coloso, Pazuzu |
+| `CONE` | Alientos y abanicos | Tifón, Oráculo |
+| `LINE` | Láseres y estocadas | LuzBell, Randall |
+
+### 9.3 Colores por tipo
+
+| Tipo | Color base | Notas |
+|---|---|---|
+| Físico | Blanco cálido / naranja | Armas y golpes |
+| Hielo / slow | Azul pálido | Flagelante |
+| Abismo / arcano | Violeta / turquesa | Cthulhu, Oráculo |
+| Fuego / magma | Naranja / rojo | Acto III y V |
+| Plaga / veneno | Verde | Acto IV |
+| Sombra / vacío | Carmesí / negro | Acto VI |
+| Eléctrico / celestial | Cian / dorado | LuzBell |
+
+**Accesibilidad:** no depender solo del color. Cada ataque debe tener una forma y, si es posible, un icono o un patrón de pulso distinto. Añadir una opción para reducir el *flash* y la opacidad de los VFX.
+
+### 9.4 Reglas de legibilidad
+
+- El *telegraph* debe ser visible al menos 0.5 beat antes del daño; los ataques pesados, 1 beat o más.
+- El *telegraph* no debe quedar oculto por el cuerpo del enemigo, otros enemigos o VFX.
+- Si hay varios enemigos, los *telegraphs* se priorizan visualmente; los comunes pueden usar un contorno más fino.
+- La ventana activa puede tener un destello más intenso, pero no debe confundirse con el windup.
+- La recuperación no necesita *telegraph*; el enemigo debe verse claramente vulnerable (postura baja, arma en el suelo, humo disipándose).
+
+---
+
+## 10. Estados alterados
+
+### 10.1 Tipos
+
+| Estado | Efecto | Ejemplos |
+|---|---|---|
+| `SLOW` | Reduce velocidad de movimiento y/o cadencia | Flagelante, Oráculo, Escupe-Esporas |
+| `POISON` | Daño en el tiempo o reducción de curación | Zángano, Escupe-Esporas, Alguacil |
+| `DISORIENT` | Distorsión visual y reducción de precisión | Oráculo, Cthulhu, Tejedor, Randall |
+| `PULL` | Atrae al jugador hacia el enemigo | Capataz, Krampus, Cthulhu |
+| `BURN` | Daño breve y VFX de fuego | Tifón, Acto V |
+
+### 10.2 Contrato con el jugador
+
+```gdscript
+# En el ataque, al impactar:
+func _apply_effects(target: Node, effect: StatusEffectDefinition) -> void:
+    if effect == null:
+        return
+    if target.has_method("apply_status"):
+        target.apply_status(effect)
+    else:
+        push_warning("El jugador no implementa apply_status(); se omite %s" % effect.id)
+```
+
+- El enemigo no modifica directamente `GameState.hp` ni la velocidad del jugador.
+- El jugador decide cómo representar el estado y cuánto dura.
+- Los estados tienen un límite de stacks y una duración; no se acumulan indefinidamente.
+- Los jefes pueden ser inmunes a `PULL` o `DISORIENT`; se declara en `status_immunities`.
+
+### 10.3 Representación
+
+- El estado debe ser visible: icono sobre el jugador, tinte suave, partículas o barra.
+- No usar solo un cambio de color; añadir un icono o un patrón.
+- El HUD puede mostrar los estados activos; es responsabilidad del sistema del jugador/HUD.
+
+---
+
+## 11. Jefes y fases
+
+### 11.1 `BossEnemy`
+
+```gdscript
+class_name BossEnemy
+extends EnemyBase
+
+@export var phases: Array[BossPhase] = []
+@export var min_attack_cooldown_beats: float = 2.0
+@export var max_repeat_same_attack: int = 2
+
+var phase_index: int = 0
+var _last_attack_id: StringName = &""
+var _repeat_count: int = 0
+var _cooldown_beats_left: float = 0.0
+
+func _select_attack() -> AttackDefinition:
+    var phase := phases[phase_index]
+    var candidates := phase.attacks.filter(func(a: AttackDefinition) -> bool:
+        var dist := global_position.distance_to(player.global_position)
+        return dist >= a.range_min and dist <= a.range_max
+    )
+    if candidates.is_empty():
+        return null
+    # Evitar repetir demasiado el mismo ataque.
+    var filtered := candidates.filter(func(a: AttackDefinition) -> bool:
+        return a.id != _last_attack_id or _repeat_count < max_repeat_same_attack
+    )
+    return (filtered if not filtered.is_empty() else candidates).pick_random()
+
+func _change_phase() -> void:
+    phase_index += 1
+    _enter_state(State.PHASE)
+    # Invulnerabilidad, VFX, señal de HUD y música.
+```
+
+### 11.2 Reglas de fases
+
+- Las fases se ordenan de mayor a menor `hp_threshold`.
+- La transición es invulnerable y visible; el jefe no ataca durante `transition_beats`.
+- La fase puede cambiar la velocidad, el daño, el cooldown, la lista de ataques y la intensidad musical.
+- No se añaden ataques nuevos en una fase si eso rompe la legibilidad del acto; se puede aumentar la frecuencia o combinarlos.
+- La barra de jefe se actualiza con `boss_health_changed`.
+- La muerte emite `boss_defeated` una sola vez y dispara la recompensa/final.
+
+### 11.3 Selección de ataques
+
+- Filtrar por rango (`range_min`/`range_max`).
+- Filtrar por fase.
+- Evitar repetir el mismo ataque más de `max_repeat_same_attack` veces.
+- Respetar el cooldown global y el cooldown por ataque.
+- Si no hay candidatos, el jefe se reposiciona o espera; nunca se queda bloqueado.
+- Para ataques de teletransporte, validar la posición antes de ejecutar.
+
+### 11.4 Randall Flagg y el corte de música
+
+El ataque “Terror Nocturno” corta la música. **No se debe detener `Conductor` ni `AudioStreamPlayer`**, porque el reloj de beats se desincroniza. Implementación correcta:
+
+- Bajar el volumen del bus de música con un *tween* rápido (o silenciar el bus).
+- Mantener `AudioStreamPlayer.playing = true` y `Conductor.song_position` avanzando.
+- Durante el asedio, los ataques siguen usando `Conductor.beat`.
+- Al terminar, restaurar el volumen y la intensidad musical.
+- Añadir una prueba que verifique que `Conductor.beat_index` sigue avanzando durante el silencio.
+
+---
+
+## 12. Spawns y encuentros
+
+### 12.1 `EnemyDatabase`
+
+```gdscript
+extends Node
+## Autoload: resuelve IDs y crea enemigos.
+
+const CATALOG_PATH := "res://data/enemies/catalog.tres"
+
+var _by_id: Dictionary = {}
+
+func _ready() -> void:
+    var catalog: EnemyCatalog = load(CATALOG_PATH)
+    for definition in catalog.enemies:
+        assert(definition != null, "Definición nula en el catálogo")
+        assert(not _by_id.has(definition.id), "ID duplicado: %s" % definition.id)
+        _by_id[definition.id] = definition
+
+func get_definition(id: StringName) -> EnemyDefinition:
+    var definition: EnemyDefinition = _by_id.get(id)
+    assert(definition != null, "Enemigo no registrado: %s" % id)
+    return definition
+
+func spawn(id: StringName, parent: Node, position: Vector2) -> EnemyBase:
+    var definition := get_definition(id)
+    var enemy := definition.behavior_scene.instantiate() as EnemyBase
+    enemy.definition = definition
+    enemy.position = position
+    parent.add_child(enemy)
+    return enemy
+```
+
+### 12.2 Spawns en el nivel
+
+- Los comunes usan la leyenda de letras del mapa ASCII.
+- Los minijefes y jefes usan la lista `spawns` con `id`, `cell`, `gate` y, opcionalmente, `music`.
+- La puerta de arena se cierra al iniciar el encuentro y se abre al morir el enemigo.
+- `enemies_alive` se actualiza con la señal `died`, no con `tree_exited`, para evitar dobles decrementos al liberar el nivel.
+
+### 12.3 Encuentros y oleadas
+
+Para el prototipo, cada jefe/minijefe es un encuentro único. Si más adelante se añaden oleadas:
+
+- `EncounterDefinition` con lista de oleadas, spawns, puerta y música.
+- `EncounterManager` escucha `died` y avanza de oleada.
+- No se crea un script por encuentro; se usan datos.
+
+---
+
+## 13. Recompensas y desbloqueos
+
+### 13.1 `RewardService`
+
+- Escucha `died(enemy)` o `boss_defeated(definition)`.
+- Lee `definition.reward`.
+- Si es `ECHOES`, llama `GameState.add_echoes(amount)`.
+- Si es `ABILITY`/`UPGRADE`, busca al jugador (`get_first_node_in_group("player")`) y llama `unlock_progression_reward(id)`.
+- Si el jugador no está disponible, usa `GameState.abilities[id] = true` como *fallback* de pruebas y emite una advertencia.
+- Si es `LORE`, emite un mensaje o desbloquea una entrada del códice.
+- `one_shot` evita recompensas duplicadas si el enemigo muere dos veces por un bug.
+
+### 13.2 Recompensas de progresión
+
+| Enemigo / hito | ID canónico | Recompensa visible | Estado |
+|---|---|---|---|
+| Capataz de las Cadenas (I, minijefe) | `detonation` | Detonación Fénix | Confirmado |
+| Krampus (I, jefe) | `tactical_headphones` | Audífonos Tácticos | Confirmado |
+| Cthulhu (II, jefe) | `propulsor_boots` | Botas con Propulsores | Confirmado |
+| Sala secreta de los Actos II/III | `reinforced_suit` | Traje Reforzado | Confirmado |
+| Tifón (III, jefe) | `resonant_dagger` | Daga Resonante | Confirmado |
+| Pazuzu (IV, jefe) | `fireproof_bracers` | Brazaletes Ignífugos | Confirmado |
+| Altar oculto del Acto V | `phoenix_overload` | Módulo Sobrecarga | Confirmado |
+| LuzBell (V, jefe) | — | Progreso al Acto VI | Jefe confirmado; drop por definir |
+| Randall Flagg (VI, jefe final) | — | Final del juego | Confirmado |
+
+**Módulo Sobrecarga:** se obtiene en el altar/desafío opcional del Averno, no como drop de LuzBell. Se mantiene fuera de la tabla de drops de jefe.
+
+**Orden de jefes confirmado:** Krampus (I) → Cthulhu (II) → Tifón (III) → Pazuzu (IV) → LuzBell (V) → Randall Flagg (VI). El Eco del Fénix Caído es el minijefe previo a Randall en el Acto VI.
+
+**Importante:** la implementación del efecto de la recompensa es del sistema del jugador (`scripts/player.gd`). Los enemigos solo conceden el ID y el mensaje. Los IDs deben coincidir exactamente con las claves de `GameState.abilities`.
+
+---
+
+## 14. Rendimiento
+
+### 14.1 Reglas
+
+- **Recursos compartidos:** un `.tres` por enemigo/ataque, no una copia por instancia.
+- **Pool de proyectiles:** preasignar 32–64 proyectiles por tipo; reutilizar; no instanciar por disparo.
+- **Apagado fuera de pantalla:** si un enemigo no es visible y no es jefe, desactivar IA y animaciones; reactivar al entrar.
+- **Caché del jugador:** obtenerlo una vez en `_ready` y actualizarlo si cambia de escena.
+- **Evitar `get_nodes_in_group` por frame:** usar señales o listas cacheadas.
+- **Límite de VFX:** máximo de partículas por ataque; los jefes pueden tener más, pero con presupuesto.
+- **Telegrafía:** actualizar el *shader*/alpha solo cuando cambie el beat o con una frecuencia limitada; no recalcular geometría cada frame si es estática.
+- **Física:** los hitboxes se activan solo durante la ventana activa; no dejar `Area2D` monitorizando todo el tiempo.
+- **Dibujo procedural:** para el prototipo es aceptable; para el arte final, usar sprites/AnimationPlayer y evitar `_draw` costoso.
+
+### 14.2 Presupuesto orientativo
+
+- 30 enemigos comunes + 10 proyectiles + VFX a 60 FPS en el hardware objetivo.
+- Un jefe + VFX a 60 FPS.
+- Sin picos de más de 16 ms por frame en el peor caso del acto.
+- Medir con el profiler de Godot en la arena de estrés.
+
+---
+
+## 15. Depuración y pruebas
+
+### 15.1 Arena de enemigos
+
+`scenes/debug/enemy_arena.tscn` debe permitir:
+
+- Elegir cualquier `EnemyDefinition` del catálogo.
+- Instanciar 1, 3 o 10 copias.
+- Activar/desactivar hitboxes y *telegraphs*.
+- Congelar el beat, avanzar un beat, cambiar la velocidad del tiempo.
+- Hacer al jugador invulnerable o inmóvil.
+- Mostrar estado, HP, ataque actual, cooldown y fase.
+- Reiniciar el encuentro con una tecla.
+- Probar el corte de música de Randall sin detener el reloj.
+
+### 15.2 Validación automática
+
+`tests/validate_enemies.gd` debe ejecutarse en modo *headless* y comprobar:
+
+- IDs únicos y no vacíos.
+- `behavior_scene` no nulo y con script `EnemyBase`.
+- `attacks` no vacío en comunes, minijefes y jefes.
+- Cada ataque tiene `runner_scene`, `telegraph` y tiempos válidos.
+- Los ataques de proyectil tienen `projectile_scene`.
+- Los ataques de arco tienen `arc_degrees > 0`.
+- Las fases están ordenadas y tienen al menos un ataque.
+- Las recompensas tienen un `id` válido.
+- No hay referencias a IDs inexistentes.
+
+Ejemplo de ejecución:
+
+```bash
+godot --headless --path . --script res://tests/validate_enemies.gd
+```
+
+### 15.3 Pruebas manuales
+
+- Aplicar las plantillas `QA-MELEE`, `QA-RANGED`, `QA-FLYING`, `QA-CHARGER`, `QA-HEAVY`, `QA-MINIBOSS` y `QA-BOSS` del plan.
+- Probar cada enemigo a 1.0x y 0.6x de velocidad.
+- Probar con el jugador muerto, fuera de la arena y en modo invulnerable.
+- Probar 3–5 instancias simultáneas.
+- Probar el reinicio del nivel y la muerte del jefe.
+- Revisar la consola: sin errores ni advertencias repetidas.
+
+---
+
+## 16. Convenciones de código
+
+- **Idioma:** identificadores en inglés; comentarios y documentación en español. Es la convención actual del proyecto.
+- **Archivos:** un `class_name` por archivo; el nombre del archivo coincide con la clase en `snake_case`.
+- **Tipos:** usar tipos estáticos (`var hp: float`, `Array[AttackDefinition]`), evitar `Variant` innecesario.
+- **Nombres:** `PascalCase` para clases, `snake_case` para variables/funciones, `SCREAMING_SNAKE_CASE` para constantes, `StringName` para IDs.
+- **Señales:** en pasado (`died`, `attack_finished`, `phase_changed`); métodos en imperativo (`start_attack`, `apply_damage`).
+- **Recursos:** `@export` para todo lo tuneable; agrupar con `@export_group`.
+- **Números mágicos:** no en scripts; en `.tres` o constantes con nombre.
+- **IDs:** nunca usar un `match` sobre `enemy.id` en código compartido. Si hace falta un comportamiento especial, usar una propiedad del recurso o una subclase.
+- **Dependencias:** los enemigos no deben depender del HUD ni de Coda; solo emiten señales.
+- **Errores:** usar `push_error` para fallos de configuración y `push_warning` para degradaciones (por ejemplo, estado no soportado por el jugador).
+- **Formato:** tabs, como el código existente; líneas de hasta ~100 caracteres; comentarios solo donde aportan.
+
+---
+
+## 17. Cómo añadir un enemigo nuevo
+
+1. **Elegir arquetipo.** ¿Se acerca y golpea? `MeleeEnemy`. ¿Es pesado? `HeavyEnemy`. ¿Mantiene distancia? `RangedEnemy`. ¿Vuela? `FlyingEnemy`. ¿Embiste? `ChargerEnemy`. ¿Es jefe/minijefe? `BossEnemy`/`MinibossEnemy`.
+2. **Crear la definición.** Duplicar un `.tres` similar en `data/enemies/<acto>/`; cambiar `id`, nombre, HP, velocidades, rango, recompensa y `behavior_scene`.
+3. **Crear o reutilizar ataques.** Duplicar un `.tres` de ataque similar; ajustar tiempos, daño, rango, *telegraph*, hitbox, proyectil y estado.
+4. **Asignar ataques.** Añadirlos a `definition.attacks`; para jefes, repartirlos en `phases`.
+5. **Configurar visual.** Asignar `EnemyVisualProfile` o un `AnimatedSprite2D` si ya existe arte.
+6. **Registrar.** Añadir la definición a `catalog.tres` y la letra/ID al nivel correspondiente.
+7. **Probar.** Arena + plantilla de QA del arquetipo + prueba en el nivel real.
+8. **Documentar.** Añadir la fila al catálogo del plan y, si aporta una mecánica nueva, una sección en este documento.
+
+**No crear** un script `enemigo_x.gd` si el enemigo se puede describir con un arquetipo y datos. Esa es la principal fuente de redundancia que este diseño evita.
+
+---
+
+## 18. Cómo añadir un ataque nuevo
+
+1. **¿Encaja en un tipo existente?** Si es un arco, usa `MeleeArcAttack`. Si es un proyectil, `ProjectileAttack`. Si es una embestida, `DashAttack`. Si es una secuencia, `ComboAttack`.
+2. **Si encaja:** crear solo un `.tres` nuevo y asignarlo al enemigo. No tocar código.
+3. **Si no encaja:** crear una subclase de `AttackDefinition` con sus parámetros y una subclase de `AttackBase` con la ejecución.
+4. **Registrar la escena del runner** en el `.tres` (`runner_scene`).
+5. **Añadir validación** en `validate_enemies.gd` si el nuevo tipo tiene requisitos propios.
+6. **Documentar** el nuevo tipo en la sección 7 y añadir un ejemplo de uso.
+7. **Probar** que no rompe los ataques existentes y que el *telegraph* sigue siendo legible.
+
+---
+
+## 19. Migración desde `enemy.gd`
+
+El `enemy.gd` actual es un enemigo ninja monolítico. Plan de migración:
+
+1. **Congelar** el comportamiento actual como referencia; no borrarlo hasta que el nuevo sistema esté probado.
+2. **Crear** `EnemyBase` y los arquetipos con el nuevo sistema.
+3. **Convertir** el ninja actual en una `EnemyDefinition` (`kurogane_ninja`) + `MeleeEnemy`, con sus stats y ataque en beat.
+4. **Mantener** la compatibilidad de `hit()` para que `player.gd` siga funcionando.
+5. **Migrar** `level.gd` para usar `EnemyDatabase` y la leyenda de spawns.
+6. **Eliminar** `enemy.gd` solo cuando el ninja migrado pase QA y ningún nivel lo referencie.
+7. **Actualizar** `README.md` y la documentación.
+
+**Riesgo:** el ninja actual usa `Conductor.beat` directamente y dibuja con `_draw`. La migración debe preservar su cadencia y su *telegraph* antes de añadir los 36 enemigos.
+
+---
+
+## 20. Checklist de revisión de código
+
+- [ ] ¿La clase nueva es realmente necesaria, o bastaba con un `.tres`?
+- [ ] ¿El enemigo usa un arquetipo existente?
+- [ ] ¿Los ataques usan `AttackBase` y no un `match` de tipos?
+- [ ] ¿Los tiempos están en beats y usan `Conductor`?
+- [ ] ¿Hay *telegraph* antes del daño y ventana de castigo después?
+- [ ] ¿El daño solo ocurre en la ventana activa?
+- [ ] ¿Los estados alterados usan `StatusEffectDefinition` y el adaptador del jugador?
+- [ ] ¿La muerte y la recompensa se emiten una sola vez?
+- [ ] ¿Funciona con el jugador muerto/ausente?
+- [ ] ¿Funciona a 0.6x y 1.0x de velocidad?
+- [ ] ¿Se probó con 3–5 instancias?
+- [ ] ¿No hay números mágicos ni IDs hardcodeados?
+- [ ] ¿La documentación y el catálogo están actualizados?
+
+---
+
+## 21. Glosario
+
+| Término | Significado |
+|---|---|
+| **Beat** | Pulso musical; unidad de tiempo del combate. |
+| **Windup** | Preparación del ataque; el *telegraph* se muestra aquí. |
+| **Active** | Ventana en la que el ataque hace daño. |
+| **Recover** | Recuperación tras el ataque; ventana de castigo. |
+| **Telegraph** | Aviso visual/sonoro previo al ataque. |
+| **Hitbox** | Área que aplica daño. |
+| **Hurtbox** | Área que recibe daño. |
+| **Arquetipo** | Familia de comportamiento (`MeleeEnemy`, `RangedEnemy`, etc.). |
+| **Definición** | Recurso `.tres` con los datos de un enemigo o ataque. |
+| **Runner** | Nodo que ejecuta un ataque (`MeleeArcAttack`, `ProjectileAttack`, etc.). |
+| **Fase** | Etapa de un jefe definida por un umbral de vida y un moveset. |
+| **Minijefe** | Enemigo especial de un acto, con barra propia y recompensa. |
+| **Pool** | Reserva de objetos reutilizables para evitar instanciar/destruir. |
+
+---
+
+## 22. Mantenimiento de este documento
+
+- Actualizar la sección 4 si cambia un contrato con el jugador, `Conductor`, `GameState` o el HUD.
+- Actualizar la sección 6 si se añade un recurso o un campo.
+- Actualizar la sección 7 si se añade un tipo de ataque.
+- Actualizar la sección 17/18 si cambia el flujo de trabajo.
+- Mantener el catálogo del plan (`PLAN_ENEMIGOS.md`) sincronizado con `catalog.tres`.
+- Revisar este documento al cerrar cada acto.
+

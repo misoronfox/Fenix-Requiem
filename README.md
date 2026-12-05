@@ -43,3 +43,10 @@ En `scripts/conductor.gd`, dentro de `_ready()`, reemplazar la pista provisoria:
     set_track(load("res://audio/tema_nivel1.ogg"), 140.0)   # BPM real de la canción
 
 La canción debe empezar exactamente en el primer pulso (sin silencio al inicio).
+
+## Documentación de enemigos
+
+- [Plan de implementación de los 36 enemigos](docs/PLAN_ENEMIGOS.md): alcance, fases, catálogo, tareas, QA y decisiones confirmadas.
+- [Arquitectura de enemigos](docs/ARQUITECTURA_ENEMIGOS.md): jerarquía, contratos congelados, modelo de datos, ataques, fases y convenciones.
+
+El estado de las tareas vive en `docs/PLAN_ENEMIGOS.md` (sección 6). Cada tarea completada se marca allí y se entrega mediante un PR.
