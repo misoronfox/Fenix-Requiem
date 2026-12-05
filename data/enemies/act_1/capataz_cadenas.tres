@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_7hgd7"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="2_d6f6g"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/line_attack.tscn" id="3_5m1yd"]
+[ext_resource type="Script" path="res://scripts/enemies/data/line_attack_definition.gd" id="4_ilgi3"]
+[ext_resource type="Script" path="res://scripts/enemies/data/status_effect_definition.gd" id="5_4gpv6"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="6_v1gmg"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/melee_arc_attack.tscn" id="7_bu15r"]
+[ext_resource type="Script" path="res://scripts/enemies/data/melee_arc_attack_definition.gd" id="8_r02kf"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/miniboss_enemy.tscn" id="9_xbf6s"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="10_b7c48"]
+[ext_resource type="Script" path="res://scripts/enemies/data/reward_definition.gd" id="11_il1i2"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="12_h7bbk"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="13_jbknc"]
+
+[sub_resource type="Resource" id="Resource_ptyss"]
+script = ExtResource("2_d6f6g")
+size = Vector2(150, 14)
+radius = 0.0
+
+[sub_resource type="Resource" id="Resource_0p24c"]
+script = ExtResource("5_4gpv6")
+id = &"cadena_arrastre"
+kind = 3
+duration = 0.5
+magnitude = 1.2
+color = Color(0.9411765, 0.627451, 0.2509804, 1)
+
+[sub_resource type="Resource" id="Resource_lrplp"]
+script = ExtResource("6_v1gmg")
+shape = 4
+color = Color(0.84705883, 0.6392157, 0.2901961, 1)
+size = Vector2(150, 14)
+offset = Vector2(0, -4)
+arc_degrees = 120.0
+
+[sub_resource type="Resource" id="Resource_impih"]
+script = ExtResource("4_ilgi3")
+pull_force = 120.0
+id = &"azote_eslabones"
+display_name = "Azote de Eslabones"
+runner_scene = ExtResource("3_5m1yd")
+windup_beats = 0.9
+active_beats = 0.3
+recover_beats = 1.1
+cooldown_beats = 3.5
+damage = 14.0
+knockback = 60.0
+status_effect = SubResource("Resource_0p24c")
+hitbox = SubResource("Resource_ptyss")
+range_min = 56.0
+range_max = 170.0
+weight = 1.4
+telegraph = SubResource("Resource_lrplp")
+
+[sub_resource type="Resource" id="Resource_o14h6"]
+script = ExtResource("2_d6f6g")
+size = Vector2(40, 30)
+radius = 20.0
+offset = Vector2(18, -6)
+
+[sub_resource type="Resource" id="Resource_dd75v"]
+script = ExtResource("6_v1gmg")
+color = Color(1, 0.26666668, 0.2, 1)
+size = Vector2(44, 44)
+offset = Vector2(18, 0)
+arc_degrees = 160.0
+
+[sub_resource type="Resource" id="Resource_iieqx"]
+script = ExtResource("8_r02kf")
+id = &"golpe_grillete"
+display_name = "Golpe de Grillete"
+runner_scene = ExtResource("7_bu15r")
+active_beats = 0.3
+recover_beats = 1.4
+cooldown_beats = 4.0
+damage = 22.0
+knockback = 260.0
+heavy = true
+hitbox = SubResource("Resource_o14h6")
+range_max = 42.0
+telegraph = SubResource("Resource_dd75v")
+
+[sub_resource type="Resource" id="Resource_5cxsx"]
+script = ExtResource("11_il1i2")
+id = &"capataz_detonation"
+kind = 1
+payload = &"detonation"
+message = "Detonación Fénix desbloqueada"
+
+[sub_resource type="Resource" id="Resource_0pcwf"]
+script = ExtResource("13_jbknc")
+silhouette = &"giant"
+primary_color = Color(0.3529412, 0.22745098, 0.16470589, 1)
+accent_color = Color(0.9411765, 0.627451, 0.2509804, 1)
+glow_color = Color(0.9411765, 0.627451, 0.2509804, 1)
+
+[resource]
+script = ExtResource("12_h7bbk")
+id = &"capataz_cadenas"
+display_name = "El Capataz de las Cadenas"
+role = 1
+behavior_scene = ExtResource("9_xbf6s")
+max_hp = 160.0
+move_speed = 34.0
+chase_speed = 50.0
+body_size = Vector2(20, 30)
+preferred_range = Vector2(0, 100)
+stagger_resistance = 0.8
+knockback_resistance = 0.65
+echo_reward = 40
+attacks = Array[ExtResource("1_7hgd7")]([SubResource("Resource_impih"), SubResource("Resource_iieqx")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_0pcwf")
+reward = SubResource("Resource_5cxsx")
+tags = PackedStringArray("heavy", "coda_priority")
