@@ -330,23 +330,7 @@ func try_start_attack(attack: AttackDefinition) -> bool:
 
 
 func _create_runner(attack: AttackDefinition) -> AttackBase:
-	if attack.runner_scene != null:
-		var node := attack.runner_scene.instantiate()
-		if node is AttackBase:
-			return node as AttackBase
-		push_warning("%s: runner_scene no es AttackBase" % attack.id)
-		node.queue_free()
-		return null
-	if attack is MeleeArcAttackDefinition:
-		return MeleeArcAttack.new()
-	if attack is SlamAttackDefinition:
-		return SlamAttack.new()
-	if attack is LineAttackDefinition:
-		return LineAttack.new()
-	if attack is ProjectileAttackDefinition:
-		return ProjectileAttack.new()
-	push_warning("%s: sin runner para este tipo de ataque" % attack.id)
-	return null
+	return AttackFactory.create(attack)
 
 
 func _on_attack_finished(runner: AttackBase) -> void:
