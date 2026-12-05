@@ -1,0 +1,165 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_atk"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/boss_enemy.tscn" id="2_boss"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="3_phase"]
+[ext_resource type="Script" path="res://scripts/enemies/data/projectile_definition.gd" id="4_pdef"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/projectile_attack.tscn" id="5_patk_scn"]
+[ext_resource type="Script" path="res://scripts/enemies/data/projectile_attack_definition.gd" id="6_patk"]
+[ext_resource type="Script" path="res://scripts/enemies/data/status_effect_definition.gd" id="7_status"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="8_tel"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="9_hb"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/slam_attack.tscn" id="10_satk_scn"]
+[ext_resource type="Script" path="res://scripts/enemies/data/slam_attack_definition.gd" id="11_satk"]
+[ext_resource type="Script" path="res://scripts/enemies/data/reward_definition.gd" id="12_rew"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="13_edef"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="14_vis"]
+
+[sub_resource type="Resource" id="Resource_pull"]
+script = ExtResource("7_status")
+id = &"singularidad_pull"
+kind = 3
+duration = 0.6
+magnitude = 0.6
+max_stacks = 1
+color = Color(0.5803922, 0.32156864, 0.9607843, 1)
+
+[sub_resource type="Resource" id="Resource_proj"]
+script = ExtResource("4_pdef")
+id = &"singularidad_abismo"
+speed = 80.0
+lifetime = 4.5
+damage = 18.0
+knockback = 160.0
+status_effect = SubResource("Resource_pull")
+radius = 20.0
+color = Color(0.5803922, 0.32156864, 0.9607843, 1)
+
+[sub_resource type="Resource" id="Resource_tel_proj"]
+script = ExtResource("8_tel")
+shape = 2
+color = Color(0.5803922, 0.32156864, 0.9607843, 1)
+size = Vector2(24, 24)
+offset = Vector2(16, -10)
+
+[sub_resource type="Resource" id="Resource_atk_proj"]
+script = ExtResource("6_patk")
+projectile = SubResource("Resource_proj")
+spawn_offset = Vector2(16, -10)
+id = &"singularidad_abismo"
+display_name = "Singularidad del Abismo"
+runner_scene = ExtResource("5_patk_scn")
+windup_beats = 1.5
+active_beats = 0.5
+recover_beats = 2.0
+cooldown_beats = 3.5
+damage = 18.0
+knockback = 160.0
+status_effect = SubResource("Resource_pull")
+range_min = 110.0
+range_max = 320.0
+weight = 1.3
+telegraph = SubResource("Resource_tel_proj")
+
+[sub_resource type="Resource" id="Resource_hb_slam"]
+script = ExtResource("9_hb")
+shape_kind = 1
+size = Vector2(140, 140)
+radius = 70.0
+active_to_beats = 0.35
+
+[sub_resource type="Resource" id="Resource_tel_slam"]
+script = ExtResource("8_tel")
+shape = 2
+color = Color(0.3529412, 0.9019608, 0.78431374, 1)
+size = Vector2(70, 70)
+
+[sub_resource type="Resource" id="Resource_atk_slam"]
+script = ExtResource("11_satk")
+radius = 70.0
+id = &"aplastamiento_antiguo"
+display_name = "Aplastamiento del Antiguo"
+runner_scene = ExtResource("10_satk_scn")
+windup_beats = 1.5
+active_beats = 0.35
+recover_beats = 2.5
+cooldown_beats = 4.0
+damage = 24.0
+knockback = 280.0
+heavy = true
+hitbox = SubResource("Resource_hb_slam")
+range_max = 100.0
+weight = 1.3
+telegraph = SubResource("Resource_tel_slam")
+
+[sub_resource type="Resource" id="Resource_phase_1"]
+script = ExtResource("3_phase")
+display_name = "Cthulhu"
+attacks = Array[ExtResource("1_atk")]([SubResource("Resource_atk_proj"), SubResource("Resource_atk_slam")])
+
+[sub_resource type="Resource" id="Resource_atk_proj_p2"]
+script = ExtResource("6_patk")
+projectile = SubResource("Resource_proj")
+projectile_count = 2
+spread_degrees = 24.0
+spawn_offset = Vector2(16, -10)
+id = &"singularidad_abismo"
+display_name = "Singularidad del Abismo"
+runner_scene = ExtResource("5_patk_scn")
+windup_beats = 1.35
+active_beats = 0.5
+recover_beats = 2.0
+cooldown_beats = 3.25
+damage = 18.0
+knockback = 160.0
+status_effect = SubResource("Resource_pull")
+range_min = 110.0
+range_max = 320.0
+weight = 1.3
+telegraph = SubResource("Resource_tel_proj")
+
+[sub_resource type="Resource" id="Resource_phase_2"]
+script = ExtResource("3_phase")
+display_name = "Despertar del Abismo"
+hp_threshold = 0.5
+attacks = Array[ExtResource("1_atk")]([SubResource("Resource_atk_proj_p2"), SubResource("Resource_atk_slam")])
+move_speed_multiplier = 1.15
+damage_multiplier = 1.2
+cooldown_multiplier = 0.8
+transition_beats = 1.5
+music_intensity = 1.4
+
+[sub_resource type="Resource" id="Resource_reward"]
+script = ExtResource("12_rew")
+id = &"cthulhu_propulsor_boots"
+kind = 1
+payload = &"propulsor_boots"
+message = "Botas con Propulsores desbloqueadas"
+
+[sub_resource type="Resource" id="Resource_visual"]
+script = ExtResource("14_vis")
+silhouette = &"boss"
+primary_color = Color(0.10980392, 0.21960784, 0.23921569, 1)
+accent_color = Color(0.5803922, 0.32156864, 0.9607843, 1)
+glow_color = Color(0.3529412, 0.9019608, 0.78431374, 1)
+
+[resource]
+script = ExtResource("13_edef")
+id = &"cthulhu"
+display_name = "Cthulhu"
+act = 2
+role = 2
+behavior_scene = ExtResource("2_boss")
+max_hp = 750.0
+move_speed = 45.0
+chase_speed = 55.0
+body_size = Vector2(28, 38)
+preferred_range = Vector2(0, 160)
+stagger_resistance = 0.9
+knockback_resistance = 0.85
+echo_reward = 120
+phases = Array[ExtResource("3_phase")]([SubResource("Resource_phase_1"), SubResource("Resource_phase_2")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_visual")
+reward = SubResource("Resource_reward")
+tags = PackedStringArray("coda_priority")
