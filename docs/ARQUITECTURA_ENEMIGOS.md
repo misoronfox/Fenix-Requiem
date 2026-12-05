@@ -324,63 +324,55 @@ Reglas:
 
 ### 5.1 `EnemyBase`
 
+Implementado en `scripts/enemies/enemy_base.gd` (F1-02). Extiende `CharacterBody2D` y es la única clase que conoce el ciclo de vida común.
+
 Responsabilidades:
 
-- Leer `definition` y aplicar estadísticas.
-- Gestionar HP, muerte, *hit flash*, knockback y barra de vida.
-- Conectar la señal `Conductor.beat`.
-- Ejecutar la máquina de estados común.
-- Instanciar y ejecutar `AttackRunner`.
-- Emitir señales de vida, ataque, muerte y recompensa.
-- Servir de base para los arquetipos.
+- Aplicar `definition` al entrar en el árbol (`max_hp`, velocidades, rango, cuerpo físico).
+- Gestionar HP, muerte, *hit flash*, knockback, aturdimiento y barra de vida.
+- Conectar la señal `Conductor.beat` y repartir el pulso a `_on_beat_tick()`.
+- Registrarse en `enemies` y, según rol/etiquetas, en `bosses`, `minibosses`, `heavy_enemies` y `coda_priority`.
+- Filtrar ataques por rango y peso (`attacks_in_range()`, `pick_attack()`).
+- Emitir `health_changed`, `damaged`, `died`, `reward_granted`, `attack_started` y `attack_finished`.
+- Servir de base para los cinco arquetipos comunes y para `BossEnemy`.
+
+Estados: `IDLE`, `CHASE`, `ATTACK`, `STAGGER`, `DEAD`.
+
+Ganchos para subclases:
+
+| Gancho | Uso |
+|---|---|
+| `_on_ready()` | Inicialización propia del arquetipo. |
+| `_think(delta)` | Movimiento y decisión de ataque. |
+| `_on_beat_tick(index)` | Reacciones al pulso musical. |
+| `_on_damaged(amount, heavy)` | Reacción al daño (VFX, contraataque). |
+| `_on_death()` | VFX o despedida antes de `queue_free()`. |
+| `_draw_body()` | Silueta propia; la barra de vida la dibuja la base. |
+
+Firma de daño compatible con el kit actual: `hit(dmg: float, from_dir: int, heavy: bool)`.
 
 No debe:
 
 - Decidir qué ataque usar (eso es del arquetipo).
+- Ejecutar ataques: `try_start_attack()` queda como punto de conexión para F1-05.
 - Dibujar telegrafía concreta (eso es de `Telegraph`).
-- Contener lógica de un enemigo específico.
-- Conocer IDs de enemigos.
+- Contener lógica de un enemigo específico ni conocer IDs.
 
-### 5.2 `MeleeEnemy`
+Superarmadura: los golpes ligeros solo aturden si `stagger_resistance < 0.5`; los pesados aturden siempre.
 
-- Persigue al jugador hasta `preferred_range`.
-- Se detiene, elige un ataque cuerpo a cuerpo y lo ejecuta.
-- Hace *strafe* o retrocede brevemente tras la recuperación.
-- Usa `MeleeArcAttack` o `SlamAttack` según su definición.
+### 5.2 Arquetipos comunes
 
-### 5.3 `HeavyEnemy`
+Implementados en `scripts/enemies/archetypes/`:
 
-- Extiende `MeleeEnemy`.
-- Velocidad baja, HP alto, `stagger_resistance` alto.
-- Superarmadura parcial durante el windup: los golpes ligeros no lo interrumpen; los pesados sí.
-- Mayor knockback y tiempo de recuperación.
-- No necesita una IA distinta; solo parámetros y reglas de interrupción.
+- `melee_enemy.gd` — persigue la banda `preferred_range` y elige ataque.
+- `heavy_enemy.gd` — extiende `MeleeEnemy`; la diferencia vive en los datos.
+- `ranged_enemy.gd` — mantiene distancia, hace *strafe* por compás y elige ataque.
+- `flying_enemy.gd` — mantiene `hover_height` y elige picada o ataque a distancia.
+- `charger_enemy.gd` — se alinea, fija dirección y elige un `DashAttackDefinition`.
 
-### 5.4 `RangedEnemy`
+Los cinco son delgados: el moveset real sale de `EnemyDefinition.attacks` cuando F1-05 conecte el runner.
 
-- Mantiene una distancia preferida (`preferred_range`).
-- Retrocede si el jugador se acerca demasiado; avanza si se aleja en exceso.
-- Hace *strafe* para no quedarse quieto.
-- Elige ataques de proyectil o de línea.
-- No dispara si no tiene línea de tiro o si el jugador está a quemarropa.
-
-### 5.5 `FlyingEnemy`
-
-- Flota a una altura objetivo.
-- Se posiciona en horizontal y elige una picada o un ataque a distancia.
-- Tras la picada, vuelve a la altura de vuelo.
-- Usa `DashAttack` con trayectoria diagonal y un punto de impacto marcado.
-- No colisiona con el suelo como un caminante; usa límites de arena y *raycasts* para no atravesar paredes.
-
-### 5.6 `ChargerEnemy`
-
-- Se alinea con el jugador en el eje horizontal.
-- Telegrafía la línea de carga y fija la dirección.
-- Ejecuta un `DashAttack` con hitbox activo solo durante el desplazamiento.
-- Se detiene en paredes o al final del dash y queda vulnerable.
-- No cambia de dirección a mitad de la carga.
-
-### 5.7 `BossEnemy`
+### 5.3 `BossEnemy`
 
 - Extiende `EnemyBase`.
 - Tiene una lista de `BossPhase`.
@@ -390,7 +382,7 @@ No debe:
 - Puede tener introducción, muerte y recompensa.
 - No contiene la lógica de cada ataque; solo la secuencia.
 
-### 5.8 `MinibossEnemy`
+### 5.4 `MinibossEnemy`
 
 - Extiende `BossEnemy`.
 - Una sola fase, sin transición.
@@ -1153,7 +1145,14 @@ Pendiente para F1-09/F1-12:
 
 ### 15.2 Validación automática
 
-`tests/validate_enemies.gd` debe ejecutarse en modo *headless* y comprobar:
+Ya existen dos pruebas de humo ejecutables como escena:
+
+```bash
+godot --headless --path . res://tests/enemy_data_test.tscn    # ENEMY_DATA_TESTS_OK (F1-01)
+godot --headless --path . res://tests/enemy_base_test.tscn    # ENEMY_BASE_TESTS_OK (F1-02)
+```
+
+`tests/validate_enemies.gd` (F1-12) debe ejecutarse en modo *headless* y comprobar:
 
 - IDs únicos y no vacíos.
 - `behavior_scene` no nulo y con script `EnemyBase`.
