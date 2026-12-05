@@ -299,6 +299,7 @@ LevelData.enemy_legend / spawns
 | F3-05 ✅ | 2026-12-05 | [#28](https://github.com/misoronfox/Fenix-Requiem/pull/28) | 4 comunes del Acto VI en `data/enemies/act_6/` (siluetas espectrales, DISORIENT y sismo); test `ACT6_COMMONS_TESTS_OK`. |
 | F3-06 ✅ | 2026-12-05 | [#29](https://github.com/misoronfox/Fenix-Requiem/pull/29) | Pase de variedad por acto (`VARIEDAD_POR_ACTO.md`), ajustes de arquetipo en Actos I/V/VI y catálogo externo (`rebuild_catalog.tscn`). |
 | F4-01 ✅ | 2026-12-05 | [#30](https://github.com/misoronfox/Fenix-Requiem/pull/30) | Minijefe Profeta Sumergido (`profeta_sumergido.tres`, Acto II) con Marea (`SLOW` 30 %) y Azote de Tentáculos (`SlamAttack`); test `PROFETA_TESTS_OK`. |
+| F4-02 ✅ | 2026-12-05 | [#31](https://github.com/misoronfox/Fenix-Requiem/pull/31) | Minijefe Heraldo de la Abominación (`heraldo_abominacion.tres`, Acto III) con Tajo de Carnicero y Embestida de la Brecha; test `HERALDO_TESTS_OK`. |
 
 ### Fase 0 — Preparación (antes de tocar enemigos)
 
@@ -353,7 +354,7 @@ LevelData.enemy_legend / spawns
 | ID | Tarea | Depende | Complejidad | Salida |
 |---|---|---|---|---|
 | F4-01 ✅ | Profeta Sumergido (`E2-M1`). | F3-01 | L | Minijefe |
-| F4-02 | Heraldo de la Abominación (`E3-M1`). | F3-02 | L | Minijefe |
+| F4-02 ✅ | Heraldo de la Abominación (`E3-M1`). | F3-02 | L | Minijefe |
 | F4-03 | El Alguacil Pestilente (`E4-M1`). | F3-03 | L | Minijefe |
 | F4-04 | El Carcelero de los Condenados (`E5-M1`). | F3-04 | L | Minijefe |
 | F4-05 | Eco del Fénix Caído (`E6-M1`). | F3-05 | L | Minijefe + lore |
@@ -487,7 +488,7 @@ Marcar a medida que cada enemigo cumpla la definición de terminado.
 - [ ] `E3-02` Acólito de la Brecha
 - [ ] `E3-03` Centinela de Cenizas
 - [ ] `E3-04` Coloso de Basalto
-- [ ] `E3-M1` Heraldo de la Abominación
+- [x] `E3-M1` Heraldo de la Abominación
 - [ ] `E3-B1` Tifón
 
 **Acto IV**
