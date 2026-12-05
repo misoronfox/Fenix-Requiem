@@ -1,6 +1,6 @@
 # Plan de implementación de enemigos — Fénix: Réquiem
 
-**Versión:** 1.5 (hitboxes/hurtboxes F1-03 y capas de combate)  
+**Versión:** 1.6 (telegrafía data-driven F1-04)  
 **Fecha:** 2026-12-05  
 **Fuente de diseño:** `DOCUMENTO DE DISEÑO FENIX.docx`  
 **Documento técnico complementario:** [`ARQUITECTURA_ENEMIGOS.md`](./ARQUITECTURA_ENEMIGOS.md)  
@@ -277,6 +277,7 @@ LevelData.enemy_legend / spawns
 | F1-01 ✅ | 2026-12-05 | [#6](https://github.com/misoronfox/Fenix-Requiem/pull/6) | 18 recursos en `scripts/enemies/data/` con `validate()`, docs §6 sincronizadas y test headless `ENEMY_DATA_TESTS_OK`. |
 | F1-02 ✅ | 2026-12-05 | [#7](https://github.com/misoronfox/Fenix-Requiem/pull/7) | `EnemyBase` (HP, knockback, superarmadura, señales, grupos, barra) + 5 arquetipos en `scripts/enemies/archetypes/`; test `ENEMY_BASE_TESTS_OK`. |
 | F1-03 ✅ | 2026-12-05 | [#8](https://github.com/misoronfox/Fenix-Requiem/pull/8) | `Hitbox`/`Hurtbox` con capas por equipo, deduplicación y `Team` en `CollisionLayers`; test `COMBAT_HITBOX_TESTS_OK`. |
+| F1-04 ✅ | 2026-12-05 | [#9](https://github.com/misoronfox/Fenix-Requiem/pull/9) | `Telegraph` con 5 formas, orientación, duración y pulso de beat; test `TELEGRAPH_TESTS_OK`. |
 
 ### Fase 0 — Preparación (antes de tocar enemigos)
 
@@ -294,7 +295,7 @@ LevelData.enemy_legend / spawns
 | F1-01 ✅ | Crear recursos: `EnemyDefinition`, `AttackDefinition` y subclases, `BossPhase`, `TelegraphDefinition`, `HitboxDefinition`, `ProjectileDefinition`, `StatusEffectDefinition`, `RewardDefinition`, `EnemyVisualProfile`, `EnemyCatalog`. | F0-01 | M | `scripts/enemies/data/*.gd` |
 | F1-02 ✅ | Implementar `EnemyBase`: ciclo de vida, HP, estados, beat, knockback, flash, muerte, señales y dibujo de barra. | F1-01 | L | `scripts/enemies/enemy_base.gd` |
 | F1-03 ✅ | Implementar hitboxes/hurtboxes y capas de colisión; adaptar la firma `hit()` sin romper al jugador. | F1-02 | M | `scripts/combat/hitbox.gd`, `hurtbox.gd` |
-| F1-04 | Implementar `Telegraph` data-driven: arco, rectángulo, círculo, cono y línea; pulso con el beat. | F1-02 | M | `scripts/fx/telegraph.gd` |
+| F1-04 ✅ | Implementar `Telegraph` data-driven: arco, rectángulo, círculo, cono y línea; pulso con el beat. | F1-02 | M | `scripts/fx/telegraph.gd` |
 | F1-05 | Implementar `AttackBase`, `MeleeArcAttack`, `SlamAttack` y `LineAttack`. | F1-03, F1-04 | L | `scripts/enemies/attacks/*.gd` |
 | F1-06 | Implementar `Projectile` y `ProjectileAttack`, con pool y limpieza por lifetime/impacto/salida. | F1-03 | L | `scripts/combat/projectile.gd` |
 | F1-07 | Implementar `DashAttack`, `ComboAttack` y `TeleportAttack`. | F1-05 | L | `scripts/enemies/attacks/*.gd` |
