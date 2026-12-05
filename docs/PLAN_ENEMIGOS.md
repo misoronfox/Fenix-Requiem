@@ -1,6 +1,6 @@
 # Plan de implementación de enemigos — Fénix: Réquiem
 
-**Versión:** 1.6 (telegrafía data-driven F1-04)  
+**Versión:** 1.7 (ataques base F1-05: arco, sismo y línea)  
 **Fecha:** 2026-12-05  
 **Fuente de diseño:** `DOCUMENTO DE DISEÑO FENIX.docx`  
 **Documento técnico complementario:** [`ARQUITECTURA_ENEMIGOS.md`](./ARQUITECTURA_ENEMIGOS.md)  
@@ -278,6 +278,7 @@ LevelData.enemy_legend / spawns
 | F1-02 ✅ | 2026-12-05 | [#7](https://github.com/misoronfox/Fenix-Requiem/pull/7) | `EnemyBase` (HP, knockback, superarmadura, señales, grupos, barra) + 5 arquetipos en `scripts/enemies/archetypes/`; test `ENEMY_BASE_TESTS_OK`. |
 | F1-03 ✅ | 2026-12-05 | [#8](https://github.com/misoronfox/Fenix-Requiem/pull/8) | `Hitbox`/`Hurtbox` con capas por equipo, deduplicación y `Team` en `CollisionLayers`; test `COMBAT_HITBOX_TESTS_OK`. |
 | F1-04 ✅ | 2026-12-05 | [#9](https://github.com/misoronfox/Fenix-Requiem/pull/9) | `Telegraph` con 5 formas, orientación, duración y pulso de beat; test `TELEGRAPH_TESTS_OK`. |
+| F1-05 ✅ | 2026-12-05 | [#10](https://github.com/misoronfox/Fenix-Requiem/pull/10) | `AttackBase` (WINDUP→ACTIVE→RECOVER en beats) + `MeleeArcAttack`, `SlamAttack`, `LineAttack`; cooldown/interrupción en `EnemyBase`; test `ATTACK_TESTS_OK`. |
 
 ### Fase 0 — Preparación (antes de tocar enemigos)
 
@@ -296,7 +297,7 @@ LevelData.enemy_legend / spawns
 | F1-02 ✅ | Implementar `EnemyBase`: ciclo de vida, HP, estados, beat, knockback, flash, muerte, señales y dibujo de barra. | F1-01 | L | `scripts/enemies/enemy_base.gd` |
 | F1-03 ✅ | Implementar hitboxes/hurtboxes y capas de colisión; adaptar la firma `hit()` sin romper al jugador. | F1-02 | M | `scripts/combat/hitbox.gd`, `hurtbox.gd` |
 | F1-04 ✅ | Implementar `Telegraph` data-driven: arco, rectángulo, círculo, cono y línea; pulso con el beat. | F1-02 | M | `scripts/fx/telegraph.gd` |
-| F1-05 | Implementar `AttackBase`, `MeleeArcAttack`, `SlamAttack` y `LineAttack`. | F1-03, F1-04 | L | `scripts/enemies/attacks/*.gd` |
+| F1-05 ✅ | Implementar `AttackBase`, `MeleeArcAttack`, `SlamAttack` y `LineAttack`. | F1-03, F1-04 | L | `scripts/enemies/attacks/*.gd` |
 | F1-06 | Implementar `Projectile` y `ProjectileAttack`, con pool y limpieza por lifetime/impacto/salida. | F1-03 | L | `scripts/combat/projectile.gd` |
 | F1-07 | Implementar `DashAttack`, `ComboAttack` y `TeleportAttack`. | F1-05 | L | `scripts/enemies/attacks/*.gd` |
 | F1-08 | Implementar estados alterados (slow, poison, disorient, pull, burn) y adaptador opcional para el jugador. | F1-03 | M | `scripts/combat/status_effect.gd` |
