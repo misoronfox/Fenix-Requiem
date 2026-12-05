@@ -413,6 +413,8 @@ LevelData.enemy_legend / spawns
 | E3-M1 | Heraldo de la Abominación | Minijefe | `MinibossEnemy` | Tajo de Carnicero Ardiente · Embestida de la Brecha | Echoes / mejora (TBD) |
 | E3-B1 | Tifón | Jefe | `BossEnemy` | Aliento de la Brecha Volcánica · Cataclismo del Titán | `resonant_dagger` (Daga Resonante) |
 
+**IDs técnicos del Acto III (F3-02):** `cria_escoria`, `acolito_brecha`, `centinela_cenizas`, `coloso_basalto` en `data/enemies/act_3/`.
+
 ### Acto IV — Plaga
 
 | ID | Nombre | Rol | Arquetipo | Ataques | Recompensa |

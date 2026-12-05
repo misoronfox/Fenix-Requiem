@@ -1233,6 +1233,7 @@ godot --headless --path . res://tests/capataz_test.tscn         # CAPATAZ_TESTS_
 godot --headless --path . res://tests/krampus_test.tscn         # KRAMPUS_TESTS_OK (F2-03)
 godot --headless --path . res://tests/act1_arena_test.tscn      # ACT1_ARENA_TESTS_OK (F2-04)
 godot --headless --path . res://tests/act2_commons_test.tscn    # ACT2_COMMONS_TESTS_OK (F3-01)
+godot --headless --path . res://tests/act3_commons_test.tscn    # ACT3_COMMONS_TESTS_OK (F3-02)
 ```
 
 `tests/validate_enemies.tscn` (F1-12) se ejecuta en modo *headless* y comprueba:
