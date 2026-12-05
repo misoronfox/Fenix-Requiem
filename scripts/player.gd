@@ -497,7 +497,7 @@ func _draw() -> void:
 		draw_circle(Vector2(0, -20 - wing * 0.3), 7.0 + pulse * 3.0, Color("#ffd23f", 0.8))
 
 	# Silueta provisional de la Agente Fenix.
-	draw_ellipse(Vector2(0, 12), Vector2(7, 2), Color(0, 0, 0, 0.35))
+	_draw_ellipse(Vector2(0, 12), Vector2(7, 2), Color(0, 0, 0, 0.35))
 	draw_rect(Rect2(-5, 7, 4, 4), Color("#050508"))
 	draw_rect(Rect2(1, 7, 4, 4), Color("#050508"))
 	draw_rect(Rect2(-5, -4, 10, 12), body)
@@ -529,7 +529,7 @@ func _draw() -> void:
 		draw_circle(Vector2(9, -13), 1.0 + pulse, Color(fire, 0.45 + pulse * 0.4))
 
 
-func draw_ellipse(center: Vector2, radius: Vector2, color: Color) -> void:
+func _draw_ellipse(center: Vector2, radius: Vector2, color: Color) -> void:
 	var points := PackedVector2Array()
 	for index in 20:
 		var angle := TAU * index / 20.0
