@@ -1,6 +1,6 @@
 # Plan de implementación de enemigos — Fénix: Réquiem
 
-**Versión:** 1.1 (planificación; contratos F0-01 congelados)  
+**Versión:** 1.2 (decisiones y catálogo alineados; contratos F0-01 congelados)  
 **Fecha:** 2026-12-05  
 **Fuente de diseño:** `DOCUMENTO DE DISEÑO FENIX.docx`  
 **Documento técnico complementario:** [`ARQUITECTURA_ENEMIGOS.md`](./ARQUITECTURA_ENEMIGOS.md)  
@@ -63,6 +63,30 @@ El kit de la Agente ya integrado en `main` define los identificadores canónicos
 - **Traje Reforzado:** se obtiene en la sala secreta de los Actos II/III; no lo entrega un jefe.
 - **Minijefes sin recompensa explícita** (Profeta, Heraldo, Alguacil, Carcelero, Eco): echoes, lore o mejora menor a definir en tuning.
 - **Fuera de alcance:** la Agente Fénix jugable y Coda. El Eco del Fénix Caído sí se implementa como enemigo.
+
+### Registro de decisiones (D-01 a D-06)
+
+Estas eran las contradicciones detectadas entre la tabla de progresión y las fichas del documento fuente. Quedan **cerradas** y no requieren más confirmación:
+
+| ID | Inconsistencia original | Resolución | Estado |
+|---|---|---|---|
+| D-01 | La tabla nombraba al Espectro de la Opulencia como jefe del Acto I; la ficha nombraba a Krampus. | Krampus es el jefe del Acto I. El Espectro de la Opulencia queda como común/élite. | Resuelta |
+| D-02 | Krampus aparecía como Acto I + Audífonos y como Acto II + Botas. | Krampus: Acto I + `tactical_headphones`. Cthulhu: Acto II + `propulsor_boots`. | Resuelta |
+| D-03 | La tabla decía “Cthulhu o Tifón, según el orden del acto”. | Orden fijo: Cthulhu II, Tifón III. | Resuelta |
+| D-04 | La tabla mencionaba un módulo opcional antes del jefe; la ficha nombraba a LuzBell como jefe del Acto V. | LuzBell es el jefe del Acto V. `phoenix_overload` es una recompensa de altar oculto, no un drop de LuzBell. | Resuelta |
+| D-05 | El lore llamaba “Soldado Fénix” al minijefe del Acto VI; la ficha lo llamaba “Eco del Fénix Caído”. | Misma entidad. ID `eco_fenix_caido`; nombre visible “Eco del Fénix Caído (Soldado Fénix)”. | Resuelta |
+| D-06 | La Agente Fénix jugable y el Eco comparten origen narrativo. | La Agente jugable queda fuera de alcance; el Eco se implementa como enemigo. | Resuelta |
+
+### Progresión por acto (fuente de verdad)
+
+| Acto | Comunes | Minijefe | Jefe | Recompensa del jefe | Notas |
+|---|---|---|---|---|---|
+| I | 4 | Capataz de las Cadenas | Krampus | `tactical_headphones` | El Capataz entrega `detonation`. |
+| II | 4 | Profeta Sumergido | Cthulhu | `propulsor_boots` | `reinforced_suit` en la sala secreta de los Actos II/III. |
+| III | 4 | Heraldo de la Abominación | Tifón | `resonant_dagger` | — |
+| IV | 4 | Alguacil Pestilente | Pazuzu | `fireproof_bracers` | — |
+| V | 4 | Carcelero de los Condenados | LuzBell | Progreso al Acto VI (TBD) | `phoenix_overload` en el altar oculto. |
+| VI | 4 | Eco del Fénix Caído | Randall Flagg | Final del juego | El Eco aparece inmediatamente antes de Randall. |
 
 **Progresión de jefes resultante:** Krampus I → Cthulhu II → Tifón III → Pazuzu IV → LuzBell V → Randall Flagg VI.
 
@@ -249,6 +273,7 @@ LevelData.enemy_legend / spawns
 | F0-01 ✅ | 2026-12-05 | [#2](https://github.com/misoronfox/Fenix-Requiem/pull/2) | Contratos congelados contra `main` (`847a0eb`); IDs de recompensa alineados con `scripts/player.gd`; plan y arquitectura publicados. |
 | F0-02 ✅ | 2026-12-05 | [#3](https://github.com/misoronfox/Fenix-Requiem/pull/3) | Tag `backup/pre-enemigos-2026-12-05` + ZIP de `git archive`; arena en `scenes/debug/enemy_arena.tscn` con jugador, HUD, Coda y spawn de prueba. |
 | F0-03 ✅ | 2026-12-05 | [#4](https://github.com/misoronfox/Fenix-Requiem/pull/4) | 7 capas en `project.godot`, constantes en `scripts/combat/collision_layers.gd` y cuerpos existentes migrados. |
+| F0-04 ✅ | 2026-12-05 | [#5](https://github.com/misoronfox/Fenix-Requiem/pull/5) | Registro D-01..D-06, tabla de progresión por acto y catálogo alineado con los IDs del jugador. |
 
 ### Fase 0 — Preparación (antes de tocar enemigos)
 
@@ -257,7 +282,7 @@ LevelData.enemy_legend / spawns
 | F0-01 ✅ | Auditar y congelar contratos con jugador, `Conductor`, `GameState`, `HUD` y `level.gd`. Documentar qué se puede cambiar y qué no. | — | S | Sección de contratos aprobada |
 | F0-02 ✅ | Crear una copia de seguridad del proyecto y una escena de arena de pruebas. | F0-01 | S | `scenes/debug/enemy_arena.tscn` |
 | F0-03 ✅ | Definir las capas de colisión (mundo, jugador, enemigo, hitbox de jugador, hitbox de enemigo, proyectiles, pickups). | F0-01 | S | `project.godot` + tabla de capas |
-| F0-04 | Registrar las decisiones de diseño confirmadas y actualizar la tabla de progresión/catálogo. | — | S | Catálogo alineado |
+| F0-04 ✅ | Registrar las decisiones de diseño confirmadas y actualizar la tabla de progresión/catálogo. | — | S | Catálogo alineado |
 
 ### Fase 1 — Núcleo reutilizable
 
