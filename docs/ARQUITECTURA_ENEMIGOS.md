@@ -412,6 +412,20 @@ Los cinco son delgados: el moveset real sale de `EnemyDefinition.attacks` cuando
 - Barra de minijefe y recompensa.
 - Se usa para los 6 minijefes.
 
+### 5.5 `Telegraph` (F1-04)
+
+Implementado en `scripts/fx/telegraph.gd`. Es un `Node2D` que dibuja el aviso de un ataque a partir de `TelegraphDefinition`:
+
+- `play(def, duration, facing)` muestra el aviso; `stop()` lo oculta; `duration <= 0` lo mantiene hasta `stop()`.
+- Se coloca como hijo del atacante para heredar su transformación. Si `follow_attacker` está activo, se recoloca en el origen del atacante.
+- Formas: `ARC`, `RECT`, `CIRCLE`, `CONE` y `LINE`.
+  - `ARC`/`CONE`: radio = `size.x`, apertura = `arc_degrees`; `CONE` marca además los bordes radiales.
+  - `CIRCLE`: radio = `size.x`.
+  - `RECT`: `size` centrado en `offset`.
+  - `LINE`: `size` es largo × grosor y sale del `offset` hacia `facing`.
+- `pulse()` devuelve `1 - Conductor.beat_phase()` cuando `pulses_with_beat`; nunca modifica el reloj.
+- `sector_points()` y `shape_rect()` exponen la geometría para pruebas y para que el `Hitbox` use la misma forma en F1-05.
+
 ---
 
 ## 6. Modelo de datos
@@ -1174,6 +1188,7 @@ Ya existen dos pruebas de humo ejecutables como escena:
 godot --headless --path . res://tests/enemy_data_test.tscn    # ENEMY_DATA_TESTS_OK (F1-01)
 godot --headless --path . res://tests/enemy_base_test.tscn    # ENEMY_BASE_TESTS_OK (F1-02)
 godot --headless --path . res://tests/combat_hitbox_test.tscn # COMBAT_HITBOX_TESTS_OK (F1-03)
+godot --headless --path . res://tests/telegraph_test.tscn    # TELEGRAPH_TESTS_OK (F1-04)
 ```
 
 `tests/validate_enemies.gd` (F1-12) debe ejecutarse en modo *headless* y comprobar:
