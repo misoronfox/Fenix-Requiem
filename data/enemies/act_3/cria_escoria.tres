@@ -1,0 +1,118 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_ejfvg"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/combo_attack.tscn" id="2_g21po"]
+[ext_resource type="Script" path="res://scripts/enemies/data/combo_attack_definition.gd" id="3_y6anl"]
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_step.gd" id="4_keo3r"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="5_ohs22"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/melee_arc_attack.tscn" id="6_88vql"]
+[ext_resource type="Script" path="res://scripts/enemies/data/melee_arc_attack_definition.gd" id="7_4grs0"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="8_tb0be"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/melee_enemy.tscn" id="9_adad3"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="10_u0xqo"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="11_7ojtg"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="12_idl8m"]
+
+[sub_resource type="Resource" id="Resource_n2tux"]
+script = ExtResource("5_ohs22")
+radius = 12.0
+offset = Vector2(10, -2)
+
+[sub_resource type="Resource" id="Resource_r86vu"]
+script = ExtResource("8_tb0be")
+color = Color(1, 0.47843137, 0.16470589, 1)
+size = Vector2(26, 26)
+offset = Vector2(10, 0)
+arc_degrees = 80.0
+
+[sub_resource type="Resource" id="Resource_rlq8y"]
+script = ExtResource("7_4grs0")
+id = &"latigazo_magma"
+display_name = "Latigazo de Magma"
+runner_scene = ExtResource("6_88vql")
+windup_beats = 0.35
+active_beats = 0.2
+recover_beats = 0.35
+cooldown_beats = 0.0
+damage = 9.0
+hitbox = SubResource("Resource_n2tux")
+range_max = 28.0
+telegraph = SubResource("Resource_r86vu")
+
+[sub_resource type="Resource" id="Resource_r6mcr"]
+script = ExtResource("4_keo3r")
+attack = SubResource("Resource_rlq8y")
+
+[sub_resource type="Resource" id="Resource_y1yak"]
+script = ExtResource("5_ohs22")
+size = Vector2(28, 16)
+radius = 14.0
+offset = Vector2(12, -2)
+
+[sub_resource type="Resource" id="Resource_du03u"]
+script = ExtResource("8_tb0be")
+color = Color(1, 0.6901961, 0.3137255, 1)
+size = Vector2(30, 30)
+offset = Vector2(12, 0)
+
+[sub_resource type="Resource" id="Resource_4d8wl"]
+script = ExtResource("7_4grs0")
+id = &"zarpa_ignea"
+display_name = "Zarpa Ígnea"
+runner_scene = ExtResource("6_88vql")
+windup_beats = 0.25
+active_beats = 0.2
+recover_beats = 0.5
+cooldown_beats = 0.0
+damage = 11.0
+hitbox = SubResource("Resource_y1yak")
+range_max = 30.0
+telegraph = SubResource("Resource_du03u")
+
+[sub_resource type="Resource" id="Resource_577nm"]
+script = ExtResource("4_keo3r")
+attack = SubResource("Resource_4d8wl")
+delay_beats = 0.15
+
+[sub_resource type="Resource" id="Resource_0rd8r"]
+script = ExtResource("8_tb0be")
+
+[sub_resource type="Resource" id="Resource_vbe16"]
+script = ExtResource("3_y6anl")
+steps = Array[ExtResource("4_keo3r")]([SubResource("Resource_r6mcr"), SubResource("Resource_577nm")])
+id = &"latigazo_zarpa"
+display_name = "Latigazo de Magma + Zarpa Ígnea"
+runner_scene = ExtResource("2_g21po")
+windup_beats = 0.0
+active_beats = 0.1
+recover_beats = 0.3
+cooldown_beats = 2.8
+damage = 0.0
+range_max = 30.0
+telegraph = SubResource("Resource_0rd8r")
+
+[sub_resource type="Resource" id="Resource_mokbg"]
+script = ExtResource("12_idl8m")
+silhouette = &"beast"
+primary_color = Color(0.3529412, 0.16470589, 0.1254902, 1)
+accent_color = Color(1, 0.47843137, 0.16470589, 1)
+glow_color = Color(1, 0.47843137, 0.16470589, 1)
+
+[resource]
+script = ExtResource("11_7ojtg")
+id = &"cria_escoria"
+display_name = "Cría de Escoria"
+act = 3
+behavior_scene = ExtResource("9_adad3")
+max_hp = 58.0
+move_speed = 60.0
+chase_speed = 80.0
+body_size = Vector2(16, 22)
+preferred_range = Vector2(0, 26)
+stagger_resistance = 0.25
+knockback_resistance = 0.05
+echo_reward = 18
+attacks = Array[ExtResource("1_ejfvg")]([SubResource("Resource_vbe16")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_mokbg")
+tags = PackedStringArray()

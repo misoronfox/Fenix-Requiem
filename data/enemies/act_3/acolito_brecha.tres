@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_xhe5y"]
+[ext_resource type="Script" path="res://scripts/enemies/data/projectile_definition.gd" id="2_bhu8h"]
+[ext_resource type="Script" path="res://scripts/enemies/data/status_effect_definition.gd" id="3_k5q4g"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/projectile_attack.tscn" id="4_dfqyo"]
+[ext_resource type="Script" path="res://scripts/enemies/data/projectile_attack_definition.gd" id="5_ulejj"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="6_2qv33"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ranged_enemy.tscn" id="7_eqn24"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="8_flfhl"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="9_1awti"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="10_jmsq8"]
+
+[sub_resource type="Resource" id="Resource_8u4n8"]
+script = ExtResource("3_k5q4g")
+id = &"orbe_brecha"
+kind = 4
+duration = 1.0
+damage_per_tick = 2.0
+color = Color(1, 0.5411765, 0.23529412, 1)
+
+[sub_resource type="Resource" id="Resource_m01kc"]
+script = ExtResource("2_bhu8h")
+id = &"orbe_brecha"
+speed = 150.0
+lifetime = 3.0
+damage = 12.0
+status_effect = SubResource("Resource_8u4n8")
+radius = 7.0
+color = Color(1, 0.5411765, 0.23529412, 1)
+
+[sub_resource type="Resource" id="Resource_dar2o"]
+script = ExtResource("6_2qv33")
+shape = 2
+color = Color(1, 0.6901961, 0.3764706, 1)
+size = Vector2(12, 12)
+offset = Vector2(14, 0)
+arc_degrees = -8.0
+
+[sub_resource type="Resource" id="Resource_a1sof"]
+script = ExtResource("5_ulejj")
+projectile = SubResource("Resource_m01kc")
+spawn_offset = Vector2(14, -8)
+id = &"orbe_brecha"
+display_name = "Orbe de la Brecha"
+runner_scene = ExtResource("4_dfqyo")
+windup_beats = 0.8
+active_beats = 0.2
+cooldown_beats = 3.0
+damage = 12.0
+range_min = 70.0
+range_max = 170.0
+telegraph = SubResource("Resource_dar2o")
+
+[sub_resource type="Resource" id="Resource_udhxj"]
+script = ExtResource("10_jmsq8")
+primary_color = Color(0.22745098, 0.16470589, 0.24313726, 1)
+accent_color = Color(1, 0.5411765, 0.23529412, 1)
+glow_color = Color(1, 0.5411765, 0.23529412, 1)
+
+[resource]
+script = ExtResource("9_1awti")
+id = &"acolito_brecha"
+display_name = "Acólito de la Brecha"
+act = 3
+behavior_scene = ExtResource("7_eqn24")
+max_hp = 42.0
+move_speed = 36.0
+chase_speed = 46.0
+body_size = Vector2(12, 22)
+preferred_range = Vector2(80, 150)
+stagger_resistance = 0.25
+echo_reward = 16
+attacks = Array[ExtResource("1_xhe5y")]([SubResource("Resource_a1sof")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_udhxj")
+tags = PackedStringArray()

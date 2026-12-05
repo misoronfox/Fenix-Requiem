@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_fond3"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="2_fh5ca"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/dash_attack.tscn" id="3_itbhl"]
+[ext_resource type="Script" path="res://scripts/enemies/data/dash_attack_definition.gd" id="4_vyw2t"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="5_5jat3"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/flying_enemy.tscn" id="6_p8fl6"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="7_xu3hx"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="8_26ote"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="9_5ttxe"]
+
+[sub_resource type="Resource" id="Resource_1daua"]
+script = ExtResource("2_fh5ca")
+size = Vector2(32, 18)
+offset = Vector2(16, -4)
+
+[sub_resource type="Resource" id="Resource_u665w"]
+script = ExtResource("5_5jat3")
+color = Color(1, 0.6901961, 0.3764706, 1)
+size = Vector2(34, 34)
+offset = Vector2(16, 0)
+arc_degrees = 70.0
+
+[sub_resource type="Resource" id="Resource_he2d4"]
+script = ExtResource("4_vyw2t")
+dash_distance = 100.0
+dash_duration_beats = 0.35
+diagonal = true
+id = &"picada_incandescente"
+display_name = "Picada Incandescente"
+runner_scene = ExtResource("3_itbhl")
+windup_beats = 0.7
+active_beats = 0.35
+recover_beats = 0.9
+cooldown_beats = 3.2
+damage = 14.0
+knockback = 160.0
+hitbox = SubResource("Resource_1daua")
+range_max = 140.0
+telegraph = SubResource("Resource_u665w")
+
+[sub_resource type="Resource" id="Resource_yo4cj"]
+script = ExtResource("9_5ttxe")
+silhouette = &"floating"
+primary_color = Color(0.2901961, 0.1882353, 0.1254902, 1)
+accent_color = Color(1, 0.6901961, 0.3764706, 1)
+glow_color = Color(1, 0.6901961, 0.3764706, 1)
+
+[resource]
+script = ExtResource("8_26ote")
+id = &"centinela_cenizas"
+display_name = "Centinela de Cenizas"
+act = 3
+behavior_scene = ExtResource("6_p8fl6")
+max_hp = 50.0
+move_speed = 55.0
+chase_speed = 75.0
+body_size = Vector2(16, 18)
+preferred_range = Vector2(0, 150)
+hover_height = 48.0
+stagger_resistance = 0.3
+echo_reward = 17
+attacks = Array[ExtResource("1_fond3")]([SubResource("Resource_he2d4")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_yo4cj")
+tags = PackedStringArray()
