@@ -1,0 +1,118 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_3h0cr"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/combo_attack.tscn" id="2_de7c8"]
+[ext_resource type="Script" path="res://scripts/enemies/data/combo_attack_definition.gd" id="3_pvhe7"]
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_step.gd" id="4_0w1g1"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="5_7e3ye"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/melee_arc_attack.tscn" id="6_g2jc3"]
+[ext_resource type="Script" path="res://scripts/enemies/data/melee_arc_attack_definition.gd" id="7_4pgbq"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="8_b0h5w"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/melee_enemy.tscn" id="9_348ar"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="10_yibhm"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="11_m18cf"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="12_vbb2f"]
+
+[sub_resource type="Resource" id="Resource_nn58r"]
+script = ExtResource("5_7e3ye")
+size = Vector2(30, 16)
+radius = 14.0
+offset = Vector2(12, -2)
+
+[sub_resource type="Resource" id="Resource_dq2xw"]
+script = ExtResource("8_b0h5w")
+color = Color(1, 0.47843137, 0.23529412, 1)
+size = Vector2(32, 32)
+offset = Vector2(12, 0)
+arc_degrees = 80.0
+
+[sub_resource type="Resource" id="Resource_0i0cq"]
+script = ExtResource("7_4pgbq")
+id = &"latigazo_igneo"
+display_name = "Latigazo Ígneo"
+runner_scene = ExtResource("6_g2jc3")
+windup_beats = 0.4
+active_beats = 0.2
+recover_beats = 0.4
+cooldown_beats = 0.0
+damage = 12.0
+hitbox = SubResource("Resource_nn58r")
+range_max = 34.0
+telegraph = SubResource("Resource_dq2xw")
+
+[sub_resource type="Resource" id="Resource_y1c7g"]
+script = ExtResource("4_0w1g1")
+attack = SubResource("Resource_0i0cq")
+
+[sub_resource type="Resource" id="Resource_j7js6"]
+script = ExtResource("5_7e3ye")
+size = Vector2(36, 22)
+radius = 18.0
+offset = Vector2(16, -4)
+
+[sub_resource type="Resource" id="Resource_wvrv1"]
+script = ExtResource("8_b0h5w")
+color = Color(1, 0.2901961, 0.17254902, 1)
+size = Vector2(38, 38)
+offset = Vector2(16, 0)
+arc_degrees = 120.0
+
+[sub_resource type="Resource" id="Resource_1kibu"]
+script = ExtResource("7_4pgbq")
+id = &"maza_puas"
+display_name = "Maza de Púas"
+runner_scene = ExtResource("6_g2jc3")
+windup_beats = 0.55
+recover_beats = 0.7
+cooldown_beats = 0.0
+damage = 16.0
+knockback = 200.0
+heavy = true
+hitbox = SubResource("Resource_j7js6")
+range_max = 38.0
+telegraph = SubResource("Resource_wvrv1")
+
+[sub_resource type="Resource" id="Resource_6ydt3"]
+script = ExtResource("4_0w1g1")
+attack = SubResource("Resource_1kibu")
+delay_beats = 0.2
+
+[sub_resource type="Resource" id="Resource_yrr7o"]
+script = ExtResource("8_b0h5w")
+
+[sub_resource type="Resource" id="Resource_tmmg6"]
+script = ExtResource("3_pvhe7")
+steps = Array[ExtResource("4_0w1g1")]([SubResource("Resource_y1c7g"), SubResource("Resource_6ydt3")])
+id = &"latigazo_maza"
+display_name = "Latigazo Ígneo + Maza de Púas"
+runner_scene = ExtResource("2_de7c8")
+windup_beats = 0.0
+active_beats = 0.1
+recover_beats = 0.4
+cooldown_beats = 3.2
+damage = 0.0
+range_max = 38.0
+telegraph = SubResource("Resource_yrr7o")
+
+[sub_resource type="Resource" id="Resource_s4fsh"]
+script = ExtResource("12_vbb2f")
+primary_color = Color(0.22745098, 0.1254902, 0.1254902, 1)
+accent_color = Color(1, 0.3529412, 0.23529412, 1)
+glow_color = Color(1, 0.3529412, 0.23529412, 1)
+
+[resource]
+script = ExtResource("11_m18cf")
+id = &"torturador_abrazador"
+display_name = "Torturador Abrazador"
+act = 5
+behavior_scene = ExtResource("9_348ar")
+max_hp = 80.0
+body_size = Vector2(18, 24)
+preferred_range = Vector2(0, 34)
+stagger_resistance = 0.45
+knockback_resistance = 0.2
+echo_reward = 23
+attacks = Array[ExtResource("1_3h0cr")]([SubResource("Resource_tmmg6")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_s4fsh")
+tags = PackedStringArray()

@@ -441,6 +441,8 @@ LevelData.enemy_legend / spawns
 | E5-M1 | El Carcelero de los Condenados | Minijefe | `MinibossEnemy` | Tajo de la Segadora Infernal · Liberación de las Almas | Echoes / mejora (TBD) |
 | E5-B1 | LuzBell | Jefe | `BossEnemy` | 4 ataques (ver ficha) | Progreso al Acto VI (TBD) |
 
+**IDs técnicos del Acto V (F3-04):** `sabueso_magma`, `torturador_abrazador`, `espectro_ceniza`, `golem_basalto` en `data/enemies/act_5/`.
+
 ### Acto VI — Pesadilla / Randall Flagg
 
 | ID | Nombre | Rol | Arquetipo | Ataques | Recompensa |

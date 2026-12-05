@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_vcawp"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="2_5bbl5"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/dash_attack.tscn" id="3_brl40"]
+[ext_resource type="Script" path="res://scripts/enemies/data/dash_attack_definition.gd" id="4_dclec"]
+[ext_resource type="Script" path="res://scripts/enemies/data/status_effect_definition.gd" id="5_jlx2r"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="6_ttckc"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/charger_enemy.tscn" id="7_r7opm"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="8_7kexr"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="9_66yvp"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="10_3wibt"]
+
+[sub_resource type="Resource" id="Resource_365tb"]
+script = ExtResource("2_5bbl5")
+size = Vector2(30, 18)
+offset = Vector2(15, -2)
+
+[sub_resource type="Resource" id="Resource_jaedv"]
+script = ExtResource("5_jlx2r")
+id = &"embestida_brasas"
+kind = 4
+duration = 1.2
+damage_per_tick = 2.0
+color = Color(1, 0.47843137, 0.23529412, 1)
+
+[sub_resource type="Resource" id="Resource_j30pt"]
+script = ExtResource("6_ttckc")
+color = Color(1, 0.47843137, 0.23529412, 1)
+size = Vector2(30, 30)
+offset = Vector2(16, 0)
+arc_degrees = 70.0
+
+[sub_resource type="Resource" id="Resource_kwv3l"]
+script = ExtResource("4_dclec")
+dash_distance = 110.0
+dash_duration_beats = 0.35
+id = &"embestida_brasas"
+display_name = "Embestida de Brasas"
+runner_scene = ExtResource("3_brl40")
+windup_beats = 0.6
+active_beats = 0.35
+recover_beats = 0.8
+cooldown_beats = 2.8
+damage = 15.0
+knockback = 150.0
+status_effect = SubResource("Resource_jaedv")
+hitbox = SubResource("Resource_365tb")
+range_max = 120.0
+telegraph = SubResource("Resource_j30pt")
+
+[sub_resource type="Resource" id="Resource_eko2x"]
+script = ExtResource("10_3wibt")
+silhouette = &"beast"
+primary_color = Color(0.3529412, 0.16470589, 0.101960786, 1)
+accent_color = Color(1, 0.47843137, 0.23529412, 1)
+glow_color = Color(1, 0.47843137, 0.23529412, 1)
+
+[resource]
+script = ExtResource("9_66yvp")
+id = &"sabueso_magma"
+display_name = "Sabueso de Magma"
+act = 5
+behavior_scene = ExtResource("7_r7opm")
+max_hp = 68.0
+move_speed = 65.0
+chase_speed = 90.0
+body_size = Vector2(18, 18)
+preferred_range = Vector2(0, 80)
+stagger_resistance = 0.3
+knockback_resistance = 0.05
+echo_reward = 22
+attacks = Array[ExtResource("1_vcawp")]([SubResource("Resource_kwv3l")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_eko2x")
+tags = PackedStringArray()
