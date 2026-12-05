@@ -1,6 +1,6 @@
 # Plan de implementación de enemigos — Fénix: Réquiem
 
-**Versión:** 1.9 (dash, combo y teletransporte F1-07)  
+**Versión:** 1.10 (estados alterados F1-08)  
 **Fecha:** 2026-12-05  
 **Fuente de diseño:** `DOCUMENTO DE DISEÑO FENIX.docx`  
 **Documento técnico complementario:** [`ARQUITECTURA_ENEMIGOS.md`](./ARQUITECTURA_ENEMIGOS.md)  
@@ -281,6 +281,7 @@ LevelData.enemy_legend / spawns
 | F1-05 ✅ | 2026-12-05 | [#10](https://github.com/misoronfox/Fenix-Requiem/pull/10) | `AttackBase` (WINDUP→ACTIVE→RECOVER en beats) + `MeleeArcAttack`, `SlamAttack`, `LineAttack`; cooldown/interrupción en `EnemyBase`; test `ATTACK_TESTS_OK`. |
 | F1-06 ✅ | 2026-12-05 | [#11](https://github.com/misoronfox/Fenix-Requiem/pull/11) | `Projectile` (LINEAR/SINE/HOMING/ARC), `ProjectilePool` y `ProjectileAttack` con dispersión; test `PROJECTILE_TESTS_OK`. |
 | F1-07 ✅ | 2026-12-05 | [#12](https://github.com/misoronfox/Fenix-Requiem/pull/12) | `DashAttack`, `ComboAttack`, `TeleportAttack` y `AttackFactory`; test `ADVANCED_ATTACK_TESTS_OK`. |
+| F1-08 ✅ | 2026-12-05 | [#13](https://github.com/misoronfox/Fenix-Requiem/pull/13) | `StatusEffect` (SLOW/PULL/DISORIENT/POISON/BURN) con stacks y adaptador en `player.gd`; test `STATUS_EFFECT_TESTS_OK`. |
 
 ### Fase 0 — Preparación (antes de tocar enemigos)
 
@@ -302,7 +303,7 @@ LevelData.enemy_legend / spawns
 | F1-05 ✅ | Implementar `AttackBase`, `MeleeArcAttack`, `SlamAttack` y `LineAttack`. | F1-03, F1-04 | L | `scripts/enemies/attacks/*.gd` |
 | F1-06 ✅ | Implementar `Projectile` y `ProjectileAttack`, con pool y limpieza por lifetime/impacto/salida. | F1-03 | L | `scripts/combat/projectile.gd` |
 | F1-07 ✅ | Implementar `DashAttack`, `ComboAttack` y `TeleportAttack`. | F1-05 | L | `scripts/enemies/attacks/*.gd` |
-| F1-08 | Implementar estados alterados (slow, poison, disorient, pull, burn) y adaptador opcional para el jugador. | F1-03 | M | `scripts/combat/status_effect.gd` |
+| F1-08 ✅ | Implementar estados alterados (slow, poison, disorient, pull, burn) y adaptador opcional para el jugador. | F1-03 | M | `scripts/combat/status_effect.gd` |
 | F1-09 | Implementar `EnemyDatabase`, `EnemyFactory` y la leyenda de spawns en `level.gd`. | F1-01 | M | `scripts/enemies/enemy_database.gd` |
 | F1-10 | Implementar `BossEnemy` y `MinibossEnemy`: fases, selector de ataques, barra de jefe y transiciones. | F1-02, F1-05 | L | `scripts/enemies/boss_enemy.gd` |
 | F1-11 | Implementar recompensas y desbloqueos por enemigo (echoes, habilidades, lore). | F1-09 | M | `scripts/enemies/reward_service.gd` |
