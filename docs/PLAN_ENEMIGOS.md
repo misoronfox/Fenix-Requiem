@@ -1,6 +1,6 @@
 # Plan de implementación de enemigos — Fénix: Réquiem
 
-**Versión:** 1.22 (comunes del Acto III F3-02)  
+**Versión:** 1.23 (comunes del Acto IV F3-03)  
 **Fecha:** 2026-12-05  
 **Fuente de diseño:** `DOCUMENTO DE DISEÑO FENIX.docx`  
 **Documento técnico complementario:** [`ARQUITECTURA_ENEMIGOS.md`](./ARQUITECTURA_ENEMIGOS.md)  
@@ -294,6 +294,7 @@ LevelData.enemy_legend / spawns
 | F2-05 ✅ | 2026-12-05 | [#23](https://github.com/misoronfox/Fenix-Requiem/pull/23) | Revisión de reutilización del Acto I: cero scripts por enemigo y veredicto GO para escalar; `REVISION_REUTILIZACION_F2.md`. |
 | F3-01 ✅ | 2026-12-05 | [#24](https://github.com/misoronfox/Fenix-Requiem/pull/24) | 4 comunes del Acto II en `data/enemies/act_2/` (proyectil senoidal, dash, DISORIENT y sismo); test `ACT2_COMMONS_TESTS_OK`. |
 | F3-02 ✅ | 2026-12-05 | [#25](https://github.com/misoronfox/Fenix-Requiem/pull/25) | 4 comunes del Acto III en `data/enemies/act_3/` (combo, BURN, vuelo y sismo); test `ACT3_COMMONS_TESTS_OK`. |
+| F3-03 ✅ | 2026-12-05 | [#26](https://github.com/misoronfox/Fenix-Requiem/pull/26) | 4 comunes del Acto IV en `data/enemies/act_4/` (POISON, SLOW, vuelo y arco pesado); test `ACT4_COMMONS_TESTS_OK`. |
 
 ### Fase 0 — Preparación (antes de tocar enemigos)
 
@@ -338,7 +339,7 @@ LevelData.enemy_legend / spawns
 |---|---|---|---|---|
 | F3-01 ✅ | Acto II: `E2-01` a `E2-04`. | F2-05 | M | 4 enemigos |
 | F3-02 ✅ | Acto III: `E3-01` a `E3-04`. | F2-05 | M | 4 enemigos |
-| F3-03 | Acto IV: `E4-01` a `E4-04`. | F2-05 | M | 4 enemigos |
+| F3-03 ✅ | Acto IV: `E4-01` a `E4-04`. | F2-05 | M | 4 enemigos |
 | F3-04 | Acto V: `E5-01` a `E5-04`. | F2-05 | M | 4 enemigos |
 | F3-05 | Acto VI: `E6-01` a `E6-04`. | F2-05 | M | 4 enemigos |
 | F3-06 | Pase de variedad: asegurar que cada acto tenga al menos un cuerpo a cuerpo rápido, uno pesado, uno a distancia y uno volador o embestidor. | F3-01..05 | S | Tabla de roles por acto |
@@ -426,6 +427,8 @@ LevelData.enemy_legend / spawns
 | E4-04 | Portador de Inmundicia | Común | `HeavyEnemy` | Balanceo del Incensario Pestilente | Echoes |
 | E4-M1 | El Alguacil Pestilente | Minijefe | `MinibossEnemy` | Segada de la Alabarda Corroída · Estocada de Miasma | Echoes / mejora (TBD) |
 | E4-B1 | Pazuzu | Jefe | `BossEnemy` | Vendaval de Fiebre y Pestilencia · Juicio del Soberano Alado | `fireproof_bracers` (Brazaletes Ignífugos) |
+
+**IDs técnicos del Acto IV (F3-03):** `zangano_plaga`, `escupe_esporas`, `asesino_niebla`, `portador_inmundicia` en `data/enemies/act_4/`.
 
 ### Acto V — Averno
 

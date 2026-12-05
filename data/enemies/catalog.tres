@@ -956,6 +956,264 @@ status_immunities = PackedStringArray()
 visual = SubResource("Resource_b1n1t")
 tags = PackedStringArray("heavy")
 
+[sub_resource type="Resource" id="Resource_nuqyv"]
+script = ExtResource("3_1ggpv")
+size = Vector2(28, 16)
+radius = 14.0
+offset = Vector2(14, -4)
+
+[sub_resource type="Resource" id="Resource_ks47e"]
+script = ExtResource("12_1xras")
+id = &"aguijon_purulento"
+kind = 1
+duration = 1.2
+tick_interval = 0.4
+damage_per_tick = 1.5
+color = Color(0.6039216, 0.7529412, 0.2901961, 1)
+
+[sub_resource type="Resource" id="Resource_gejsa"]
+script = ExtResource("6_gxbin")
+color = Color(0.7137255, 0.8784314, 0.41568628, 1)
+size = Vector2(30, 30)
+offset = Vector2(14, 0)
+arc_degrees = 70.0
+
+[sub_resource type="Resource" id="Resource_sbyde"]
+script = ExtResource("19_ridcq")
+dash_distance = 100.0
+dash_duration_beats = 0.35
+diagonal = true
+id = &"aguijon_purulento"
+display_name = "Aguijón Purulento"
+runner_scene = ExtResource("18_2ed2f")
+windup_beats = 0.6
+active_beats = 0.35
+recover_beats = 0.8
+cooldown_beats = 3.0
+damage = 13.0
+knockback = 140.0
+status_effect = SubResource("Resource_ks47e")
+hitbox = SubResource("Resource_nuqyv")
+range_max = 140.0
+telegraph = SubResource("Resource_gejsa")
+
+[sub_resource type="Resource" id="Resource_ejxsy"]
+script = ExtResource("9_dv8wd")
+silhouette = &"floating"
+primary_color = Color(0.22745098, 0.2901961, 0.13333334, 1)
+accent_color = Color(0.7137255, 0.8784314, 0.41568628, 1)
+glow_color = Color(0.7137255, 0.8784314, 0.41568628, 1)
+
+[sub_resource type="Resource" id="Resource_0rp5q"]
+script = ExtResource("1_u3b00")
+id = &"zangano_plaga"
+display_name = "Zángano de la Plaga"
+act = 4
+behavior_scene = ExtResource("29_rmso3")
+max_hp = 60.0
+move_speed = 60.0
+chase_speed = 85.0
+body_size = Vector2(14, 16)
+preferred_range = Vector2(0, 130)
+hover_height = 40.0
+stagger_resistance = 0.25
+echo_reward = 20
+attacks = Array[ExtResource("2_d30rk")]([SubResource("Resource_sbyde")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_ejxsy")
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pp5qu"]
+script = ExtResource("12_1xras")
+id = &"esporas_toxicas"
+magnitude = 0.3
+color = Color(0.6039216, 0.7529412, 0.2901961, 1)
+
+[sub_resource type="Resource" id="Resource_cnjv4"]
+script = ExtResource("20_1xras")
+id = &"descarga_fungica"
+speed = 110.0
+lifetime = 3.5
+motion = 1
+damage = 13.0
+knockback = 60.0
+status_effect = SubResource("Resource_pp5qu")
+radius = 8.0
+color = Color(0.6039216, 0.7529412, 0.2901961, 1)
+sine_amplitude = 4.0
+sine_frequency = 0.8
+
+[sub_resource type="Resource" id="Resource_mdtof"]
+script = ExtResource("6_gxbin")
+shape = 2
+color = Color(0.6039216, 0.7529412, 0.2901961, 1)
+size = Vector2(12, 12)
+offset = Vector2(14, 0)
+arc_degrees = 0.0
+
+[sub_resource type="Resource" id="Resource_ondsu"]
+script = ExtResource("22_hgamu")
+projectile = SubResource("Resource_cnjv4")
+spawn_offset = Vector2(14, -8)
+id = &"descarga_fungica"
+display_name = "Descarga Fúngica"
+runner_scene = ExtResource("21_48r46")
+windup_beats = 0.9
+active_beats = 0.2
+recover_beats = 1.1
+cooldown_beats = 3.4
+damage = 13.0
+range_min = 70.0
+range_max = 180.0
+telegraph = SubResource("Resource_mdtof")
+
+[sub_resource type="Resource" id="Resource_wsr33"]
+script = ExtResource("9_dv8wd")
+primary_color = Color(0.19215687, 0.2509804, 0.16470589, 1)
+accent_color = Color(0.6039216, 0.7529412, 0.2901961, 1)
+glow_color = Color(0.6039216, 0.7529412, 0.2901961, 1)
+
+[sub_resource type="Resource" id="Resource_sbkvs"]
+script = ExtResource("1_u3b00")
+id = &"escupe_esporas"
+display_name = "Escupe-Esporas"
+act = 4
+behavior_scene = ExtResource("13_48r46")
+max_hp = 52.0
+move_speed = 30.0
+chase_speed = 40.0
+body_size = Vector2(16, 22)
+preferred_range = Vector2(90, 170)
+stagger_resistance = 0.35
+knockback_resistance = 0.1
+echo_reward = 19
+attacks = Array[ExtResource("2_d30rk")]([SubResource("Resource_ondsu")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_wsr33")
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_seuli"]
+script = ExtResource("3_1ggpv")
+size = Vector2(26, 16)
+radius = 12.0
+offset = Vector2(11, -2)
+
+[sub_resource type="Resource" id="Resource_i5meq"]
+script = ExtResource("12_1xras")
+id = &"estocada_toxica"
+kind = 1
+duration = 1.6
+damage_per_tick = 2.0
+color = Color(0.78431374, 0.8784314, 0.3764706, 1)
+
+[sub_resource type="Resource" id="Resource_ok1yi"]
+script = ExtResource("6_gxbin")
+color = Color(0.78431374, 0.8784314, 0.3764706, 1)
+size = Vector2(28, 28)
+offset = Vector2(10, 0)
+arc_degrees = 70.0
+
+[sub_resource type="Resource" id="Resource_q7ai4"]
+script = ExtResource("5_wxcm7")
+id = &"estocada_toxica"
+display_name = "Estocada Tóxica"
+runner_scene = ExtResource("4_6qx22")
+windup_beats = 0.4
+active_beats = 0.2
+recover_beats = 0.6
+cooldown_beats = 2.2
+damage = 14.0
+knockback = 100.0
+status_effect = SubResource("Resource_i5meq")
+hitbox = SubResource("Resource_seuli")
+range_max = 28.0
+telegraph = SubResource("Resource_ok1yi")
+
+[sub_resource type="Resource" id="Resource_yp76n"]
+script = ExtResource("9_dv8wd")
+primary_color = Color(0.16470589, 0.1882353, 0.1882353, 1)
+accent_color = Color(0.78431374, 0.8784314, 0.3764706, 1)
+glow_color = Color(0.78431374, 0.8784314, 0.3764706, 1)
+
+[sub_resource type="Resource" id="Resource_x5y8i"]
+script = ExtResource("1_u3b00")
+id = &"asesino_niebla"
+display_name = "Asesino de la Niebla"
+act = 4
+behavior_scene = ExtResource("7_2ed2f")
+max_hp = 55.0
+move_speed = 70.0
+chase_speed = 95.0
+preferred_range = Vector2(0, 24)
+stagger_resistance = 0.2
+echo_reward = 19
+attacks = Array[ExtResource("2_d30rk")]([SubResource("Resource_q7ai4")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_yp76n")
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_304j3"]
+script = ExtResource("3_1ggpv")
+size = Vector2(40, 28)
+radius = 20.0
+offset = Vector2(18, -6)
+
+[sub_resource type="Resource" id="Resource_xei0d"]
+script = ExtResource("12_1xras")
+id = &"gas_pestilente"
+kind = 1
+damage_per_tick = 2.0
+color = Color(0.5411765, 0.7529412, 0.2901961, 1)
+
+[sub_resource type="Resource" id="Resource_uedhb"]
+script = ExtResource("6_gxbin")
+color = Color(0.5411765, 0.7529412, 0.2901961, 1)
+size = Vector2(42, 42)
+offset = Vector2(18, 0)
+arc_degrees = 160.0
+
+[sub_resource type="Resource" id="Resource_fhycv"]
+script = ExtResource("5_wxcm7")
+id = &"balanceo_incensario"
+display_name = "Balanceo del Incensario Pestilente"
+runner_scene = ExtResource("4_6qx22")
+windup_beats = 1.2
+active_beats = 0.35
+recover_beats = 1.5
+cooldown_beats = 4.0
+damage = 21.0
+knockback = 240.0
+heavy = true
+status_effect = SubResource("Resource_xei0d")
+hitbox = SubResource("Resource_304j3")
+range_max = 44.0
+telegraph = SubResource("Resource_uedhb")
+
+[sub_resource type="Resource" id="Resource_qfqvb"]
+script = ExtResource("9_dv8wd")
+silhouette = &"giant"
+primary_color = Color(0.22745098, 0.22745098, 0.14117648, 1)
+accent_color = Color(0.5411765, 0.7529412, 0.2901961, 1)
+glow_color = Color(0.5411765, 0.7529412, 0.2901961, 1)
+
+[sub_resource type="Resource" id="Resource_pt234"]
+script = ExtResource("1_u3b00")
+id = &"portador_inmundicia"
+display_name = "Portador de Inmundicia"
+act = 4
+behavior_scene = ExtResource("14_hgamu")
+max_hp = 120.0
+move_speed = 20.0
+chase_speed = 30.0
+body_size = Vector2(24, 32)
+stagger_resistance = 0.78
+knockback_resistance = 0.6
+echo_reward = 24
+attacks = Array[ExtResource("2_d30rk")]([SubResource("Resource_fhycv")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_qfqvb")
+tags = PackedStringArray("heavy")
+
 [resource]
 script = ExtResource("15_4swpo")
-enemies = Array[ExtResource("1_u3b00")]([SubResource("Resource_kasqr"), SubResource("Resource_q6fy5"), SubResource("Resource_6fpyo"), SubResource("Resource_rmso3"), SubResource("Resource_wxcm7"), SubResource("Resource_dv8wd"), SubResource("Resource_my30k"), SubResource("Resource_ceinl"), SubResource("Resource_ebmhs"), SubResource("Resource_mxf4r"), SubResource("Resource_ii4ba"), SubResource("Resource_q4bls"), SubResource("Resource_ua3c3"), SubResource("Resource_p7jx4")])
+enemies = Array[ExtResource("1_u3b00")]([SubResource("Resource_kasqr"), SubResource("Resource_q6fy5"), SubResource("Resource_6fpyo"), SubResource("Resource_rmso3"), SubResource("Resource_wxcm7"), SubResource("Resource_dv8wd"), SubResource("Resource_my30k"), SubResource("Resource_ceinl"), SubResource("Resource_ebmhs"), SubResource("Resource_mxf4r"), SubResource("Resource_ii4ba"), SubResource("Resource_q4bls"), SubResource("Resource_ua3c3"), SubResource("Resource_p7jx4"), SubResource("Resource_0rp5q"), SubResource("Resource_sbkvs"), SubResource("Resource_x5y8i"), SubResource("Resource_pt234")])
