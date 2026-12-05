@@ -318,6 +318,29 @@ Reglas:
 - Los cuerpos no detectan hitboxes; la detección vive en el `Area2D`.
 - Los pickups son `Area2D` con `PICKUP_MASK`; el nivel actual sigue usando distancia manual hasta que se migre.
 
+### 4.8 `Hitbox` y `Hurtbox` (F1-03)
+
+Implementados en `scripts/combat/hitbox.gd` y `scripts/combat/hurtbox.gd`.
+
+`Hitbox` (Area2D):
+
+- Se configura por equipo: `PLAYER` usa capa `player_hitbox` y máscara `enemy`; `ENEMY` usa `enemy_hitbox` y `player`.
+- `activate(duration)` abre la ventana de daño; `deactivate()` la cierra.
+- Detecta cuerpos contrarios y `Hurtbox` mediante señales y sondeo explícito (cubre objetivos que ya estaban solapados al activar).
+- Respeta `max_targets`, `hit_once_per_target` y `repeat_interval`.
+- Aplica `hit(dmg, from_dir, heavy)` si existe; si no, `take_damage(int)`.
+- Los estados alterados se aplican solo si el objetivo implementa `apply_status()`; si no, el golpe degrada a daño puro.
+- Emite `target_hit(target, damage)`.
+
+`Hurtbox` (Area2D):
+
+- No escucha (`monitoring = false`); es `monitorable` para que el `Hitbox` lo detecte.
+- Vive en la capa del cuerpo y redirige el golpe al nodo dueño (`owner_body` o su padre).
+- Útil para jefes con áreas grandes o partes concretas.
+- `damage_multiplier` permite debilidades por zona.
+
+Ambos conservan la firma del kit actual, así que `player.gd` sigue funcionando sin cambios.
+
 ---
 
 ## 5. Jerarquía de comportamiento
@@ -1150,6 +1173,7 @@ Ya existen dos pruebas de humo ejecutables como escena:
 ```bash
 godot --headless --path . res://tests/enemy_data_test.tscn    # ENEMY_DATA_TESTS_OK (F1-01)
 godot --headless --path . res://tests/enemy_base_test.tscn    # ENEMY_BASE_TESTS_OK (F1-02)
+godot --headless --path . res://tests/combat_hitbox_test.tscn # COMBAT_HITBOX_TESTS_OK (F1-03)
 ```
 
 `tests/validate_enemies.gd` (F1-12) debe ejecutarse en modo *headless* y comprobar:
