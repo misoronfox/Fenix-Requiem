@@ -15,6 +15,20 @@ const ENEMY_HITBOX := 1 << 4   # 16
 const PROJECTILE := 1 << 5     # 32
 const PICKUP := 1 << 6         # 64
 
+enum Team { PLAYER, ENEMY }
+
+
+static func body_layer(team: Team) -> int:
+	return PLAYER if team == Team.PLAYER else ENEMY
+
+
+static func hitbox_layer(team: Team) -> int:
+	return PLAYER_HITBOX if team == Team.PLAYER else ENEMY_HITBOX
+
+
+static func hitbox_mask(team: Team) -> int:
+	return ENEMY if team == Team.PLAYER else PLAYER
+
 # Máscaras de cuerpos.
 const PLAYER_BODY_MASK := WORLD | ENEMY
 const ENEMY_BODY_MASK := WORLD | PLAYER | ENEMY
