@@ -298,6 +298,7 @@ LevelData.enemy_legend / spawns
 | F3-04 ✅ | 2026-12-05 | [#27](https://github.com/misoronfox/Fenix-Requiem/pull/27) | 4 comunes del Acto V en `data/enemies/act_5/` (BURN, combo con remate pesado, espectro y sismo); test `ACT5_COMMONS_TESTS_OK`. |
 | F3-05 ✅ | 2026-12-05 | [#28](https://github.com/misoronfox/Fenix-Requiem/pull/28) | 4 comunes del Acto VI en `data/enemies/act_6/` (siluetas espectrales, DISORIENT y sismo); test `ACT6_COMMONS_TESTS_OK`. |
 | F3-06 ✅ | 2026-12-05 | [#29](https://github.com/misoronfox/Fenix-Requiem/pull/29) | Pase de variedad por acto (`VARIEDAD_POR_ACTO.md`), ajustes de arquetipo en Actos I/V/VI y catálogo externo (`rebuild_catalog.tscn`). |
+| F4-01 ✅ | 2026-12-05 | [#30](https://github.com/misoronfox/Fenix-Requiem/pull/30) | Minijefe Profeta Sumergido (`profeta_sumergido.tres`, Acto II) con Marea (`SLOW` 30 %) y Azote de Tentáculos (`SlamAttack`); test `PROFETA_TESTS_OK`. |
 
 ### Fase 0 — Preparación (antes de tocar enemigos)
 
@@ -351,7 +352,7 @@ LevelData.enemy_legend / spawns
 
 | ID | Tarea | Depende | Complejidad | Salida |
 |---|---|---|---|---|
-| F4-01 | Profeta Sumergido (`E2-M1`). | F3-01 | L | Minijefe |
+| F4-01 ✅ | Profeta Sumergido (`E2-M1`). | F3-01 | L | Minijefe |
 | F4-02 | Heraldo de la Abominación (`E3-M1`). | F3-02 | L | Minijefe |
 | F4-03 | El Alguacil Pestilente (`E4-M1`). | F3-03 | L | Minijefe |
 | F4-04 | El Carcelero de los Condenados (`E5-M1`). | F3-04 | L | Minijefe |
@@ -478,7 +479,7 @@ Marcar a medida que cada enemigo cumpla la definición de terminado.
 - [ ] `E2-02` Acechador de las Fosas
 - [ ] `E2-03` Oráculo del Abismo
 - [ ] `E2-04` Leviatán de Fango
-- [ ] `E2-M1` Profeta Sumergido
+- [x] `E2-M1` Profeta Sumergido
 - [ ] `E2-B1` Cthulhu
 
 **Acto III**

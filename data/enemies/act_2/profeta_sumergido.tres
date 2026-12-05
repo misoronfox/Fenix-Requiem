@@ -1,0 +1,128 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_atk"]
+[ext_resource type="Script" path="res://scripts/enemies/data/projectile_definition.gd" id="2_pdef"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/projectile_attack.tscn" id="3_patk_scn"]
+[ext_resource type="Script" path="res://scripts/enemies/data/projectile_attack_definition.gd" id="4_patk"]
+[ext_resource type="Script" path="res://scripts/enemies/data/status_effect_definition.gd" id="5_status"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="6_tel"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="7_hb"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/slam_attack.tscn" id="8_satk_scn"]
+[ext_resource type="Script" path="res://scripts/enemies/data/slam_attack_definition.gd" id="9_satk"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/miniboss_enemy.tscn" id="10_mb"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="11_phase"]
+[ext_resource type="Script" path="res://scripts/enemies/data/reward_definition.gd" id="12_rew"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="13_edef"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="14_vis"]
+
+[sub_resource type="Resource" id="Resource_slow"]
+script = ExtResource("5_status")
+id = &"marea_slow"
+kind = 0
+duration = 1.5
+magnitude = 0.3
+max_stacks = 1
+color = Color(0.3529412, 0.8784314, 0.78431374, 1)
+
+[sub_resource type="Resource" id="Resource_proj"]
+script = ExtResource("2_pdef")
+id = &"marea_concha"
+speed = 90.0
+lifetime = 3.5
+damage = 14.0
+knockback = 100.0
+status_effect = SubResource("Resource_slow")
+radius = 14.0
+color = Color(0.3529412, 0.8784314, 0.78431374, 1)
+
+[sub_resource type="Resource" id="Resource_tel_wave"]
+script = ExtResource("6_tel")
+shape = 4
+color = Color(0.3529412, 0.8784314, 0.78431374, 1)
+size = Vector2(180, 28)
+offset = Vector2(14, -8)
+
+[sub_resource type="Resource" id="Resource_atk_wave"]
+script = ExtResource("4_patk")
+projectile = SubResource("Resource_proj")
+spawn_offset = Vector2(14, -8)
+id = &"marea_concha"
+display_name = "Marea de la Concha Abisal"
+runner_scene = ExtResource("3_patk_scn")
+windup_beats = 1.0
+active_beats = 0.5
+recover_beats = 1.75
+cooldown_beats = 3.0
+damage = 14.0
+knockback = 100.0
+status_effect = SubResource("Resource_slow")
+range_min = 95.0
+range_max = 260.0
+weight = 1.3
+telegraph = SubResource("Resource_tel_wave")
+
+[sub_resource type="Resource" id="Resource_hb_slam"]
+script = ExtResource("7_hb")
+shape_kind = 1
+size = Vector2(130, 130)
+radius = 65.0
+active_to_beats = 0.3
+
+[sub_resource type="Resource" id="Resource_tel_slam"]
+script = ExtResource("6_tel")
+shape = 2
+color = Color(0.61960787, 0.36078432, 0.92156863, 1)
+size = Vector2(65, 65)
+
+[sub_resource type="Resource" id="Resource_atk_slam"]
+script = ExtResource("9_satk")
+radius = 65.0
+id = &"azote_tentaculos"
+display_name = "Azote de Tentáculos"
+runner_scene = ExtResource("8_satk_scn")
+windup_beats = 1.25
+active_beats = 0.3
+recover_beats = 2.0
+cooldown_beats = 3.5
+damage = 18.0
+knockback = 200.0
+heavy = true
+hitbox = SubResource("Resource_hb_slam")
+range_max = 80.0
+weight = 1.2
+telegraph = SubResource("Resource_tel_slam")
+
+[sub_resource type="Resource" id="Resource_reward"]
+script = ExtResource("12_rew")
+id = &"profeta_sumergido_echoes"
+amount = 50
+message = "Profeta Sumergido derrotado"
+
+[sub_resource type="Resource" id="Resource_visual"]
+script = ExtResource("14_vis")
+silhouette = &"humanoid"
+primary_color = Color(0.11372549, 0.23529412, 0.25882354, 1)
+accent_color = Color(0.3529412, 0.8784314, 0.78431374, 1)
+glow_color = Color(0.3529412, 0.8784314, 0.78431374, 1)
+scale = Vector2(1.2, 1.2)
+
+[resource]
+script = ExtResource("13_edef")
+id = &"profeta_sumergido"
+display_name = "Profeta Sumergido"
+act = 2
+role = 1
+behavior_scene = ExtResource("10_mb")
+max_hp = 350.0
+move_speed = 35.0
+chase_speed = 48.0
+body_size = Vector2(20, 28)
+preferred_range = Vector2(0, 140)
+stagger_resistance = 0.75
+knockback_resistance = 0.6
+echo_reward = 50
+attacks = Array[ExtResource("1_atk")]([SubResource("Resource_atk_wave"), SubResource("Resource_atk_slam")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_visual")
+reward = SubResource("Resource_reward")
+tags = PackedStringArray("coda_priority")
