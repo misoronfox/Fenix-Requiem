@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_55bjf"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="2_k3w0l"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/dash_attack.tscn" id="3_a7hpp"]
+[ext_resource type="Script" path="res://scripts/enemies/data/dash_attack_definition.gd" id="4_x7x5v"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="5_6cvqj"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/charger_enemy.tscn" id="6_lf7bv"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="7_6ag64"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="8_cxq6s"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="9_opvgv"]
+
+[sub_resource type="Resource" id="Resource_klow6"]
+script = ExtResource("2_k3w0l")
+size = Vector2(34, 20)
+offset = Vector2(16, -2)
+
+[sub_resource type="Resource" id="Resource_4xvai"]
+script = ExtResource("5_6cvqj")
+color = Color(0.8784314, 0.6901961, 0.3137255, 1)
+size = Vector2(36, 36)
+offset = Vector2(16, 0)
+
+[sub_resource type="Resource" id="Resource_uc157"]
+script = ExtResource("4_x7x5v")
+dash_distance = 90.0
+dash_duration_beats = 0.35
+id = &"zarpazo_profundidades"
+display_name = "Zarpazo de las Profundidades"
+runner_scene = ExtResource("3_a7hpp")
+windup_beats = 0.7
+active_beats = 0.35
+recover_beats = 0.9
+cooldown_beats = 3.0
+damage = 13.0
+knockback = 180.0
+hitbox = SubResource("Resource_klow6")
+range_max = 100.0
+telegraph = SubResource("Resource_4xvai")
+
+[sub_resource type="Resource" id="Resource_4nw1x"]
+script = ExtResource("9_opvgv")
+silhouette = &"beast"
+primary_color = Color(0.16470589, 0.1882353, 0.21960784, 1)
+accent_color = Color(0.8784314, 0.6901961, 0.3137255, 1)
+glow_color = Color(0.8784314, 0.6901961, 0.3137255, 1)
+
+[resource]
+script = ExtResource("8_cxq6s")
+id = &"acechador_fosas"
+display_name = "Acechador de las Fosas"
+act = 2
+behavior_scene = ExtResource("6_lf7bv")
+max_hp = 46.0
+move_speed = 50.0
+chase_speed = 70.0
+body_size = Vector2(18, 22)
+preferred_range = Vector2(0, 70)
+stagger_resistance = 0.3
+knockback_resistance = 0.1
+echo_reward = 14
+attacks = Array[ExtResource("1_55bjf")]([SubResource("Resource_uc157")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_4nw1x")
+tags = PackedStringArray()

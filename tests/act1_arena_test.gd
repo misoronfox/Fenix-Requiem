@@ -11,7 +11,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	arena.wave_delay = 0.0
 
-	_check(EnemyDatabase.count() == 6, "la arena carga el catálogo del Acto I")
+	_check(EnemyDatabase.has(&"krampus") and EnemyDatabase.has(&"diablillo_cenizas"), "la arena carga el catálogo del Acto I")
 	_check(arena.wave_index == 0, "empieza en la ronda 1")
 	_check(_enemies_alive() == 4, "la ronda 1 tiene cuatro comunes")
 	_check(_has_enemy(&"diablillo_cenizas"), "la ronda 1 incluye diablillos")

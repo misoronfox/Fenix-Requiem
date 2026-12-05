@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_o6dd2"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="2_tujv5"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/slam_attack.tscn" id="3_mtnq5"]
+[ext_resource type="Script" path="res://scripts/enemies/data/slam_attack_definition.gd" id="4_d4yif"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="5_7wqgw"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/heavy_enemy.tscn" id="6_huqki"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="7_8qjyc"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="8_ubl27"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="9_ofj5f"]
+
+[sub_resource type="Resource" id="Resource_6wuyt"]
+script = ExtResource("2_tujv5")
+size = Vector2(46, 20)
+radius = 46.0
+
+[sub_resource type="Resource" id="Resource_vgco3"]
+script = ExtResource("5_7wqgw")
+shape = 2
+color = Color(0.6039216, 0.627451, 0.2901961, 1)
+size = Vector2(46, 46)
+
+[sub_resource type="Resource" id="Resource_ihstf"]
+script = ExtResource("4_d4yif")
+radius = 46.0
+id = &"fauces_pantano"
+display_name = "Fauces del Pantano"
+runner_scene = ExtResource("3_mtnq5")
+windup_beats = 1.1
+active_beats = 0.3
+recover_beats = 1.4
+cooldown_beats = 3.8
+damage = 20.0
+knockback = 240.0
+heavy = true
+hitbox = SubResource("Resource_6wuyt")
+telegraph = SubResource("Resource_vgco3")
+
+[sub_resource type="Resource" id="Resource_riv8h"]
+script = ExtResource("9_ofj5f")
+silhouette = &"beast"
+primary_color = Color(0.22745098, 0.2, 0.13333334, 1)
+accent_color = Color(0.6039216, 0.627451, 0.2901961, 1)
+glow_color = Color(0.6039216, 0.627451, 0.2901961, 1)
+
+[resource]
+script = ExtResource("8_ubl27")
+id = &"leviatan_fango"
+display_name = "Leviatán de Fango"
+act = 2
+behavior_scene = ExtResource("6_huqki")
+max_hp = 95.0
+move_speed = 24.0
+chase_speed = 34.0
+body_size = Vector2(22, 30)
+preferred_range = Vector2(0, 34)
+stagger_resistance = 0.7
+knockback_resistance = 0.5
+echo_reward = 20
+attacks = Array[ExtResource("1_o6dd2")]([SubResource("Resource_ihstf")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_riv8h")
+tags = PackedStringArray("heavy")

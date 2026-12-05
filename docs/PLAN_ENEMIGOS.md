@@ -399,6 +399,8 @@ LevelData.enemy_legend / spawns
 | E2-M1 | Profeta Sumergido | Minijefe | `MinibossEnemy` | Marea de la Concha Abisal · Azote de Tentáculos | Echoes / mejora (TBD) |
 | E2-B1 | Cthulhu | Jefe | `BossEnemy` | Singularidad del Abismo · Aplastamiento del Antiguo | `propulsor_boots` (Botas con Propulsores) |
 
+**IDs técnicos del Acto II (F3-01):** `mini_cthulhu`, `acechador_fosas`, `oraculo_abismo`, `leviatan_fango` en `data/enemies/act_2/`.
+
 ### Acto III — Brecha Volcánica
 
 | ID | Nombre | Rol | Arquetipo | Ataques | Recompensa |

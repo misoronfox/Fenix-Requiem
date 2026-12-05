@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_26evu"]
+[ext_resource type="Script" path="res://scripts/enemies/data/projectile_definition.gd" id="2_du384"]
+[ext_resource type="Script" path="res://scripts/enemies/data/status_effect_definition.gd" id="3_knoo5"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/projectile_attack.tscn" id="4_xfpmm"]
+[ext_resource type="Script" path="res://scripts/enemies/data/projectile_attack_definition.gd" id="5_6wb1y"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="6_hb7lu"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ranged_enemy.tscn" id="7_jgv4e"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="8_hnyd8"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="9_jug0o"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="10_mt1ae"]
+
+[sub_resource type="Resource" id="Resource_o8o4v"]
+script = ExtResource("3_knoo5")
+id = &"pulso_coralino"
+kind = 2
+duration = 1.2
+magnitude = 0.0
+color = Color(0.48235294, 0.8784314, 0.8156863, 1)
+
+[sub_resource type="Resource" id="Resource_q1c0q"]
+script = ExtResource("2_du384")
+id = &"pulso_coralino"
+speed = 90.0
+lifetime = 3.5
+damage = 10.0
+knockback = 60.0
+status_effect = SubResource("Resource_o8o4v")
+radius = 6.0
+color = Color(0.48235294, 0.8784314, 0.8156863, 1)
+
+[sub_resource type="Resource" id="Resource_reode"]
+script = ExtResource("6_hb7lu")
+shape = 2
+color = Color(0.48235294, 0.8784314, 0.8156863, 1)
+size = Vector2(12, 12)
+offset = Vector2(14, -10)
+
+[sub_resource type="Resource" id="Resource_r3co6"]
+script = ExtResource("5_6wb1y")
+projectile = SubResource("Resource_q1c0q")
+spawn_offset = Vector2(14, -10)
+id = &"pulso_coralino"
+display_name = "Pulso Coralino"
+runner_scene = ExtResource("4_xfpmm")
+active_beats = 0.2
+recover_beats = 1.1
+cooldown_beats = 3.2
+damage = 10.0
+range_min = 70.0
+range_max = 180.0
+telegraph = SubResource("Resource_reode")
+
+[sub_resource type="Resource" id="Resource_ghy1p"]
+script = ExtResource("10_mt1ae")
+silhouette = &"spectral"
+primary_color = Color(0.13725491, 0.24313726, 0.26666668, 1)
+accent_color = Color(0.48235294, 0.8784314, 0.8156863, 1)
+glow_color = Color(0.48235294, 0.8784314, 0.8156863, 1)
+
+[resource]
+script = ExtResource("9_jug0o")
+id = &"oraculo_abismo"
+display_name = "Oráculo del Abismo"
+act = 2
+behavior_scene = ExtResource("7_jgv4e")
+max_hp = 36.0
+move_speed = 34.0
+chase_speed = 44.0
+body_size = Vector2(12, 22)
+preferred_range = Vector2(90, 160)
+stagger_resistance = 0.25
+echo_reward = 15
+attacks = Array[ExtResource("1_26evu")]([SubResource("Resource_r3co6")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_ghy1p")
+tags = PackedStringArray()
