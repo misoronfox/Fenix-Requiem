@@ -1,0 +1,129 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_atk"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="2_hb"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/melee_arc_attack.tscn" id="3_matk_scn"]
+[ext_resource type="Script" path="res://scripts/enemies/data/melee_arc_attack_definition.gd" id="4_matk"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="5_tel"]
+[ext_resource type="Script" path="res://scripts/enemies/data/projectile_definition.gd" id="6_pdef"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/projectile_attack.tscn" id="7_patk_scn"]
+[ext_resource type="Script" path="res://scripts/enemies/data/projectile_attack_definition.gd" id="8_patk"]
+[ext_resource type="Script" path="res://scripts/enemies/data/status_effect_definition.gd" id="9_status"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/miniboss_enemy.tscn" id="10_mb"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="11_phase"]
+[ext_resource type="Script" path="res://scripts/enemies/data/reward_definition.gd" id="12_rew"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="13_edef"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="14_vis"]
+
+[sub_resource type="Resource" id="Resource_hb_arc"]
+script = ExtResource("2_hb")
+size = Vector2(80, 60)
+radius = 0.0
+offset = Vector2(40, -4)
+active_to_beats = 0.4
+
+[sub_resource type="Resource" id="Resource_tel_arc"]
+script = ExtResource("5_tel")
+color = Color(1, 0.34901962, 0.14117648, 1)
+size = Vector2(80, 80)
+arc_degrees = 120.0
+
+[sub_resource type="Resource" id="Resource_atk_arc"]
+script = ExtResource("4_matk")
+arc_degrees = 120.0
+id = &"tajo_segadora"
+display_name = "Tajo de la Segadora Infernal"
+runner_scene = ExtResource("3_matk_scn")
+windup_beats = 1.25
+active_beats = 0.4
+recover_beats = 2.25
+cooldown_beats = 3.0
+damage = 24.0
+knockback = 260.0
+heavy = true
+hitbox = SubResource("Resource_hb_arc")
+range_max = 90.0
+weight = 1.3
+telegraph = SubResource("Resource_tel_arc")
+
+[sub_resource type="Resource" id="Resource_disorient"]
+script = ExtResource("9_status")
+id = &"almas_disorient"
+kind = 2
+duration = 1.2
+magnitude = 1.0
+max_stacks = 1
+color = Color(0.54901963, 0.8784314, 1, 1)
+
+[sub_resource type="Resource" id="Resource_proj"]
+script = ExtResource("6_pdef")
+id = &"alma_condenada"
+speed = 90.0
+lifetime = 3.5
+damage = 12.0
+knockback = 100.0
+status_effect = SubResource("Resource_disorient")
+radius = 7.0
+color = Color(0.54901963, 0.8784314, 1, 1)
+
+[sub_resource type="Resource" id="Resource_tel_fan"]
+script = ExtResource("5_tel")
+shape = 3
+color = Color(0.54901963, 0.8784314, 1, 1)
+size = Vector2(180, 180)
+arc_degrees = 50.0
+
+[sub_resource type="Resource" id="Resource_atk_fan"]
+script = ExtResource("8_patk")
+projectile = SubResource("Resource_proj")
+projectile_count = 3
+spread_degrees = 45.0
+spawn_offset = Vector2(16, -10)
+id = &"liberacion_almas"
+display_name = "Liberación de las Almas"
+runner_scene = ExtResource("7_patk_scn")
+windup_beats = 1.5
+active_beats = 0.25
+recover_beats = 2.0
+cooldown_beats = 3.5
+damage = 12.0
+knockback = 100.0
+status_effect = SubResource("Resource_disorient")
+range_min = 110.0
+range_max = 280.0
+weight = 1.2
+telegraph = SubResource("Resource_tel_fan")
+
+[sub_resource type="Resource" id="Resource_reward"]
+script = ExtResource("12_rew")
+id = &"carcelero_condenados_echoes"
+amount = 100
+message = "El Carcelero de los Condenados derrotado"
+
+[sub_resource type="Resource" id="Resource_visual"]
+script = ExtResource("14_vis")
+silhouette = &"giant"
+primary_color = Color(0.21960784, 0.14117648, 0.14117648, 1)
+accent_color = Color(1, 0.36078432, 0.14117648, 1)
+glow_color = Color(0.54901963, 0.9019608, 1, 1)
+
+[resource]
+script = ExtResource("13_edef")
+id = &"carcelero_condenados"
+display_name = "El Carcelero de los Condenados"
+act = 5
+role = 1
+behavior_scene = ExtResource("10_mb")
+max_hp = 600.0
+move_speed = 40.0
+chase_speed = 55.0
+body_size = Vector2(22, 32)
+preferred_range = Vector2(0, 150)
+stagger_resistance = 0.8
+knockback_resistance = 0.65
+echo_reward = 100
+attacks = Array[ExtResource("1_atk")]([SubResource("Resource_atk_arc"), SubResource("Resource_atk_fan")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_visual")
+reward = SubResource("Resource_reward")
+tags = PackedStringArray("coda_priority")
