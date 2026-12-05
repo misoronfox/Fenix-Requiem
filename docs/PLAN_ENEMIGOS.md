@@ -1,6 +1,6 @@
 # Plan de implementación de enemigos — Fénix: Réquiem
 
-**Versión:** 1.18 (Krampus F2-03)  
+**Versión:** 1.19 (arena jugable del Acto I F2-04)  
 **Fecha:** 2026-12-05  
 **Fuente de diseño:** `DOCUMENTO DE DISEÑO FENIX.docx`  
 **Documento técnico complementario:** [`ARQUITECTURA_ENEMIGOS.md`](./ARQUITECTURA_ENEMIGOS.md)  
@@ -290,6 +290,7 @@ LevelData.enemy_legend / spawns
 | F2-01 ✅ | 2026-12-05 | [#19](https://github.com/misoronfox/Fenix-Requiem/pull/19) | 4 comunes del Acto I en `data/enemies/act_1/` + `catalog.tres`; runners de ataque en `scenes/attacks/`; test `ACT1_COMMONS_TESTS_OK`. |
 | F2-02 ✅ | 2026-12-05 | [#20](https://github.com/misoronfox/Fenix-Requiem/pull/20) | `capataz_cadenas.tres` (Azote con PULL + Golpe de Grillete) y recompensa `detonation`; test `CAPATAZ_TESTS_OK`. |
 | F2-03 ✅ | 2026-12-05 | [#21](https://github.com/misoronfox/Fenix-Requiem/pull/21) | `krampus.tres` con dos fases, dash + línea y recompensa `tactical_headphones`; test `KRAMPUS_TESTS_OK`. |
+| F2-04 ✅ | 2026-12-05 | [#22](https://github.com/misoronfox/Fenix-Requiem/pull/22) | `scenes/debug/act1_arena.tscn` con rondas comunes → Capataz → Krampus, catálogo cargado y overlay; test `ACT1_ARENA_TESTS_OK`. |
 
 ### Fase 0 — Preparación (antes de tocar enemigos)
 
@@ -325,7 +326,7 @@ LevelData.enemy_legend / spawns
 | F2-01 ✅ | Implementar los 4 comunes del Acto I (`E1-01` a `E1-04`). | F1-05, F1-06, F1-09 | M | 4 `.tres` + pruebas |
 | F2-02 ✅ | Implementar al minijefe Capataz de las Cadenas (`E1-M1`). | F1-10, F2-01 | L | Minijefe + recompensa |
 | F2-03 ✅ | Implementar a Krampus (`E1-B1`) con 2 fases. | F1-10, F2-01 | L | Jefe + recompensa |
-| F2-04 | Montar una arena de Acto I y ajustar dificultad, telegrafía y ventanas. | F2-01..03 | M | Nivel jugable |
+| F2-04 ✅ | Montar una arena de Acto I y ajustar dificultad, telegrafía y ventanas. | F2-01..03 | M | Nivel jugable |
 | F2-05 | Revisión de arquitectura: ¿algún enemigo necesitó código duplicado? Corregir antes de escalar. | F2-04 | S | Checklist de reutilización |
 
 ### Fase 3 — Comunes de los Actos II–VI
