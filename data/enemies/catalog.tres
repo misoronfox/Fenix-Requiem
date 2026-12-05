@@ -1,0 +1,226 @@
+[gd_resource type="Resource" script_class="EnemyCatalog" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="1_u3b00"]
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="2_d30rk"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="3_1ggpv"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/melee_arc_attack.tscn" id="4_6qx22"]
+[ext_resource type="Script" path="res://scripts/enemies/data/melee_arc_attack_definition.gd" id="5_wxcm7"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="6_gxbin"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/melee_enemy.tscn" id="7_2ed2f"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="8_ridcq"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="9_dv8wd"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/line_attack.tscn" id="10_25ot4"]
+[ext_resource type="Script" path="res://scripts/enemies/data/line_attack_definition.gd" id="11_fpepd"]
+[ext_resource type="Script" path="res://scripts/enemies/data/status_effect_definition.gd" id="12_1xras"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ranged_enemy.tscn" id="13_48r46"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/heavy_enemy.tscn" id="14_hgamu"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_catalog.gd" id="15_4swpo"]
+
+[sub_resource type="Resource" id="Resource_odd65"]
+script = ExtResource("3_1ggpv")
+size = Vector2(22, 16)
+radius = 10.0
+offset = Vector2(10, -2)
+
+[sub_resource type="Resource" id="Resource_3atg2"]
+script = ExtResource("6_gxbin")
+color = Color(1, 0.6039216, 0.3529412, 1)
+size = Vector2(26, 26)
+offset = Vector2(8, 0)
+arc_degrees = 70.0
+
+[sub_resource type="Resource" id="Resource_1giig"]
+script = ExtResource("5_wxcm7")
+id = &"varetazo_abedul"
+display_name = "Varetazo de Abedul"
+runner_scene = ExtResource("4_6qx22")
+windup_beats = 0.5
+recover_beats = 0.75
+cooldown_beats = 2.5
+damage = 8.0
+hitbox = SubResource("Resource_odd65")
+range_max = 26.0
+telegraph = SubResource("Resource_3atg2")
+
+[sub_resource type="Resource" id="Resource_ho044"]
+script = ExtResource("9_dv8wd")
+primary_color = Color(0.41960785, 0.2901961, 0.22745098, 1)
+accent_color = Color(1, 0.5411765, 0.2901961, 1)
+glow_color = Color(1, 0.5411765, 0.2901961, 1)
+
+[sub_resource type="Resource" id="Resource_kasqr"]
+script = ExtResource("1_u3b00")
+id = &"diablillo_cenizas"
+display_name = "Diablillo de Cenizas"
+behavior_scene = ExtResource("7_2ed2f")
+max_hp = 26.0
+move_speed = 55.0
+chase_speed = 70.0
+preferred_range = Vector2(0, 18)
+stagger_resistance = 0.2
+echo_reward = 7
+attacks = Array[ExtResource("2_d30rk")]([SubResource("Resource_1giig")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_ho044")
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_pxr3m"]
+script = ExtResource("3_1ggpv")
+size = Vector2(36, 18)
+radius = 18.0
+offset = Vector2(16, -2)
+
+[sub_resource type="Resource" id="Resource_6mcto"]
+script = ExtResource("6_gxbin")
+color = Color(0.8509804, 0.7058824, 0.3529412, 1)
+size = Vector2(40, 40)
+offset = Vector2(16, 0)
+arc_degrees = 120.0
+
+[sub_resource type="Resource" id="Resource_645lm"]
+script = ExtResource("5_wxcm7")
+id = &"segada_cadenas"
+display_name = "Segada de Cadenas"
+runner_scene = ExtResource("4_6qx22")
+windup_beats = 0.75
+active_beats = 0.35
+cooldown_beats = 3.0
+damage = 12.0
+knockback = 140.0
+hitbox = SubResource("Resource_pxr3m")
+range_max = 36.0
+telegraph = SubResource("Resource_6mcto")
+
+[sub_resource type="Resource" id="Resource_w4jle"]
+script = ExtResource("9_dv8wd")
+silhouette = &"spectral"
+primary_color = Color(0.22745098, 0.20784314, 0.3137255, 1)
+accent_color = Color(0.8509804, 0.7058824, 0.3529412, 1)
+glow_color = Color(0.8509804, 0.7058824, 0.3529412, 1)
+
+[sub_resource type="Resource" id="Resource_q6fy5"]
+script = ExtResource("1_u3b00")
+id = &"espectro_opulencia"
+display_name = "Espectro de la Opulencia"
+behavior_scene = ExtResource("7_2ed2f")
+max_hp = 44.0
+move_speed = 42.0
+chase_speed = 55.0
+body_size = Vector2(14, 22)
+preferred_range = Vector2(0, 26)
+stagger_resistance = 0.35
+knockback_resistance = 0.1
+echo_reward = 11
+attacks = Array[ExtResource("2_d30rk")]([SubResource("Resource_645lm")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_w4jle")
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_cdjtj"]
+script = ExtResource("3_1ggpv")
+size = Vector2(104, 12)
+radius = 0.0
+
+[sub_resource type="Resource" id="Resource_tym3t"]
+script = ExtResource("12_1xras")
+id = &"escarcha"
+color = Color(0.7254902, 0.90588236, 1, 1)
+
+[sub_resource type="Resource" id="Resource_a5yrk"]
+script = ExtResource("6_gxbin")
+shape = 4
+color = Color(0.7254902, 0.90588236, 1, 1)
+size = Vector2(104, 12)
+offset = Vector2(0, -2)
+
+[sub_resource type="Resource" id="Resource_w3txe"]
+script = ExtResource("11_fpepd")
+id = &"latigazo_glacial"
+display_name = "Latigazo Glacial"
+runner_scene = ExtResource("10_25ot4")
+windup_beats = 0.75
+recover_beats = 0.9
+cooldown_beats = 3.0
+damage = 9.0
+status_effect = SubResource("Resource_tym3t")
+hitbox = SubResource("Resource_cdjtj")
+range_min = 48.0
+range_max = 120.0
+telegraph = SubResource("Resource_a5yrk")
+
+[sub_resource type="Resource" id="Resource_1kcqj"]
+script = ExtResource("9_dv8wd")
+primary_color = Color(0.2, 0.2509804, 0.30980393, 1)
+accent_color = Color(0.7254902, 0.90588236, 1, 1)
+glow_color = Color(0.7254902, 0.90588236, 1, 1)
+
+[sub_resource type="Resource" id="Resource_6fpyo"]
+script = ExtResource("1_u3b00")
+id = &"flagelante_escarcha"
+display_name = "Flagelante de Escarcha"
+behavior_scene = ExtResource("13_48r46")
+move_speed = 38.0
+chase_speed = 48.0
+preferred_range = Vector2(72, 112)
+stagger_resistance = 0.2
+echo_reward = 9
+attacks = Array[ExtResource("2_d30rk")]([SubResource("Resource_w3txe")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_1kcqj")
+tags = PackedStringArray()
+
+[sub_resource type="Resource" id="Resource_wh11l"]
+script = ExtResource("3_1ggpv")
+size = Vector2(30, 24)
+offset = Vector2(14, -6)
+
+[sub_resource type="Resource" id="Resource_b8n0w"]
+script = ExtResource("6_gxbin")
+color = Color(1, 0.33333334, 0.26666668, 1)
+size = Vector2(34, 34)
+offset = Vector2(14, 0)
+arc_degrees = 80.0
+
+[sub_resource type="Resource" id="Resource_647dm"]
+script = ExtResource("5_wxcm7")
+id = &"tajo_ejecucion"
+display_name = "Tajo de Ejecución"
+runner_scene = ExtResource("4_6qx22")
+active_beats = 0.3
+recover_beats = 1.25
+cooldown_beats = 3.5
+damage = 16.0
+knockback = 220.0
+heavy = true
+hitbox = SubResource("Resource_wh11l")
+range_max = 32.0
+telegraph = SubResource("Resource_b8n0w")
+
+[sub_resource type="Resource" id="Resource_4ywry"]
+script = ExtResource("9_dv8wd")
+silhouette = &"giant"
+primary_color = Color(0.2901961, 0.17254902, 0.17254902, 1)
+accent_color = Color(1, 0.33333334, 0.26666668, 1)
+glow_color = Color(1, 0.33333334, 0.26666668, 1)
+
+[sub_resource type="Resource" id="Resource_rmso3"]
+script = ExtResource("1_u3b00")
+id = &"verdugo_torre"
+display_name = "Verdugo de la Torre"
+behavior_scene = ExtResource("14_hgamu")
+max_hp = 78.0
+move_speed = 26.0
+chase_speed = 36.0
+body_size = Vector2(18, 28)
+preferred_range = Vector2(0, 30)
+stagger_resistance = 0.65
+knockback_resistance = 0.45
+echo_reward = 16
+attacks = Array[ExtResource("2_d30rk")]([SubResource("Resource_647dm")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_4ywry")
+tags = PackedStringArray("heavy")
+
+[resource]
+script = ExtResource("15_4swpo")
+enemies = Array[ExtResource("1_u3b00")]([SubResource("Resource_kasqr"), SubResource("Resource_q6fy5"), SubResource("Resource_6fpyo"), SubResource("Resource_rmso3")])

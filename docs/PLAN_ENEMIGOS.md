@@ -381,6 +381,8 @@ LevelData.enemy_legend / spawns
 | E1-M1 | El Capataz de las Cadenas | Minijefe | `MinibossEnemy` | Azote de Eslabones · Golpe de Grillete | `detonation` (Detonación Fénix) |
 | E1-B1 | Krampus | Jefe | `BossEnemy` | Zarpazo del Krampen · Sentencia de la Estrella del Alba | `tactical_headphones` (Audífonos Tácticos) |
 
+**IDs técnicos del Acto I (F2-01):** `diablillo_cenizas`, `espectro_opulencia`, `flagelante_escarcha`, `verdugo_torre`. Viven en `data/enemies/act_1/` y se indexan desde `data/enemies/catalog.tres`.
+
 ### Acto II — Abismo
 
 | ID | Nombre | Rol | Arquetipo | Ataques | Recompensa |

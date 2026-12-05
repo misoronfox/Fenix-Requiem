@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_cka4p"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="2_10ier"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/melee_arc_attack.tscn" id="3_cp5jj"]
+[ext_resource type="Script" path="res://scripts/enemies/data/melee_arc_attack_definition.gd" id="4_ha1dc"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="5_jtkqg"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/melee_enemy.tscn" id="6_jxgfo"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="7_hms0t"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="8_uwclx"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="9_nmvnn"]
+
+[sub_resource type="Resource" id="Resource_pxr3m"]
+script = ExtResource("2_10ier")
+size = Vector2(36, 18)
+radius = 18.0
+offset = Vector2(16, -2)
+
+[sub_resource type="Resource" id="Resource_6mcto"]
+script = ExtResource("5_jtkqg")
+color = Color(0.8509804, 0.7058824, 0.3529412, 1)
+size = Vector2(40, 40)
+offset = Vector2(16, 0)
+arc_degrees = 120.0
+
+[sub_resource type="Resource" id="Resource_645lm"]
+script = ExtResource("4_ha1dc")
+id = &"segada_cadenas"
+display_name = "Segada de Cadenas"
+runner_scene = ExtResource("3_cp5jj")
+windup_beats = 0.75
+active_beats = 0.35
+cooldown_beats = 3.0
+damage = 12.0
+knockback = 140.0
+hitbox = SubResource("Resource_pxr3m")
+range_max = 36.0
+telegraph = SubResource("Resource_6mcto")
+
+[sub_resource type="Resource" id="Resource_w4jle"]
+script = ExtResource("9_nmvnn")
+silhouette = &"spectral"
+primary_color = Color(0.22745098, 0.20784314, 0.3137255, 1)
+accent_color = Color(0.8509804, 0.7058824, 0.3529412, 1)
+glow_color = Color(0.8509804, 0.7058824, 0.3529412, 1)
+
+[resource]
+script = ExtResource("8_uwclx")
+id = &"espectro_opulencia"
+display_name = "Espectro de la Opulencia"
+behavior_scene = ExtResource("6_jxgfo")
+max_hp = 44.0
+move_speed = 42.0
+chase_speed = 55.0
+body_size = Vector2(14, 22)
+preferred_range = Vector2(0, 26)
+stagger_resistance = 0.35
+knockback_resistance = 0.1
+echo_reward = 11
+attacks = Array[ExtResource("1_cka4p")]([SubResource("Resource_645lm")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_w4jle")
+tags = PackedStringArray()
