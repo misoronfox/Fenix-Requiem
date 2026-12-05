@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_eodh0"]
+[ext_resource type="Script" path="res://scripts/enemies/data/projectile_definition.gd" id="2_plyqi"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/projectile_attack.tscn" id="3_dq3og"]
+[ext_resource type="Script" path="res://scripts/enemies/data/projectile_attack_definition.gd" id="4_ygy60"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="5_lwbsu"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ranged_enemy.tscn" id="6_bihke"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="7_8h44h"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="8_gyebw"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="9_bsbki"]
+
+[sub_resource type="Resource" id="Resource_gnt40"]
+script = ExtResource("2_plyqi")
+id = &"burbuja_abisal"
+speed = 70.0
+motion = 1
+knockback = 40.0
+radius = 5.0
+color = Color(0.48235294, 0.8784314, 0.6901961, 1)
+sine_amplitude = 8.0
+sine_frequency = 1.2
+
+[sub_resource type="Resource" id="Resource_dmabg"]
+script = ExtResource("5_lwbsu")
+shape = 2
+color = Color(0.5568628, 0.9411765, 0.7529412, 1)
+size = Vector2(10, 10)
+offset = Vector2(14, -8)
+
+[sub_resource type="Resource" id="Resource_gdedt"]
+script = ExtResource("4_ygy60")
+projectile = SubResource("Resource_gnt40")
+spawn_offset = Vector2(14, -8)
+id = &"burbuja_abisal"
+display_name = "Burbuja Abisal"
+runner_scene = ExtResource("3_dq3og")
+windup_beats = 0.8
+active_beats = 0.2
+cooldown_beats = 2.8
+damage = 8.0
+range_min = 60.0
+range_max = 170.0
+telegraph = SubResource("Resource_dmabg")
+
+[sub_resource type="Resource" id="Resource_aif55"]
+script = ExtResource("9_bsbki")
+silhouette = &"floating"
+primary_color = Color(0.16862746, 0.2901961, 0.2901961, 1)
+accent_color = Color(0.48235294, 0.8784314, 0.6901961, 1)
+glow_color = Color(0.48235294, 0.8784314, 0.6901961, 1)
+
+[resource]
+script = ExtResource("8_gyebw")
+id = &"mini_cthulhu"
+display_name = "Mini Cthulhu"
+act = 2
+behavior_scene = ExtResource("6_bihke")
+max_hp = 34.0
+move_speed = 38.0
+chase_speed = 50.0
+body_size = Vector2(14, 20)
+preferred_range = Vector2(80, 150)
+stagger_resistance = 0.2
+echo_reward = 12
+attacks = Array[ExtResource("1_eodh0")]([SubResource("Resource_gdedt")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_aif55")
+tags = PackedStringArray()
