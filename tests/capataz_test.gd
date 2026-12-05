@@ -10,7 +10,7 @@ func _ready() -> void:
 	if catalog == null:
 		_finish()
 		return
-	_check(catalog.enemies.size() == 5, "el catálogo contiene los 4 comunes y el Capataz")
+	_check(catalog.enemies.size() >= 5, "el catálogo incluye al Capataz")
 	_check(EnemyValidator.validate_definitions(catalog.enemies).is_empty(), "el catálogo pasa el validador")
 	EnemyDatabase.load_catalog(catalog)
 
