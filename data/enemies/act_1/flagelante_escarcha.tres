@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_guuj3"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="2_lkq45"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/line_attack.tscn" id="3_bdae8"]
+[ext_resource type="Script" path="res://scripts/enemies/data/line_attack_definition.gd" id="4_dplfh"]
+[ext_resource type="Script" path="res://scripts/enemies/data/status_effect_definition.gd" id="5_0qrtb"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="6_vjke2"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/ranged_enemy.tscn" id="7_e6hvo"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="8_4qxjd"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="9_q2r4f"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="10_puatt"]
+
+[sub_resource type="Resource" id="Resource_cdjtj"]
+script = ExtResource("2_lkq45")
+size = Vector2(104, 12)
+radius = 0.0
+
+[sub_resource type="Resource" id="Resource_tym3t"]
+script = ExtResource("5_0qrtb")
+id = &"escarcha"
+color = Color(0.7254902, 0.90588236, 1, 1)
+
+[sub_resource type="Resource" id="Resource_a5yrk"]
+script = ExtResource("6_vjke2")
+shape = 4
+color = Color(0.7254902, 0.90588236, 1, 1)
+size = Vector2(104, 12)
+offset = Vector2(0, -2)
+
+[sub_resource type="Resource" id="Resource_w3txe"]
+script = ExtResource("4_dplfh")
+id = &"latigazo_glacial"
+display_name = "Latigazo Glacial"
+runner_scene = ExtResource("3_bdae8")
+windup_beats = 0.75
+recover_beats = 0.9
+cooldown_beats = 3.0
+damage = 9.0
+status_effect = SubResource("Resource_tym3t")
+hitbox = SubResource("Resource_cdjtj")
+range_min = 48.0
+range_max = 120.0
+telegraph = SubResource("Resource_a5yrk")
+
+[sub_resource type="Resource" id="Resource_1kcqj"]
+script = ExtResource("10_puatt")
+primary_color = Color(0.2, 0.2509804, 0.30980393, 1)
+accent_color = Color(0.7254902, 0.90588236, 1, 1)
+glow_color = Color(0.7254902, 0.90588236, 1, 1)
+
+[resource]
+script = ExtResource("9_q2r4f")
+id = &"flagelante_escarcha"
+display_name = "Flagelante de Escarcha"
+behavior_scene = ExtResource("7_e6hvo")
+move_speed = 38.0
+chase_speed = 48.0
+preferred_range = Vector2(72, 112)
+stagger_resistance = 0.2
+echo_reward = 9
+attacks = Array[ExtResource("1_guuj3")]([SubResource("Resource_w3txe")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_1kcqj")
+tags = PackedStringArray()

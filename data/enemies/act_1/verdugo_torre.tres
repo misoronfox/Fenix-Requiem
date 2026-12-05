@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_3hjqc"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="2_aqxem"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/melee_arc_attack.tscn" id="3_xhuir"]
+[ext_resource type="Script" path="res://scripts/enemies/data/melee_arc_attack_definition.gd" id="4_2sr4q"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="5_nrvj4"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/heavy_enemy.tscn" id="6_5hqap"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="7_3xjot"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="8_mgxfg"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="9_yjr4f"]
+
+[sub_resource type="Resource" id="Resource_wh11l"]
+script = ExtResource("2_aqxem")
+size = Vector2(30, 24)
+offset = Vector2(14, -6)
+
+[sub_resource type="Resource" id="Resource_b8n0w"]
+script = ExtResource("5_nrvj4")
+color = Color(1, 0.33333334, 0.26666668, 1)
+size = Vector2(34, 34)
+offset = Vector2(14, 0)
+arc_degrees = 80.0
+
+[sub_resource type="Resource" id="Resource_647dm"]
+script = ExtResource("4_2sr4q")
+id = &"tajo_ejecucion"
+display_name = "Tajo de Ejecución"
+runner_scene = ExtResource("3_xhuir")
+active_beats = 0.3
+recover_beats = 1.25
+cooldown_beats = 3.5
+damage = 16.0
+knockback = 220.0
+heavy = true
+hitbox = SubResource("Resource_wh11l")
+range_max = 32.0
+telegraph = SubResource("Resource_b8n0w")
+
+[sub_resource type="Resource" id="Resource_4ywry"]
+script = ExtResource("9_yjr4f")
+silhouette = &"giant"
+primary_color = Color(0.2901961, 0.17254902, 0.17254902, 1)
+accent_color = Color(1, 0.33333334, 0.26666668, 1)
+glow_color = Color(1, 0.33333334, 0.26666668, 1)
+
+[resource]
+script = ExtResource("8_mgxfg")
+id = &"verdugo_torre"
+display_name = "Verdugo de la Torre"
+behavior_scene = ExtResource("6_5hqap")
+max_hp = 78.0
+move_speed = 26.0
+chase_speed = 36.0
+body_size = Vector2(18, 28)
+preferred_range = Vector2(0, 30)
+stagger_resistance = 0.65
+knockback_resistance = 0.45
+echo_reward = 16
+attacks = Array[ExtResource("1_3hjqc")]([SubResource("Resource_647dm")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_4ywry")
+tags = PackedStringArray("heavy")
