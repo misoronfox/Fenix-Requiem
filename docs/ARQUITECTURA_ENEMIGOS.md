@@ -1331,6 +1331,10 @@ godot --headless --path . res://tests/validate_enemies.tscn
 - [ ] Prueba en arena y en el nivel real, a 1.0x y 0.6x.
 - [ ] Fila marcada en `PLAN_ENEMIGOS.md`.
 
+### 17.2 Revisiones de reutilización
+
+- **Acto I (F2-05):** [`REVISION_REUTILIZACION_F2.md`](./REVISION_REUTILIZACION_F2.md). Veredicto GO: seis enemigos, cero scripts propios, solo datos sobre arquetipos y runners compartidos. Pendiente menor: si aparece una tercera arena de depuración, extraer `ArenaShell` para no repetir la construcción de jugador/HUD/cámara.
+
 ---
 
 ## 18. Cómo añadir un ataque nuevo
