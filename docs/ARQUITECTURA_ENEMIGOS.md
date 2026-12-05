@@ -314,7 +314,7 @@ Definidas en `project.godot` (`[layer_names]`) y en `scripts/combat/collision_la
 Reglas:
 
 - Los `Hitbox` son `Area2D` en la capa de su equipo y detectan solo el cuerpo contrario.
-- Un proyectil enemigo usa `ENEMY_PROJECTILE_MASK` (`world` + `player`); uno del jugador usa `PLAYER_PROJECTILE_MASK` (`world` + `enemy`).
+- Un proyectil enemigo vive en `projectile` y enmascara `player` + `world`; uno del jugador enmascara `enemy` + `world`. La máscara se compone con `CollisionLayers.hitbox_mask(team)` y `CollisionLayers.WORLD` cuando `despawn_on_wall` está activo.
 - Los cuerpos no detectan hitboxes; la detección vive en el `Area2D`.
 - Los pickups son `Area2D` con `PICKUP_MASK`; el nivel actual sigue usando distancia manual hasta que se migre.
 
@@ -793,11 +793,26 @@ Implementado en `scripts/enemies/attacks/line_attack.gd`.
 
 ### 7.6 `ProjectileAttack`
 
-1. En `active`, instancia o reutiliza proyectiles del pool.
-2. Configura dirección, velocidad, movimiento (lineal, senoidal, homing, arco), daño, knockback y estado.
-3. El proyectil se limpia al impactar, al expirar o al salir de la pantalla.
-4. Los proyectiles enemigos usan una capa de colisión propia y no colisionan entre sí.
-5. El `max_pierces` limita cuántos objetivos puede atravesar.
+Implementado en `scripts/enemies/attacks/projectile_attack.gd`.
+
+1. En el primer instante de `active` llama a `fire()`.
+2. `fire()` crea `projectile_count` proyectiles con `spawn_offset` y la dispersión de la definición (`EVEN` o `RANDOM`).
+3. La dirección base sale de `aim`: `TARGET` apunta al jugador, `FACING` usa el lado del atacante y `SELF` dispara hacia arriba.
+4. Los proyectiles sobreviven al runner; el ataque no los libera en `_cleanup()`.
+5. Emite `projectiles_fired(projectiles)` para pruebas y VFX.
+6. `inherit_velocity` suma la velocidad del atacante al proyectil.
+
+#### 7.6.1 `Projectile`
+
+Implementado en `scripts/combat/projectile.gd`, con pool en `scripts/combat/projectile_pool.gd`.
+
+- `Area2D` en la capa `projectile`; `monitorable = true` para que detecte también cuerpos estáticos (paredes) en Godot 4.7.
+- `configure(def, team, direction, source, homing_target)` fija datos, máscara, forma y velocidad; puede llamarse antes de entrar al árbol.
+- Movimiento: `LINEAR`, `SINE`, `HOMING` (gira hacia el objetivo con `homing_strength`) y `ARC` (aplica `gravity`).
+- Detección por señales y sondeo explícito; deduplica por instancia.
+- Daño con `hit(dmg, from_dir, heavy)` y degradación a `take_damage(int)`. Estado alterado solo si el objetivo implementa `apply_status()`.
+- Se apaga por `lifetime`, por impacto (salvo `max_pierces`), por pared (`despawn_on_wall`) o por salir de `bounds`.
+- `ProjectilePool.acquire()` reutiliza instancias; `release()` las saca del árbol y las guarda; `clear()` las libera.
 
 ### 7.7 `DashAttack`
 
@@ -1163,7 +1178,7 @@ Pendiente para F1-09/F1-12:
 
 ### 15.2 Validación automática
 
-Ya existen dos pruebas de humo ejecutables como escena:
+Estas pruebas de humo se ejecutan como escena:
 
 ```bash
 godot --headless --path . res://tests/enemy_data_test.tscn    # ENEMY_DATA_TESTS_OK (F1-01)
@@ -1171,6 +1186,7 @@ godot --headless --path . res://tests/enemy_base_test.tscn    # ENEMY_BASE_TESTS
 godot --headless --path . res://tests/combat_hitbox_test.tscn # COMBAT_HITBOX_TESTS_OK (F1-03)
 godot --headless --path . res://tests/telegraph_test.tscn    # TELEGRAPH_TESTS_OK (F1-04)
 godot --headless --path . res://tests/attack_test.tscn       # ATTACK_TESTS_OK (F1-05)
+godot --headless --path . res://tests/projectile_test.tscn   # PROJECTILE_TESTS_OK (F1-06)
 ```
 
 `tests/validate_enemies.gd` (F1-12) debe ejecutarse en modo *headless* y comprobar:
