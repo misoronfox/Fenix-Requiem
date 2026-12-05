@@ -1091,6 +1091,10 @@ static func clear() -> void
 - `EnemyFactory` (`scripts/enemies/enemy_factory.gd`) instancia `behavior_scene`, asigna `definition` antes de entrar al árbol y coloca el cuerpo.
 - Los IDs se resuelven solo aquí; las tareas de contenido deben registrar sus definiciones (o cargar un `EnemyCatalog`).
 - Escenas base de arquetipo en `scenes/enemies/`: `melee_enemy.tscn`, `heavy_enemy.tscn`, `ranged_enemy.tscn`, `flying_enemy.tscn`, `charger_enemy.tscn`.
+- **Catálogo externo:** `catalog.tres` debe contener referencias `ExtResource` a `data/enemies/act_*/*.tres`, no copias embebidas. Tras editar o añadir una definición, reconstruirlo con:
+  ```bash
+  godot --headless --path . res://tools/rebuild_catalog.tscn
+  ```
 
 ### 12.2 Spawns en el nivel
 
@@ -1302,6 +1306,7 @@ godot --headless --path . res://tests/validate_enemies.tscn
 | `scripts/debug/act1_arena.gd` | Vertical slice del Acto I por rondas (F2-04). |
 | `scripts/debug/enemy_debug_overlay.gd` | Overlay con estado/HP/ataque/fase. |
 | `scenes/enemies/` | Escenas base de arquetipos, jefe y minijefe. |
+| `tools/rebuild_catalog.tscn` | Reconstruye `catalog.tres` con referencias externas. |
 | `tests/` | Pruebas headless y `validate_enemies.tscn`. |
 
 ---
@@ -1313,12 +1318,11 @@ godot --headless --path . res://tests/validate_enemies.tscn
 3. **Crear o reutilizar ataques.** Duplicar un `.tres` de ataque similar; ajustar tiempos, daño, rango, *telegraph*, hitbox, proyectil y estado. Asignar `runner_scene` (el validador lo exige).
 4. **Asignar ataques.** Añadirlos a `definition.attacks`; para jefes, repartirlos en `phases` ordenadas de mayor a menor `hp_threshold`.
 5. **Configurar visual.** Asignar `EnemyVisualProfile` o un `AnimatedSprite2D` si ya existe arte.
-6. **Registrar.** Añadir la definición a `catalog.tres` y cargarla:
-   ```gdscript
-   var catalog := load("res://data/enemies/catalog.tres") as EnemyCatalog
-   EnemyDatabase.load_catalog(catalog)
+6. **Registrar.** Añadir la definición al catálogo reconstruyéndolo desde los `.tres` externos:
+   ```bash
+   godot --headless --path . res://tools/rebuild_catalog.tscn
    ```
-   Para contenido por acto también se puede llamar `EnemyDatabase.register(definition)`.
+   Para contenido por acto también se puede llamar `EnemyDatabase.register(definition)` en tiempo de ejecución.
 7. **Asignar al nivel.** Añadir la letra/ID a `enemy_legend` del nivel; el ID debe existir en `EnemyDatabase` para que `EnemyFactory` lo instancie.
 8. **Validar.** Ejecutar `tests/validate_enemies.tscn` (catálogo) y `tests/enemy_validation_test.tscn` (reglas del validador).
 9. **Probar.** Arena (`F5`/`F6` para el overlay) + plantilla de QA del arquetipo + prueba en el nivel real.
@@ -1339,6 +1343,7 @@ godot --headless --path . res://tests/validate_enemies.tscn
 ### 17.2 Revisiones de reutilización
 
 - **Acto I (F2-05):** [`REVISION_REUTILIZACION_F2.md`](./REVISION_REUTILIZACION_F2.md). Veredicto GO: seis enemigos, cero scripts propios, solo datos sobre arquetipos y runners compartidos. Pendiente menor: si aparece una tercera arena de depuración, extraer `ArenaShell` para no repetir la construcción de jugador/HUD/cámara.
+- **Actos I–VI (F3-06):** [`VARIEDAD_POR_ACTO.md`](./VARIEDAD_POR_ACTO.md). Matriz de roles y tres ajustes de datos (Diablillo y Sombra como embestidores; Espectro de Ceniza a distancia).
 
 ---
 

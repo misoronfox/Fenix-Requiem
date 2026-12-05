@@ -35,13 +35,13 @@ func _test_diablillo(catalog: EnemyCatalog) -> void:
 	_check(definition != null, "existe el Diablillo de Cenizas")
 	if definition == null:
 		return
-	_check(definition.behavior_scene == preload("res://scenes/enemies/melee_enemy.tscn"), "el diablillo usa MeleeEnemy")
+	_check(definition.behavior_scene == preload("res://scenes/enemies/charger_enemy.tscn"), "el diablillo usa ChargerEnemy")
 	_check(definition.attacks.size() == 1, "el diablillo tiene un ataque")
 	if definition.attacks.size() == 1:
-		var attack := definition.attacks[0] as MeleeArcAttackDefinition
+		var attack := definition.attacks[0] as DashAttackDefinition
 		_check(attack != null and attack.id == &"varetazo_abedul", "el ataque es Varetazo de Abedul")
 		_check(attack.telegraph.shape == TelegraphDefinition.Shape.ARC, "el varetazo se telegrafía en arco")
-		_check(attack.range_max <= 30.0, "el varetazo es de alcance corto")
+		_check(attack.dash_distance <= 50.0, "el varetazo es una embestida corta")
 
 
 func _test_espectro(catalog: EnemyCatalog) -> void:
@@ -113,7 +113,9 @@ func _test_spawns(catalog: EnemyCatalog) -> void:
 
 func _archetype_ok(enemy: EnemyBase, id: StringName) -> bool:
 	match id:
-		&"diablillo_cenizas", &"espectro_opulencia":
+		&"diablillo_cenizas":
+			return enemy is ChargerEnemy
+		&"espectro_opulencia":
 			return enemy is MeleeEnemy and not enemy is HeavyEnemy
 		&"flagelante_escarcha":
 			return enemy is RangedEnemy

@@ -59,8 +59,9 @@ func _test_espectro(catalog: EnemyCatalog) -> void:
 	if definition == null:
 		return
 	_check(definition.visual != null and definition.visual.silhouette == &"spectral", "el Espectro usa silueta espectral")
-	var attack := definition.attacks[0] as MeleeArcAttackDefinition
-	_check(attack != null, "Lamento de Brasas es un arco")
+	_check(definition.behavior_scene == preload("res://scenes/enemies/ranged_enemy.tscn"), "el Espectro usa RangedEnemy")
+	var attack := definition.attacks[0] as LineAttackDefinition
+	_check(attack != null, "Lamento de Brasas es una línea")
 	if attack != null:
 		_check(attack.status_effect != null and attack.status_effect.kind == StatusEffectDefinition.Kind.BURN, "el lamento quema")
 

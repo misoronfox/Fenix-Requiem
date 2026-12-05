@@ -297,6 +297,7 @@ LevelData.enemy_legend / spawns
 | F3-03 ✅ | 2026-12-05 | [#26](https://github.com/misoronfox/Fenix-Requiem/pull/26) | 4 comunes del Acto IV en `data/enemies/act_4/` (POISON, SLOW, vuelo y arco pesado); test `ACT4_COMMONS_TESTS_OK`. |
 | F3-04 ✅ | 2026-12-05 | [#27](https://github.com/misoronfox/Fenix-Requiem/pull/27) | 4 comunes del Acto V en `data/enemies/act_5/` (BURN, combo con remate pesado, espectro y sismo); test `ACT5_COMMONS_TESTS_OK`. |
 | F3-05 ✅ | 2026-12-05 | [#28](https://github.com/misoronfox/Fenix-Requiem/pull/28) | 4 comunes del Acto VI en `data/enemies/act_6/` (siluetas espectrales, DISORIENT y sismo); test `ACT6_COMMONS_TESTS_OK`. |
+| F3-06 ✅ | 2026-12-05 | [#29](https://github.com/misoronfox/Fenix-Requiem/pull/29) | Pase de variedad por acto (`VARIEDAD_POR_ACTO.md`), ajustes de arquetipo en Actos I/V/VI y catálogo externo (`rebuild_catalog.tscn`). |
 
 ### Fase 0 — Preparación (antes de tocar enemigos)
 
@@ -344,7 +345,7 @@ LevelData.enemy_legend / spawns
 | F3-03 ✅ | Acto IV: `E4-01` a `E4-04`. | F2-05 | M | 4 enemigos |
 | F3-04 ✅ | Acto V: `E5-01` a `E5-04`. | F2-05 | M | 4 enemigos |
 | F3-05 ✅ | Acto VI: `E6-01` a `E6-04`. | F2-05 | M | 4 enemigos |
-| F3-06 | Pase de variedad: asegurar que cada acto tenga al menos un cuerpo a cuerpo rápido, uno pesado, uno a distancia y uno volador o embestidor. | F3-01..05 | S | Tabla de roles por acto |
+| F3-06 ✅ | Pase de variedad: asegurar que cada acto tenga al menos un cuerpo a cuerpo rápido, uno pesado, uno a distancia y uno volador o embestidor. | F3-01..05 | S | Tabla de roles por acto |
 
 ### Fase 4 — Minijefes restantes
 
@@ -384,7 +385,7 @@ LevelData.enemy_legend / spawns
 
 | ID | Nombre | Rol | Arquetipo | Ataques | Recompensa |
 |---|---|---|---|---|---|
-| E1-01 | Diablillo de Cenizas | Común | `MeleeEnemy` | Varetazo de Abedul | Echoes |
+| E1-01 | Diablillo de Cenizas | Común | `ChargerEnemy` | Varetazo de Abedul | Echoes |
 | E1-02 | Espectro de la Opulencia | Común | `MeleeEnemy` | Segada de Cadenas | Echoes |
 | E1-03 | Flagelante de Escarcha | Común | `RangedEnemy` | Latigazo Glacial | Echoes |
 | E1-04 | Verdugo de la Torre | Común | `HeavyEnemy` | Tajo de Ejecución | Echoes |
@@ -438,7 +439,7 @@ LevelData.enemy_legend / spawns
 |---|---|---|---|---|---|
 | E5-01 | Sabueso de Magma | Común | `ChargerEnemy` | Embestida de Brasas | Echoes |
 | E5-02 | Torturador Abrazador | Común | `MeleeEnemy` | Latigazo Ígneo + Maza de Púas | Echoes |
-| E5-03 | Espectro de Ceniza | Común | `MeleeEnemy` | Lamento de Brasas | Echoes |
+| E5-03 | Espectro de Ceniza | Común | `RangedEnemy` | Lamento de Brasas | Echoes |
 | E5-04 | Golem de Basalto | Común | `HeavyEnemy` | Puño Sísmico de Magma | Echoes |
 | E5-M1 | El Carcelero de los Condenados | Minijefe | `MinibossEnemy` | Tajo de la Segadora Infernal · Liberación de las Almas | Echoes / mejora (TBD) |
 | E5-B1 | LuzBell | Jefe | `BossEnemy` | 4 ataques (ver ficha) | Progreso al Acto VI (TBD) |
@@ -449,7 +450,7 @@ LevelData.enemy_legend / spawns
 
 | ID | Nombre | Rol | Arquetipo | Ataques | Recompensa |
 |---|---|---|---|---|---|
-| E6-01 | Sombra de Pesadilla | Común | `MeleeEnemy` | Zarpazo Umbrío | Echoes |
+| E6-01 | Sombra de Pesadilla | Común | `ChargerEnemy` | Zarpazo Umbrío | Echoes |
 | E6-02 | Espectro de la Tropa | Común | `MeleeEnemy` | Tajo de Espada Sombría | Echoes |
 | E6-03 | Tejedor de Ilusiones | Común | `RangedEnemy` | Esfera de Pesadilla | Echoes |
 | E6-04 | Mole de Ceniza y Ruina | Común | `HeavyEnemy` | Golpe de Puño Ruinoso | Echoes |
@@ -457,6 +458,8 @@ LevelData.enemy_legend / spawns
 | E6-B1 | Randall Flagg | Jefe final | `BossEnemy` | Tránsito y Portal · Golpe del Bastón · Terror Nocturno | Final del juego |
 
 **IDs técnicos del Acto VI (F3-05):** `sombra_pesadilla`, `espectro_tropa`, `tejedor_ilusiones`, `mole_ceniza_ruina` en `data/enemies/act_6/`.
+
+**Pase de variedad (F3-06):** el Diablillo y la Sombra pasan a `ChargerEnemy`, y el Espectro de Ceniza a `RangedEnemy`, para que cada acto cubra los cuatro roles. Ver [`VARIEDAD_POR_ACTO.md`](./VARIEDAD_POR_ACTO.md).
 
 ### 7.1 Checklist de progreso
 
