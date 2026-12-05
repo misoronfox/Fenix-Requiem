@@ -302,6 +302,7 @@ LevelData.enemy_legend / spawns
 | F4-02 ✅ | 2026-12-05 | [#31](https://github.com/misoronfox/Fenix-Requiem/pull/31) | Minijefe Heraldo de la Abominación (`heraldo_abominacion.tres`, Acto III) con Tajo de Carnicero y Embestida de la Brecha; test `HERALDO_TESTS_OK`. |
 | F4-03 ✅ | 2026-12-05 | [#32](https://github.com/misoronfox/Fenix-Requiem/pull/32) | Minijefe El Alguacil Pestilente (`alguacil_pestilente.tres`, Acto IV) con Segada de Alabarda y Estocada de Miasma (`POISON`); test `ALGUACIL_TESTS_OK`. |
 | F4-04 ✅ | 2026-12-05 | [#33](https://github.com/misoronfox/Fenix-Requiem/pull/33) | Minijefe El Carcelero de los Condenados (`carcelero_condenados.tres`, Acto V) con Segadora y Liberación de Almas (`DISORIENT`); test `CARCELERO_TESTS_OK`. |
+| F4-05 ✅ | 2026-12-05 | [#34](https://github.com/misoronfox/Fenix-Requiem/pull/34) | Minijefe Eco del Fénix Caído (`eco_fenix_caido.tres`, Acto VI) con Hoja Abisal, Embate de Ceniza (`BURN`) y cierre `LORE`; test `ECO_FENIX_TESTS_OK`. |
 
 ### Fase 0 — Preparación (antes de tocar enemigos)
 
@@ -359,7 +360,7 @@ LevelData.enemy_legend / spawns
 | F4-02 ✅ | Heraldo de la Abominación (`E3-M1`). | F3-02 | L | Minijefe |
 | F4-03 ✅ | El Alguacil Pestilente (`E4-M1`). | F3-03 | L | Minijefe |
 | F4-04 ✅ | El Carcelero de los Condenados (`E5-M1`). | F3-04 | L | Minijefe |
-| F4-05 | Eco del Fénix Caído (`E6-M1`). | F3-05 | L | Minijefe + lore |
+| F4-05 ✅ | Eco del Fénix Caído (`E6-M1`). | F3-05 | L | Minijefe + lore |
 
 ### Fase 5 — Jefes restantes
 
@@ -514,7 +515,7 @@ Marcar a medida que cada enemigo cumpla la definición de terminado.
 - [ ] `E6-02` Espectro de la Tropa
 - [ ] `E6-03` Tejedor de Ilusiones
 - [ ] `E6-04` Mole de Ceniza y Ruina
-- [ ] `E6-M1` Eco del Fénix Caído
+- [x] `E6-M1` Eco del Fénix Caído
 - [ ] `E6-B1` Randall Flagg
 
 ---
