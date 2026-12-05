@@ -54,6 +54,7 @@ func fire() -> Array[Projectile]:
 			target
 		)
 		projectile.global_position = spawn
+		projectile.damage_multiplier = damage_multiplier
 		if _inherits_velocity() and attacker is CharacterBody2D:
 			projectile.add_inherited_velocity((attacker as CharacterBody2D).velocity)
 		fired.append(projectile)

@@ -396,20 +396,26 @@ Los cinco son delgados: el moveset real sale de `EnemyDefinition.attacks` y lo e
 
 ### 5.3 `BossEnemy`
 
+Implementado en `scripts/enemies/boss_enemy.gd` (F1-10).
+
 - Extiende `EnemyBase`.
-- Tiene una lista de `BossPhase`.
-- Selecciona ataques por fase, distancia, cooldown y peso.
-- Evita repetir el mismo ataque más de N veces seguidas.
-- Gestiona transiciones de fase invulnerables y señales de HUD.
-- Puede tener introducción, muerte y recompensa.
+- `phases` se ordena de mayor a menor `hp_threshold`; si la definición no trae fases, sintetiza una con `definition.attacks`.
+- `current_phase` define ataques, `move_speed_multiplier`, `damage_multiplier`, `cooldown_multiplier` y `max_repeats`.
+- `attacks_in_range()` filtra por la fase activa y excluye un ataque repetido más de `max_repeats` veces.
+- Al cruzar un umbral inicia una transición invulnerable durante `transition_beats`; `hit()` no entra durante la transición.
+- Señales `phase_changed`, `phase_transition_started`, `phase_transition_finished`, `intro_started` e `intro_finished`.
+- `begin_intro(beats)` ofrece una intro invulnerable opcional.
+- `_configure_runner()` hereda `damage_multiplier` al runner; `mark_attack_used()` aplica `cooldown_multiplier`.
 - No contiene la lógica de cada ataque; solo la secuencia.
 
 ### 5.4 `MinibossEnemy`
 
+Implementado en `scripts/enemies/miniboss_enemy.gd` (F1-10).
+
 - Extiende `BossEnemy`.
-- Una sola fase, sin transición.
-- Barra de minijefe y recompensa.
-- Se usa para los 6 minijefes.
+- `_can_transition()` devuelve `false`: un solo encuentro, sin transición.
+- La definición de un minijefe no declara `phases`; `BossEnemy` sintetiza una fase única con `definition.attacks`.
+- Entra al grupo `minibosses` desde `EnemyBase` según `definition.role`.
 
 ### 5.5 `Telegraph` (F1-04)
 
@@ -760,6 +766,8 @@ Implementado en `scripts/enemies/attacks/attack_base.gd` (F1-05):
 - `RECOVER`: desactiva y libera el hitbox; el enemigo queda vulnerable.
 - Al terminar emite `finished` y se libera. `cancel()` hace lo mismo al aturdir o morir.
 - `runner_scene` es opcional: si falta, `EnemyBase` elige `MeleeArcAttack`, `SlamAttack` o `LineAttack` por el tipo de definición. Desde F1-07 la resolución vive en `AttackFactory` (`scripts/enemies/attacks/attack_factory.gd`), que también reutiliza `ComboAttack` para sus pasos.
+- `damage_multiplier` (F1-10) escala el daño del hitbox; los jefes lo fijan por fase.
+- `EnemyBase._configure_runner()` permite que jefes ajusten el runner antes de ejecutarlo.
 - `EnemyBase` gestiona el cooldown por `attack.id` y solo elige ataques listos (`pick_attack()`).
 
 ### 7.3 `MeleeArcAttack`
@@ -1200,6 +1208,7 @@ godot --headless --path . res://tests/projectile_test.tscn   # PROJECTILE_TESTS_
 godot --headless --path . res://tests/advanced_attack_test.tscn # ADVANCED_ATTACK_TESTS_OK (F1-07)
 godot --headless --path . res://tests/status_effect_test.tscn   # STATUS_EFFECT_TESTS_OK (F1-08)
 godot --headless --path . res://tests/enemy_database_test.tscn  # ENEMY_DATABASE_TESTS_OK (F1-09)
+godot --headless --path . res://tests/boss_enemy_test.tscn     # BOSS_TESTS_OK (F1-10)
 ```
 
 `tests/validate_enemies.gd` (F1-12) debe ejecutarse en modo *headless* y comprobar:

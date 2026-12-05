@@ -315,6 +315,7 @@ func try_start_attack(attack: AttackDefinition) -> bool:
 	if runner == null:
 		return false
 	runner.definition = attack
+	_configure_runner(runner)
 	add_child(runner)
 	if not runner.execute(self, get_player()):
 		runner.queue_free()
@@ -331,6 +332,11 @@ func try_start_attack(attack: AttackDefinition) -> bool:
 
 func _create_runner(attack: AttackDefinition) -> AttackBase:
 	return AttackFactory.create(attack)
+
+
+## Gancho para que jefes/fases ajusten el runner antes de ejecutarlo.
+func _configure_runner(_runner: AttackBase) -> void:
+	pass
 
 
 func _on_attack_finished(runner: AttackBase) -> void:
