@@ -1,7 +1,7 @@
 # Plan de implementación de enemigos — Fénix: Réquiem
 
-**Versión:** 1.0 (planificación)  
-**Fecha:** 2026-12-04  
+**Versión:** 1.1 (planificación; contratos F0-01 congelados)  
+**Fecha:** 2026-12-05  
 **Fuente de diseño:** `DOCUMENTO DE DISEÑO FENIX.docx`  
 **Documento técnico complementario:** [`ARQUITECTURA_ENEMIGOS.md`](./ARQUITECTURA_ENEMIGOS.md)  
 **Proyecto:** `Fenix-Requiem` (Godot 4.7, 2D, combate rítmico)
@@ -240,11 +240,19 @@ LevelData.enemy_legend / spawns
 
 ## 6. Fases y hitos
 
+### Registro de tareas completadas
+
+> `✅` = implementada, verificada y fusionada en `main`. La columna PR enlaza la evidencia y el historial de revisión.
+
+| Tarea | Fecha | PR | Notas |
+|---|---|---|---|
+| F0-01 ✅ | 2026-12-05 | [#2](https://github.com/misoronfox/Fenix-Requiem/pull/2) | Contratos congelados contra `main` (`847a0eb`); IDs de recompensa alineados con `scripts/player.gd`; plan y arquitectura publicados. |
+
 ### Fase 0 — Preparación (antes de tocar enemigos)
 
 | ID | Tarea | Depende | Complejidad | Salida |
 |---|---|---|---|---|
-| F0-01 | Auditar y congelar contratos con jugador, `Conductor`, `GameState`, `HUD` y `level.gd`. Documentar qué se puede cambiar y qué no. | — | S | Sección de contratos aprobada |
+| F0-01 ✅ | Auditar y congelar contratos con jugador, `Conductor`, `GameState`, `HUD` y `level.gd`. Documentar qué se puede cambiar y qué no. | — | S | Sección de contratos aprobada |
 | F0-02 | Crear una copia de seguridad del proyecto y una escena de arena de pruebas. | F0-01 | S | `scenes/debug/enemy_arena.tscn` |
 | F0-03 | Definir las capas de colisión (mundo, jugador, enemigo, hitbox de jugador, hitbox de enemigo, proyectiles, pickups). | F0-01 | S | `project.godot` + tabla de capas |
 | F0-04 | Registrar las decisiones de diseño confirmadas y actualizar la tabla de progresión/catálogo. | — | S | Catálogo alineado |
