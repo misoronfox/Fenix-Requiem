@@ -1252,6 +1252,7 @@ godot --headless --path . res://tests/pazuzu_test.tscn          # PAZUZU_TESTS_O
 godot --headless --path . res://tests/luzbell_test.tscn         # LUZBELL_TESTS_OK (F5-04)
 godot --headless --path . res://tests/randall_test.tscn         # RANDALL_TESTS_OK (F5-05)
 godot --headless --path . res://tests/balance_test.tscn         # BALANCE_TESTS_OK (F6-01)
+godot --headless --path . res://tests/performance_stress_test.tscn # PERF_STRESS_OK (F6-02)
 ```
 
 `tests/validate_enemies.tscn` (F1-12) se ejecuta en modo *headless* y comprueba:
