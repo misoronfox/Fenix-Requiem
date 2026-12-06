@@ -1,7 +1,7 @@
 # Arquitectura de enemigos — Fénix: Réquiem
 
-**Versión:** 1.0  
-**Fecha:** 2026-12-04  
+**Versión:** 2.0  
+**Fecha:** 2026-12-05  
 **Proyecto:** `Fenix-Requiem` (Godot 4.7, 2D)  
 **Plan de implementación:** [`PLAN_ENEMIGOS.md`](./PLAN_ENEMIGOS.md)
 
@@ -1320,6 +1320,10 @@ godot --headless --path . res://tests/validate_enemies.tscn
 | `scripts/debug/enemy_debug_overlay.gd` | Overlay con estado/HP/ataque/fase. |
 | `scenes/enemies/` | Escenas base de arquetipos, jefe y minijefe. |
 | `tools/rebuild_catalog.tscn` | Reconstruye `catalog.tres` con referencias externas. |
+| `tools/run_all_tests.ps1` | Ejecuta las 37 escenas headless con timeout máximo por prueba. |
+| `docs/BALANCE_ENEMIGOS.md` | Tabla de balance y tuning por acto (F6-01). |
+| `docs/REPORTE_RENDIMIENTO.md` | Reporte de estrés de 32 enemigos y pool (F6-02). |
+| `docs/QA_ENEMIGOS.md` | Checklist firmado de QA y cobertura 37/37 (F6-04). |
 | `tests/` | Pruebas headless y `validate_enemies.tscn`. |
 
 ---
