@@ -312,6 +312,7 @@ LevelData.enemy_legend / spawns
 | F6-02 ✅ | 2026-12-05 | [#41](https://github.com/misoronfox/Fenix-Requiem/pull/41) | Prueba de estrés con 32 enemigos + 16 proyectiles en pool (`REPORTE_RENDIMIENTO.md`); test `PERF_STRESS_OK`. |
 | F6-03 ✅ | 2026-12-05 | [#42](https://github.com/misoronfox/Fenix-Requiem/pull/42) | Telegrafía por forma además de color y opción `GameState.reduced_flash` en `Telegraph`; test `ACCESSIBILITY_TESTS_OK`. |
 | F6-04 ✅ | 2026-12-05 | [#43](https://github.com/misoronfox/Fenix-Requiem/pull/43) | QA completa (`QA_ENEMIGOS.md`, 37/37 pruebas headless OK) y runner `tools/run_all_tests.ps1` con timeout. |
+| F6-05 ✅ | 2026-12-05 | [#44](https://github.com/misoronfox/Fenix-Requiem/pull/44) | Documentación final (`PLAN_ENEMIGOS.md` v2.0, `ARQUITECTURA_ENEMIGOS.md` v2.0, 36/36 enemigos marcados). |
 
 ### Fase 0 — Preparación (antes de tocar enemigos)
 
@@ -389,7 +390,7 @@ LevelData.enemy_legend / spawns
 | F6-02 ✅ | Rendimiento: 30+ enemigos, proyectiles y VFX a 60 FPS. | F2..F5 | M | Reporte de perfilado |
 | F6-03 ✅ | Accesibilidad: telegrafía por forma además de color, opción de reducir destellos. | F1-04 | S | Ajustes |
 | F6-04 ✅ | QA completa con las plantillas de la sección 9. | F2..F5 | L | Checklist firmado |
-| F6-05 | Documentación final y catálogo actualizado. | F6-04 | S | Docs al día |
+| F6-05 ✅ | Documentación final y catálogo actualizado. | F6-04 | S | Docs al día |
 
 ---
 
