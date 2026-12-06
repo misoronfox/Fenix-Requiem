@@ -24,6 +24,7 @@ var abilities := {
 	"phoenix_overload": false,
 }
 var near_altar := false
+var reduced_flash := false   # accesibilidad: atenúa destellos y pulsos intensos (F6-03)
 
 const UPGRADES := {
 	"damage": {"name": "Filo: +5 de daño", "cost": 30},

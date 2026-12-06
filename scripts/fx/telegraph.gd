@@ -59,10 +59,14 @@ func _process(delta: float) -> void:
 
 
 ## Factor 0..1 que late con la música. 1.0 si el aviso no pulsa.
+## Con `GameState.reduced_flash` activo atenúa la variación para reducir destellos.
 func pulse() -> float:
 	if definition == null or not definition.pulses_with_beat:
 		return 1.0
-	return 1.0 - Conductor.beat_phase()
+	var raw := 1.0 - Conductor.beat_phase()
+	if GameState != null and GameState.reduced_flash:
+		return lerpf(0.65, 0.85, raw)
+	return raw
 
 
 ## Rectángulo orientado de `RECT` y `LINE`.
@@ -97,7 +101,8 @@ func _draw() -> void:
 	if definition == null:
 		return
 	var p := pulse()
-	var fill := Color(definition.color, definition.fill_alpha * (0.4 + 0.6 * p))
+	var flash_scale := 0.65 if (GameState != null and GameState.reduced_flash) else 1.0
+	var fill := Color(definition.color, definition.fill_alpha * (0.4 + 0.6 * p) * flash_scale)
 	var outline := Color(definition.color, definition.outline_alpha * (0.55 + 0.45 * p))
 
 	match definition.shape:
@@ -109,11 +114,22 @@ func _draw() -> void:
 			var center := definition.offset
 			var radius := definition.size.x
 			draw_circle(center, radius, fill)
-			draw_arc(center, radius, 0.0, TAU, 32, outline, 1.0)
-		TelegraphDefinition.Shape.RECT, TelegraphDefinition.Shape.LINE:
+			draw_arc(center, radius, 0.0, TAU, 32, outline, 1.5)
+			draw_arc(center, radius * 0.5, 0.0, TAU, 24, Color(outline, outline.a * 0.6), 1.0)
+		TelegraphDefinition.Shape.RECT:
+			var rect := shape_rect()
+			draw_rect(rect, fill)
+			draw_rect(rect, outline, false, 1.5)
+		TelegraphDefinition.Shape.LINE:
 			var rect := shape_rect()
 			draw_rect(rect, fill)
 			draw_rect(rect, outline, false, 1.0)
+			var tip_x := rect.end.x if facing >= 0.0 else rect.position.x
+			var mid_y := rect.position.y + rect.size.y * 0.5
+			var dir := 1.0 if facing >= 0.0 else -1.0
+			var head := 6.0
+			draw_line(Vector2(tip_x, mid_y), Vector2(tip_x - dir * head, mid_y - head * 0.6), outline, 1.5)
+			draw_line(Vector2(tip_x, mid_y), Vector2(tip_x - dir * head, mid_y + head * 0.6), outline, 1.5)
 
 
 func _draw_sector(fill: Color, outline: Color, strong_edges: bool) -> void:
