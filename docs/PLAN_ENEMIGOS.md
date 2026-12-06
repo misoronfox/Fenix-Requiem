@@ -309,6 +309,7 @@ LevelData.enemy_legend / spawns
 | F5-04 ✅ | 2026-12-05 | [#38](https://github.com/misoronfox/Fenix-Requiem/pull/38) | Jefe LuzBell (`luzbell.tres`, Acto V, 3 fases, 4 ataques) con progreso al Acto VI; test `LUZBELL_TESTS_OK`. |
 | F5-05 ✅ | 2026-12-05 | [#39](https://github.com/misoronfox/Fenix-Requiem/pull/39) | Jefe final Randall Flagg (`randall_flagg.tres`, Acto VI, 3 fases, 36/36 enemigos en catálogo); test `RANDALL_TESTS_OK`. |
 | F6-01 ✅ | 2026-12-05 | [#40](https://github.com/misoronfox/Fenix-Requiem/pull/40) | Tabla de balance por acto (`BALANCE_ENEMIGOS.md`) y auditoría automática de 36 enemigos; test `BALANCE_TESTS_OK`. |
+| F6-02 ✅ | 2026-12-05 | [#41](https://github.com/misoronfox/Fenix-Requiem/pull/41) | Prueba de estrés con 32 enemigos + 16 proyectiles en pool (`REPORTE_RENDIMIENTO.md`); test `PERF_STRESS_OK`. |
 
 ### Fase 0 — Preparación (antes de tocar enemigos)
 
@@ -383,7 +384,7 @@ LevelData.enemy_legend / spawns
 | ID | Tarea | Depende | Complejidad | Salida |
 |---|---|---|---|---|
 | F6-01 ✅ | Balance por acto: daño, HP, densidad, ventanas de castigo. | F2..F5 | M | Tabla de tuning |
-| F6-02 | Rendimiento: 30+ enemigos, proyectiles y VFX a 60 FPS. | F2..F5 | M | Reporte de perfilado |
+| F6-02 ✅ | Rendimiento: 30+ enemigos, proyectiles y VFX a 60 FPS. | F2..F5 | M | Reporte de perfilado |
 | F6-03 | Accesibilidad: telegrafía por forma además de color, opción de reducir destellos. | F1-04 | S | Ajustes |
 | F6-04 | QA completa con las plantillas de la sección 9. | F2..F5 | L | Checklist firmado |
 | F6-05 | Documentación final y catálogo actualizado. | F6-04 | S | Docs al día |
