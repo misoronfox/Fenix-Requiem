@@ -1251,6 +1251,7 @@ godot --headless --path . res://tests/tifon_test.tscn           # TIFON_TESTS_OK
 godot --headless --path . res://tests/pazuzu_test.tscn          # PAZUZU_TESTS_OK (F5-03)
 godot --headless --path . res://tests/luzbell_test.tscn         # LUZBELL_TESTS_OK (F5-04)
 godot --headless --path . res://tests/randall_test.tscn         # RANDALL_TESTS_OK (F5-05)
+godot --headless --path . res://tests/balance_test.tscn         # BALANCE_TESTS_OK (F6-01)
 ```
 
 `tests/validate_enemies.tscn` (F1-12) se ejecuta en modo *headless* y comprueba:
