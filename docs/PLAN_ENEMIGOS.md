@@ -1,6 +1,6 @@
 # Plan de implementación de enemigos — Fénix: Réquiem
 
-**Versión:** 1.25 (comunes del Acto VI F3-05)  
+**Versión:** 2.0 (plan completo: 36 enemigos y cierre F6-05)  
 **Fecha:** 2026-12-05  
 **Fuente de diseño:** `DOCUMENTO DE DISEÑO FENIX.docx`  
 **Documento técnico complementario:** [`ARQUITECTURA_ENEMIGOS.md`](./ARQUITECTURA_ENEMIGOS.md)  
@@ -480,50 +480,50 @@ LevelData.enemy_legend / spawns
 Marcar a medida que cada enemigo cumpla la definición de terminado.
 
 **Acto I**
-- [ ] `E1-01` Diablillo de Cenizas
-- [ ] `E1-02` Espectro de la Opulencia
-- [ ] `E1-03` Flagelante de Escarcha
-- [ ] `E1-04` Verdugo de la Torre
-- [ ] `E1-M1` El Capataz de las Cadenas
-- [ ] `E1-B1` Krampus
+- [x] `E1-01` Diablillo de Cenizas
+- [x] `E1-02` Espectro de la Opulencia
+- [x] `E1-03` Flagelante de Escarcha
+- [x] `E1-04` Verdugo de la Torre
+- [x] `E1-M1` El Capataz de las Cadenas
+- [x] `E1-B1` Krampus
 
 **Acto II**
-- [ ] `E2-01` Mini Cthulhu
-- [ ] `E2-02` Acechador de las Fosas
-- [ ] `E2-03` Oráculo del Abismo
-- [ ] `E2-04` Leviatán de Fango
+- [x] `E2-01` Mini Cthulhu
+- [x] `E2-02` Acechador de las Fosas
+- [x] `E2-03` Oráculo del Abismo
+- [x] `E2-04` Leviatán de Fango
 - [x] `E2-M1` Profeta Sumergido
 - [x] `E2-B1` Cthulhu
 
 **Acto III**
-- [ ] `E3-01` Cría de Escoria
-- [ ] `E3-02` Acólito de la Brecha
-- [ ] `E3-03` Centinela de Cenizas
-- [ ] `E3-04` Coloso de Basalto
+- [x] `E3-01` Cría de Escoria
+- [x] `E3-02` Acólito de la Brecha
+- [x] `E3-03` Centinela de Cenizas
+- [x] `E3-04` Coloso de Basalto
 - [x] `E3-M1` Heraldo de la Abominación
 - [x] `E3-B1` Tifón
 
 **Acto IV**
-- [ ] `E4-01` Zángano de la Plaga
-- [ ] `E4-02` Escupe-Esporas
-- [ ] `E4-03` Asesino de la Niebla
-- [ ] `E4-04` Portador de Inmundicia
+- [x] `E4-01` Zángano de la Plaga
+- [x] `E4-02` Escupe-Esporas
+- [x] `E4-03` Asesino de la Niebla
+- [x] `E4-04` Portador de Inmundicia
 - [x] `E4-M1` El Alguacil Pestilente
 - [x] `E4-B1` Pazuzu
 
 **Acto V**
-- [ ] `E5-01` Sabueso de Magma
-- [ ] `E5-02` Torturador Abrazador
-- [ ] `E5-03` Espectro de Ceniza
-- [ ] `E5-04` Golem de Basalto
+- [x] `E5-01` Sabueso de Magma
+- [x] `E5-02` Torturador Abrazador
+- [x] `E5-03` Espectro de Ceniza
+- [x] `E5-04` Golem de Basalto
 - [x] `E5-M1` El Carcelero de los Condenados
 - [x] `E5-B1` LuzBell
 
 **Acto VI**
-- [ ] `E6-01` Sombra de Pesadilla
-- [ ] `E6-02` Espectro de la Tropa
-- [ ] `E6-03` Tejedor de Ilusiones
-- [ ] `E6-04` Mole de Ceniza y Ruina
+- [x] `E6-01` Sombra de Pesadilla
+- [x] `E6-02` Espectro de la Tropa
+- [x] `E6-03` Tejedor de Ilusiones
+- [x] `E6-04` Mole de Ceniza y Ruina
 - [x] `E6-M1` Eco del Fénix Caído
 - [x] `E6-B1` Randall Flagg
 
