@@ -1,0 +1,224 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_atk"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/boss_enemy.tscn" id="2_boss"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="3_phase"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="4_hb"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/line_attack.tscn" id="5_latk_scn"]
+[ext_resource type="Script" path="res://scripts/enemies/data/line_attack_definition.gd" id="6_latk"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="7_tel"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/slam_attack.tscn" id="8_satk_scn"]
+[ext_resource type="Script" path="res://scripts/enemies/data/slam_attack_definition.gd" id="9_satk"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/dash_attack.tscn" id="10_datk_scn"]
+[ext_resource type="Script" path="res://scripts/enemies/data/dash_attack_definition.gd" id="11_datk"]
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_step.gd" id="12_step"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/combo_attack.tscn" id="13_catk_scn"]
+[ext_resource type="Script" path="res://scripts/enemies/data/combo_attack_definition.gd" id="14_catk"]
+[ext_resource type="Script" path="res://scripts/enemies/data/reward_definition.gd" id="15_rew"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="16_edef"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="17_vis"]
+
+[sub_resource type="Resource" id="Resource_hb_line"]
+script = ExtResource("4_hb")
+size = Vector2(220, 20)
+radius = 0.0
+active_to_beats = 0.25
+
+[sub_resource type="Resource" id="Resource_tel_line"]
+script = ExtResource("7_tel")
+shape = 4
+color = Color(0.32156864, 0.9019608, 1, 1)
+size = Vector2(220, 20)
+offset = Vector2(0, -6)
+
+[sub_resource type="Resource" id="Resource_atk_1"]
+script = ExtResource("6_latk")
+id = &"sentencia_arcangel"
+display_name = "Sentencia del Arcángel"
+runner_scene = ExtResource("5_latk_scn")
+active_beats = 0.25
+recover_beats = 1.5
+cooldown_beats = 2.75
+damage = 20.0
+knockback = 180.0
+hitbox = SubResource("Resource_hb_line")
+range_min = 60.0
+range_max = 260.0
+weight = 1.2
+telegraph = SubResource("Resource_tel_line")
+
+[sub_resource type="Resource" id="Resource_hb_slam"]
+script = ExtResource("4_hb")
+shape_kind = 1
+size = Vector2(160, 160)
+radius = 80.0
+active_to_beats = 0.35
+
+[sub_resource type="Resource" id="Resource_tel_slam"]
+script = ExtResource("7_tel")
+shape = 2
+color = Color(1, 0.8392157, 0.34901962, 1)
+size = Vector2(80, 80)
+
+[sub_resource type="Resource" id="Resource_atk_2"]
+script = ExtResource("9_satk")
+radius = 80.0
+id = &"eclipse_alas"
+display_name = "Eclipse de Alas"
+runner_scene = ExtResource("8_satk_scn")
+windup_beats = 1.25
+active_beats = 0.35
+recover_beats = 2.0
+cooldown_beats = 3.5
+damage = 22.0
+knockback = 240.0
+heavy = true
+hitbox = SubResource("Resource_hb_slam")
+range_max = 100.0
+weight = 1.2
+telegraph = SubResource("Resource_tel_slam")
+
+[sub_resource type="Resource" id="Resource_hb_dash"]
+script = ExtResource("4_hb")
+size = Vector2(44, 34)
+radius = 22.0
+offset = Vector2(16, -6)
+active_to_beats = 0.4
+
+[sub_resource type="Resource" id="Resource_tel_dash"]
+script = ExtResource("7_tel")
+shape = 4
+color = Color(0.4509804, 0.9411765, 1, 1)
+size = Vector2(200, 22)
+offset = Vector2(10, -6)
+
+[sub_resource type="Resource" id="Resource_atk_3"]
+script = ExtResource("11_datk")
+dash_distance = 200.0
+dash_duration_beats = 0.4
+diagonal = true
+id = &"descenso_trueno"
+display_name = "Descenso del Trueno"
+runner_scene = ExtResource("10_datk_scn")
+windup_beats = 1.5
+active_beats = 0.4
+recover_beats = 2.0
+cooldown_beats = 3.75
+damage = 20.0
+knockback = 220.0
+heavy = true
+hitbox = SubResource("Resource_hb_dash")
+range_min = 90.0
+range_max = 280.0
+weight = 1.1
+telegraph = SubResource("Resource_tel_dash")
+
+[sub_resource type="Resource" id="Resource_hb_pulse"]
+script = ExtResource("4_hb")
+shape_kind = 1
+size = Vector2(120, 120)
+radius = 60.0
+active_to_beats = 0.25
+
+[sub_resource type="Resource" id="Resource_tel_pulse"]
+script = ExtResource("7_tel")
+shape = 2
+color = Color(0.32156864, 0.9019608, 1, 1)
+size = Vector2(60, 60)
+
+[sub_resource type="Resource" id="Resource_pulse"]
+script = ExtResource("9_satk")
+radius = 60.0
+id = &"pulso_halo"
+display_name = "Pulso Eléctrico"
+runner_scene = ExtResource("8_satk_scn")
+windup_beats = 0.4
+active_beats = 0.25
+recover_beats = 0.25
+cooldown_beats = 1.0
+damage = 10.0
+knockback = 120.0
+hitbox = SubResource("Resource_hb_pulse")
+range_max = 160.0
+telegraph = SubResource("Resource_tel_pulse")
+
+[sub_resource type="Resource" id="Resource_step_pulse"]
+script = ExtResource("12_step")
+attack = SubResource("Resource_pulse")
+delay_beats = 0.15
+repeat = 3
+
+[sub_resource type="Resource" id="Resource_atk_4"]
+script = ExtResource("14_catk")
+steps = Array[ExtResource("12_step")]([SubResource("Resource_step_pulse")])
+id = &"tormenta_halo"
+display_name = "Tormenta del Halo"
+runner_scene = ExtResource("13_catk_scn")
+active_beats = 1.2
+recover_beats = 2.25
+cooldown_beats = 4.5
+damage = 10.0
+knockback = 120.0
+range_max = 160.0
+telegraph = SubResource("Resource_tel_pulse")
+
+[sub_resource type="Resource" id="Resource_phase_1"]
+script = ExtResource("3_phase")
+display_name = "LuzBell"
+attacks = Array[ExtResource("1_atk")]([SubResource("Resource_atk_1"), SubResource("Resource_atk_2")])
+
+[sub_resource type="Resource" id="Resource_phase_2"]
+script = ExtResource("3_phase")
+display_name = "Descenso Celestial"
+hp_threshold = 0.66
+attacks = Array[ExtResource("1_atk")]([SubResource("Resource_atk_1"), SubResource("Resource_atk_2"), SubResource("Resource_atk_3")])
+move_speed_multiplier = 1.05
+damage_multiplier = 1.1
+cooldown_multiplier = 0.9
+transition_beats = 1.5
+music_intensity = 1.3
+
+[sub_resource type="Resource" id="Resource_phase_3"]
+script = ExtResource("3_phase")
+display_name = "Tormenta del Arcángel"
+hp_threshold = 0.33
+attacks = Array[ExtResource("1_atk")]([SubResource("Resource_atk_1"), SubResource("Resource_atk_2"), SubResource("Resource_atk_3"), SubResource("Resource_atk_4")])
+move_speed_multiplier = 1.1
+damage_multiplier = 1.2
+cooldown_multiplier = 0.85
+transition_beats = 1.5
+music_intensity = 1.5
+
+[sub_resource type="Resource" id="Resource_reward"]
+script = ExtResource("15_rew")
+id = &"luzbell_act6_progress"
+kind = 3
+message = "LuzBell derrotada: camino al Acto VI abierto"
+
+[sub_resource type="Resource" id="Resource_visual"]
+script = ExtResource("17_vis")
+silhouette = &"boss"
+primary_color = Color(0.101960786, 0.101960786, 0.14901961, 1)
+accent_color = Color(0.32156864, 0.9019608, 1, 1)
+glow_color = Color(1, 0.8392157, 0.34901962, 1)
+
+[resource]
+script = ExtResource("16_edef")
+id = &"luzbell"
+display_name = "LuzBell"
+act = 5
+role = 2
+behavior_scene = ExtResource("2_boss")
+max_hp = 1000.0
+move_speed = 55.0
+chase_speed = 70.0
+body_size = Vector2(26, 36)
+preferred_range = Vector2(0, 180)
+stagger_resistance = 0.9
+knockback_resistance = 0.85
+echo_reward = 220
+phases = Array[ExtResource("3_phase")]([SubResource("Resource_phase_1"), SubResource("Resource_phase_2"), SubResource("Resource_phase_3")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_visual")
+reward = SubResource("Resource_reward")
+tags = PackedStringArray("coda_priority")

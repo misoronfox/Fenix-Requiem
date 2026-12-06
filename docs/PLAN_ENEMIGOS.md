@@ -306,6 +306,7 @@ LevelData.enemy_legend / spawns
 | F5-01 ✅ | 2026-12-05 | [#35](https://github.com/misoronfox/Fenix-Requiem/pull/35) | Jefe Cthulhu (`cthulhu.tres`, Acto II, 2 fases) con Singularidad (`PULL`), Aplastamiento y `propulsor_boots`; test `CTHULHU_TESTS_OK`. |
 | F5-02 ✅ | 2026-12-05 | [#36](https://github.com/misoronfox/Fenix-Requiem/pull/36) | Jefe Tifón (`tifon.tres`, Acto III, 2 fases) con Aliento (`BURN`), Cataclismo (`ComboAttack`) y `resonant_dagger`; test `TIFON_TESTS_OK`. |
 | F5-03 ✅ | 2026-12-05 | [#37](https://github.com/misoronfox/Fenix-Requiem/pull/37) | Jefe Pazuzu (`pazuzu.tres`, Acto IV, 2 fases) con Vendaval (`POISON`), Juicio y `fireproof_bracers`; test `PAZUZU_TESTS_OK`. |
+| F5-04 ✅ | 2026-12-05 | [#38](https://github.com/misoronfox/Fenix-Requiem/pull/38) | Jefe LuzBell (`luzbell.tres`, Acto V, 3 fases, 4 ataques) con progreso al Acto VI; test `LUZBELL_TESTS_OK`. |
 
 ### Fase 0 — Preparación (antes de tocar enemigos)
 
@@ -372,7 +373,7 @@ LevelData.enemy_legend / spawns
 | F5-01 ✅ | Cthulhu (`E2-B1`). | F3-01, F1-10 | L | Jefe |
 | F5-02 ✅ | Tifón (`E3-B1`). | F3-02, F1-10 | L | Jefe |
 | F5-03 ✅ | Pazuzu (`E4-B1`). | F3-03, F1-10 | L | Jefe |
-| F5-04 | LuzBell (`E5-B1`). | F3-04, F1-10 | L | Jefe |
+| F5-04 ✅ | LuzBell (`E5-B1`). | F3-04, F1-10 | L | Jefe |
 | F5-05 | Randall Flagg (`E6-B1`). | F3-05, F1-10 | L | Jefe final |
 
 ### Fase 6 — Cierre
@@ -511,7 +512,7 @@ Marcar a medida que cada enemigo cumpla la definición de terminado.
 - [ ] `E5-03` Espectro de Ceniza
 - [ ] `E5-04` Golem de Basalto
 - [x] `E5-M1` El Carcelero de los Condenados
-- [ ] `E5-B1` LuzBell
+- [x] `E5-B1` LuzBell
 
 **Acto VI**
 - [ ] `E6-01` Sombra de Pesadilla
