@@ -1,0 +1,294 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_atk"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/boss_enemy.tscn" id="2_boss"]
+[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="3_phase"]
+[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="4_hb"]
+[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="5_tel"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/teleport_attack.tscn" id="6_tatk_scn"]
+[ext_resource type="Script" path="res://scripts/enemies/data/teleport_attack_definition.gd" id="7_tatk"]
+[ext_resource type="Script" path="res://scripts/enemies/data/projectile_definition.gd" id="8_pdef"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/projectile_attack.tscn" id="9_patk_scn"]
+[ext_resource type="Script" path="res://scripts/enemies/data/projectile_attack_definition.gd" id="10_patk"]
+[ext_resource type="Script" path="res://scripts/enemies/data/attack_step.gd" id="11_step"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/combo_attack.tscn" id="12_catk_scn"]
+[ext_resource type="Script" path="res://scripts/enemies/data/combo_attack_definition.gd" id="13_catk"]
+[ext_resource type="PackedScene" path="res://scenes/attacks/slam_attack.tscn" id="14_satk_scn"]
+[ext_resource type="Script" path="res://scripts/enemies/data/slam_attack_definition.gd" id="15_satk"]
+[ext_resource type="Script" path="res://scripts/enemies/data/reward_definition.gd" id="16_rew"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="17_edef"]
+[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="18_vis"]
+
+[sub_resource type="Resource" id="Resource_hb_tp"]
+script = ExtResource("4_hb")
+size = Vector2(24, 24)
+radius = 12.0
+active_to_beats = 0.2
+
+[sub_resource type="Resource" id="Resource_tel_tp"]
+script = ExtResource("5_tel")
+shape = 2
+color = Color(0.9490196, 0.14117648, 0.2784314, 1)
+size = Vector2(28, 28)
+
+[sub_resource type="Resource" id="Resource_tp_far"]
+script = ExtResource("7_tatk")
+teleport_behind_target = false
+teleport_distance = 140.0
+max_offset = 180.0
+id = &"randall_tp_far"
+display_name = "Tránsito Sombrío"
+runner_scene = ExtResource("6_tatk_scn")
+windup_beats = 0.75
+active_beats = 0.25
+recover_beats = 0.15
+cooldown_beats = 1.0
+damage = 0.0
+knockback = 0.0
+hitbox = SubResource("Resource_hb_tp")
+range_max = 320.0
+telegraph = SubResource("Resource_tel_tp")
+
+[sub_resource type="Resource" id="Resource_proj_portal"]
+script = ExtResource("8_pdef")
+id = &"orbe_portal"
+speed = 110.0
+lifetime = 4.0
+damage = 16.0
+knockback = 160.0
+radius = 8.0
+color = Color(0.9490196, 0.14117648, 0.2784314, 1)
+
+[sub_resource type="Resource" id="Resource_tel_portal"]
+script = ExtResource("5_tel")
+shape = 3
+color = Color(0.9490196, 0.14117648, 0.2784314, 1)
+size = Vector2(160, 160)
+arc_degrees = 40.0
+
+[sub_resource type="Resource" id="Resource_portal_shot"]
+script = ExtResource("10_patk")
+projectile = SubResource("Resource_proj_portal")
+projectile_count = 3
+spread_degrees = 35.0
+spawn_offset = Vector2(18, -10)
+id = &"portal_orbes"
+display_name = "Portal Escarlata"
+runner_scene = ExtResource("9_patk_scn")
+windup_beats = 0.4
+active_beats = 0.5
+recover_beats = 1.5
+cooldown_beats = 1.0
+damage = 16.0
+knockback = 160.0
+range_max = 320.0
+telegraph = SubResource("Resource_tel_portal")
+
+[sub_resource type="Resource" id="Resource_step_tp_far"]
+script = ExtResource("11_step")
+attack = SubResource("Resource_tp_far")
+
+[sub_resource type="Resource" id="Resource_step_portal"]
+script = ExtResource("11_step")
+attack = SubResource("Resource_portal_shot")
+delay_beats = 0.1
+
+[sub_resource type="Resource" id="Resource_atk_1"]
+script = ExtResource("13_catk")
+steps = Array[ExtResource("11_step")]([SubResource("Resource_step_tp_far"), SubResource("Resource_step_portal")])
+id = &"transito_portal"
+display_name = "Tránsito y Portal"
+runner_scene = ExtResource("12_catk_scn")
+windup_beats = 0.5
+active_beats = 0.75
+recover_beats = 1.5
+cooldown_beats = 3.25
+damage = 16.0
+knockback = 160.0
+range_min = 60.0
+range_max = 320.0
+weight = 1.3
+telegraph = SubResource("Resource_tel_tp")
+
+[sub_resource type="Resource" id="Resource_tp_close"]
+script = ExtResource("7_tatk")
+teleport_distance = 50.0
+max_offset = 80.0
+id = &"randall_tp_close"
+display_name = "Aparición Escarlata"
+runner_scene = ExtResource("6_tatk_scn")
+windup_beats = 0.75
+active_beats = 0.2
+recover_beats = 0.1
+cooldown_beats = 1.0
+damage = 0.0
+knockback = 0.0
+hitbox = SubResource("Resource_hb_tp")
+range_max = 260.0
+telegraph = SubResource("Resource_tel_tp")
+
+[sub_resource type="Resource" id="Resource_hb_slam"]
+script = ExtResource("4_hb")
+shape_kind = 1
+size = Vector2(160, 160)
+radius = 80.0
+active_to_beats = 0.3
+
+[sub_resource type="Resource" id="Resource_tel_slam"]
+script = ExtResource("5_tel")
+shape = 2
+color = Color(1, 0.2, 0.34901962, 1)
+size = Vector2(80, 80)
+
+[sub_resource type="Resource" id="Resource_slam_staff"]
+script = ExtResource("15_satk")
+radius = 80.0
+id = &"baston_impacto"
+display_name = "Impacto del Bastón"
+runner_scene = ExtResource("14_satk_scn")
+windup_beats = 0.5
+active_beats = 0.3
+recover_beats = 1.75
+cooldown_beats = 1.0
+damage = 28.0
+knockback = 300.0
+heavy = true
+hitbox = SubResource("Resource_hb_slam")
+range_max = 120.0
+telegraph = SubResource("Resource_tel_slam")
+
+[sub_resource type="Resource" id="Resource_step_tp_close"]
+script = ExtResource("11_step")
+attack = SubResource("Resource_tp_close")
+
+[sub_resource type="Resource" id="Resource_step_slam"]
+script = ExtResource("11_step")
+attack = SubResource("Resource_slam_staff")
+delay_beats = 0.1
+
+[sub_resource type="Resource" id="Resource_atk_2"]
+script = ExtResource("13_catk")
+steps = Array[ExtResource("11_step")]([SubResource("Resource_step_tp_close"), SubResource("Resource_step_slam")])
+id = &"golpe_baston"
+display_name = "Golpe del Bastón"
+runner_scene = ExtResource("12_catk_scn")
+windup_beats = 0.5
+active_beats = 0.5
+recover_beats = 1.75
+cooldown_beats = 3.75
+damage = 28.0
+knockback = 300.0
+heavy = true
+range_max = 260.0
+weight = 1.2
+telegraph = SubResource("Resource_tel_slam")
+
+[sub_resource type="Resource" id="Resource_proj_siege"]
+script = ExtResource("8_pdef")
+id = &"pulso_terror"
+speed = 120.0
+lifetime = 3.5
+damage = 14.0
+knockback = 180.0
+radius = 9.0
+color = Color(1, 0.14117648, 0.2784314, 1)
+
+[sub_resource type="Resource" id="Resource_siege_burst"]
+script = ExtResource("10_patk")
+projectile = SubResource("Resource_proj_siege")
+projectile_count = 4
+spread_degrees = 60.0
+spawn_offset = Vector2(18, -10)
+id = &"rafaga_terror"
+display_name = "Ráfaga del Terror"
+runner_scene = ExtResource("9_patk_scn")
+windup_beats = 0.6
+active_beats = 0.3
+recover_beats = 0.4
+cooldown_beats = 1.0
+damage = 14.0
+knockback = 180.0
+range_max = 320.0
+telegraph = SubResource("Resource_tel_portal")
+
+[sub_resource type="Resource" id="Resource_step_siege"]
+script = ExtResource("11_step")
+attack = SubResource("Resource_siege_burst")
+delay_beats = 0.4
+repeat = 3
+
+[sub_resource type="Resource" id="Resource_atk_3"]
+script = ExtResource("13_catk")
+steps = Array[ExtResource("11_step")]([SubResource("Resource_step_siege")])
+id = &"terror_nocturno"
+display_name = "Terror Nocturno"
+runner_scene = ExtResource("12_catk_scn")
+windup_beats = 1.0
+active_beats = 3.5
+recover_beats = 2.0
+cooldown_beats = 5.0
+damage = 14.0
+knockback = 180.0
+range_max = 320.0
+telegraph = SubResource("Resource_tel_tp")
+
+[sub_resource type="Resource" id="Resource_phase_1"]
+script = ExtResource("3_phase")
+display_name = "Randall Flagg"
+attacks = Array[ExtResource("1_atk")]([SubResource("Resource_atk_1")])
+
+[sub_resource type="Resource" id="Resource_phase_2"]
+script = ExtResource("3_phase")
+display_name = "El Caminante"
+hp_threshold = 0.66
+attacks = Array[ExtResource("1_atk")]([SubResource("Resource_atk_1"), SubResource("Resource_atk_2")])
+move_speed_multiplier = 1.05
+damage_multiplier = 1.1
+cooldown_multiplier = 0.9
+transition_beats = 1.5
+music_intensity = 1.3
+
+[sub_resource type="Resource" id="Resource_phase_3"]
+script = ExtResource("3_phase")
+display_name = "Terror Nocturno"
+hp_threshold = 0.33
+attacks = Array[ExtResource("1_atk")]([SubResource("Resource_atk_1"), SubResource("Resource_atk_2"), SubResource("Resource_atk_3")])
+move_speed_multiplier = 1.1
+damage_multiplier = 1.2
+cooldown_multiplier = 0.85
+transition_beats = 1.5
+music_intensity = 1.6
+
+[sub_resource type="Resource" id="Resource_reward"]
+script = ExtResource("16_rew")
+id = &"randall_flagg_ending"
+kind = 3
+message = "Randall Flagg derrotado: Fin de Fénix: Réquiem"
+
+[sub_resource type="Resource" id="Resource_visual"]
+script = ExtResource("18_vis")
+silhouette = &"boss"
+primary_color = Color(0.078431375, 0.05882353, 0.101960786, 1)
+accent_color = Color(0.9490196, 0.14117648, 0.2784314, 1)
+glow_color = Color(1, 0.2, 0.34901962, 1)
+
+[resource]
+script = ExtResource("17_edef")
+id = &"randall_flagg"
+display_name = "Randall Flagg"
+act = 6
+role = 2
+behavior_scene = ExtResource("2_boss")
+max_hp = 1400.0
+move_speed = 60.0
+chase_speed = 75.0
+body_size = Vector2(24, 36)
+preferred_range = Vector2(0, 200)
+stagger_resistance = 0.9
+knockback_resistance = 0.85
+echo_reward = 300
+phases = Array[ExtResource("3_phase")]([SubResource("Resource_phase_1"), SubResource("Resource_phase_2"), SubResource("Resource_phase_3")])
+status_immunities = PackedStringArray()
+visual = SubResource("Resource_visual")
+reward = SubResource("Resource_reward")
+tags = PackedStringArray("coda_priority")
