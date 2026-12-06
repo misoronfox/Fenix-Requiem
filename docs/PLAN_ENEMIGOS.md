@@ -307,6 +307,7 @@ LevelData.enemy_legend / spawns
 | F5-02 ✅ | 2026-12-05 | [#36](https://github.com/misoronfox/Fenix-Requiem/pull/36) | Jefe Tifón (`tifon.tres`, Acto III, 2 fases) con Aliento (`BURN`), Cataclismo (`ComboAttack`) y `resonant_dagger`; test `TIFON_TESTS_OK`. |
 | F5-03 ✅ | 2026-12-05 | [#37](https://github.com/misoronfox/Fenix-Requiem/pull/37) | Jefe Pazuzu (`pazuzu.tres`, Acto IV, 2 fases) con Vendaval (`POISON`), Juicio y `fireproof_bracers`; test `PAZUZU_TESTS_OK`. |
 | F5-04 ✅ | 2026-12-05 | [#38](https://github.com/misoronfox/Fenix-Requiem/pull/38) | Jefe LuzBell (`luzbell.tres`, Acto V, 3 fases, 4 ataques) con progreso al Acto VI; test `LUZBELL_TESTS_OK`. |
+| F5-05 ✅ | 2026-12-05 | [#39](https://github.com/misoronfox/Fenix-Requiem/pull/39) | Jefe final Randall Flagg (`randall_flagg.tres`, Acto VI, 3 fases, 36/36 enemigos en catálogo); test `RANDALL_TESTS_OK`. |
 
 ### Fase 0 — Preparación (antes de tocar enemigos)
 
@@ -374,7 +375,7 @@ LevelData.enemy_legend / spawns
 | F5-02 ✅ | Tifón (`E3-B1`). | F3-02, F1-10 | L | Jefe |
 | F5-03 ✅ | Pazuzu (`E4-B1`). | F3-03, F1-10 | L | Jefe |
 | F5-04 ✅ | LuzBell (`E5-B1`). | F3-04, F1-10 | L | Jefe |
-| F5-05 | Randall Flagg (`E6-B1`). | F3-05, F1-10 | L | Jefe final |
+| F5-05 ✅ | Randall Flagg (`E6-B1`). | F3-05, F1-10 | L | Jefe final |
 
 ### Fase 6 — Cierre
 
@@ -520,7 +521,7 @@ Marcar a medida que cada enemigo cumpla la definición de terminado.
 - [ ] `E6-03` Tejedor de Ilusiones
 - [ ] `E6-04` Mole de Ceniza y Ruina
 - [x] `E6-M1` Eco del Fénix Caído
-- [ ] `E6-B1` Randall Flagg
+- [x] `E6-B1` Randall Flagg
 
 ---
 
