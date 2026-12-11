@@ -6,13 +6,11 @@
 Controles de la Agente Fenix:
 
 - A/D o flechas: moverse.
-- Espacio, W o Arriba: saltar y doble salto al obtener las botas tacticas.
+- Espacio, W o Arriba: saltar.
 - J/Z: Arremetida Ritmica, combo de tres golpes.
 - Q: Emboscada Ignea, avance con salto y patada de fuego.
 - E: Detonacion Fenix cuando se desbloquee tras el primer minijefe.
 - R: Fenix Ascendente cuando su carga llegue al 100 %.
-- L o Shift: Tempo Lento.
-- 1/2/3: comprar mejoras en el armero cuando estes cerca.
 
 Tras permanecer quieta durante tres segundos, la protagonista baila siguiendo
 el pulso real de la cancion. Moverse o ejecutar cualquier accion cancela el baile.
@@ -24,7 +22,7 @@ Los mapas y jefes definitivos deben entregar las recompensas llamando
 
 - Acto I, primer minijefe: `detonation`.
 - Acto I, jefe: `tactical_headphones` para musica y dano dinamicos por adrenalina.
-- Acto II, jefe: `propulsor_boots` para ampliar Emboscada Ignea.
+- Acto II, jefe: `propulsor_boots` para ampliar la distancia, el dano y el empuje de Emboscada Ignea.
 - Actos II/III, sala secreta: `reinforced_suit` para perder solo un nivel de adrenalina al recibir dano.
 - Acto III, jefe: `resonant_dagger` para dano adicional y onda conica al beat.
 - Acto IV, jefe: `fireproof_bracers` para ampliar y recargar antes Detonacion.
@@ -36,6 +34,10 @@ activar sus alertas. La historia de la Agente, Randall Flagg y el Soldado Fenix
 queda estructurada en `scripts/fenix_design_data.gd` para dialogos y cinematicas.
 
 Golpea justo en el pulso de la música para obtener ¡PERFECTO!
+
+El controlador contiene exclusivamente el kit, la progresion, Coda y el lore
+definidos en el documento de diseno. La unica funcion adicional es el baile
+ritmico solicitado para la inactividad.
 
 ## Cambiar la música por la del grupo
 En `scripts/conductor.gd`, dentro de `_ready()`, reemplazar la pista provisoria:

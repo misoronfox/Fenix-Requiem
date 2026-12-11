@@ -27,18 +27,15 @@ const JUMP_VELOCITY := -330.0
 const GRAVITY := 900.0
 const MAX_FALL_SPEED := 500.0
 const ATTACK_RANGE := 30.0
-const SLOW_SPEED := 0.6
 const DASH_SPEED := 255.0
 const DASH_DURATION := 0.22
 const DETONATION_RADIUS := 72.0
 const DETONATION_MAX := 100.0
 const ULTIMATE_MAX := 100.0
 const DANCE_DELAY := 3.0
-const MAX_ADRENALINE_LEVEL := 4
 const RESIDUAL_SPARK_DURATION := 1.8
 
 var facing := 1
-var jumps_left := 1
 var attack_cd := 0.0
 var attack_anim := 0.0
 var attack_grade := Conductor.Grade.MISS
@@ -87,7 +84,7 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 		return
 
-	_update_tempo(real_delta)
+	_update_music_speed()
 	if dash_timer > 0.0:
 		_process_ember_dash()
 	else:
@@ -115,26 +112,19 @@ func _update_timers(delta: float, real_delta: float) -> void:
 		combo_step = 0
 
 
-func _update_tempo(real_delta: float) -> void:
-	var slowing := Input.is_action_pressed("slow") and GameState.slow_energy > 0.0 and action_lock <= 0.0
-	if slowing:
-		GameState.slow_energy = maxf(GameState.slow_energy - real_delta, 0.0)
-	else:
-		GameState.slow_energy = minf(GameState.slow_energy + real_delta * 0.25, GameState.slow_max)
-	Conductor.set_speed(SLOW_SPEED if slowing else _dynamic_music_speed())
+func _update_music_speed() -> void:
+	Conductor.set_speed(_dynamic_music_speed())
 
 
 func _dynamic_music_speed() -> float:
 	if not GameState.abilities.tactical_headphones:
 		return 1.0
-	return 1.0 + GameState.adrenaline_level() * 0.025
+	return 1.0 + GameState.adrenaline_ratio() * 0.1
 
 
 func _process_movement(delta: float) -> void:
 	if not is_on_floor():
 		_apply_gravity(delta)
-	else:
-		jumps_left = 2 if GameState.abilities.double_jump else 1
 
 	var direction := 0.0 if action_lock > 0.0 else Input.get_axis("move_left", "move_right")
 	if status_disoriented and direction != 0.0:
@@ -143,9 +133,8 @@ func _process_movement(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, direction * speed, 900.0 * delta)
 	if direction != 0.0:
 		facing = 1 if direction > 0.0 else -1
-	if action_lock <= 0.0 and Input.is_action_just_pressed("jump") and jumps_left > 0:
+	if action_lock <= 0.0 and Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
-		jumps_left -= 1
 
 
 func _apply_gravity(delta: float) -> void:
@@ -198,7 +187,7 @@ func _start_rhythmic_attack() -> void:
 func _progression_damage_multiplier() -> float:
 	var multiplier := 1.0
 	if GameState.abilities.tactical_headphones:
-		multiplier += GameState.adrenaline_level() * 0.05
+		multiplier += GameState.adrenaline_ratio() * 0.2
 	if GameState.abilities.resonant_dagger:
 		multiplier += 0.25
 	return multiplier
@@ -341,7 +330,6 @@ func _coda_support_pulse() -> void:
 		if is_instance_valid(enemy) and enemy.global_position.distance_to(global_position) <= 86.0:
 			var direction := 1 if enemy.global_position.x >= global_position.x else -1
 			enemy.hit(GameState.damage * 0.8, direction, true)
-	GameState.slow_energy = minf(GameState.slow_energy + 0.35, GameState.slow_max)
 	GameState.message.emit("Coda: pulso de apoyo por combo perfecto")
 
 
@@ -372,7 +360,6 @@ func _update_idle_dance(delta: float) -> void:
 		or Input.is_action_pressed("dash")
 		or Input.is_action_pressed("detonation")
 		or Input.is_action_pressed("ultimate")
-		or Input.is_action_pressed("slow")
 	)
 	if is_on_floor() and no_direction and no_action and absf(velocity.x) < 2.0 and action_lock <= 0.0:
 		idle_time += delta
@@ -441,8 +428,8 @@ func get_combat_resources() -> Dictionary:
 		"ultimate": ultimate_charge,
 		"ultimate_max": ULTIMATE_MAX,
 		"dash_upgraded": GameState.abilities.propulsor_boots,
-		"adrenaline": GameState.adrenaline_level(),
-		"adrenaline_max": MAX_ADRENALINE_LEVEL,
+		"adrenaline": GameState.adrenaline_ratio(),
+		"adrenaline_max": 1.0,
 		"headphones": GameState.abilities.tactical_headphones,
 		"reinforced_suit": GameState.abilities.reinforced_suit,
 		"resonant_dagger": GameState.abilities.resonant_dagger,
@@ -452,7 +439,7 @@ func get_combat_resources() -> Dictionary:
 
 
 func take_damage(amount: int) -> void:
-	if hurt_cd > 0.0 or is_dead or dash_timer > 0.0 or ultimate_fx > 0.0:
+	if hurt_cd > 0.0 or is_dead:
 		return
 	GameState.damage_player(amount)
 	hurt_cd = 0.8
@@ -500,9 +487,9 @@ func _draw() -> void:
 	draw_set_transform(offset, rotation, Vector2(1.12, 0.88) if dash_timer > 0.0 else Vector2.ONE)
 
 	# Efectos placeholder de habilidades.
-	if GameState.abilities.tactical_headphones and GameState.adrenaline_level() > 0:
-		for level in GameState.adrenaline_level():
-			draw_arc(Vector2.ZERO, 15.0 + level * 2.5 + pulse, 0, TAU, 28, Color("#4ff0ff", 0.16 + level * 0.04), 1.0)
+	if GameState.abilities.tactical_headphones and GameState.adrenaline_ratio() > 0.0:
+		var adrenaline := GameState.adrenaline_ratio()
+		draw_arc(Vector2.ZERO, 15.0 + adrenaline * 8.0 + pulse, 0, TAU, 28, Color("#4ff0ff", 0.16 + adrenaline * 0.18), 1.0)
 	for spark in residual_sparks:
 		var spark_pos := to_local(spark.position)
 		var spark_ratio := float(spark.time) / RESIDUAL_SPARK_DURATION

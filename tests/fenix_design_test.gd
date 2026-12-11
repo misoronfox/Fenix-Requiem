@@ -38,10 +38,11 @@ func _run() -> void:
 	_test_coda_radar()
 	_test_design_data()
 	_test_idle_dance()
+	_test_document_only_scope()
 
 	var exit_code := 0
 	if failures.is_empty():
-		print("FENIX_DESIGN_TESTS_OK: 11 grupos validados")
+		print("FENIX_DESIGN_TESTS_OK: 12 grupos validados")
 	else:
 		for failure in failures:
 			push_error("FENIX_DESIGN_TEST_FAILED: " + failure)
@@ -176,4 +177,10 @@ func _test_idle_dance() -> void:
 	player.is_dancing = false
 	player._update_idle_dance(player.DANCE_DELAY + 0.1)
 	_expect(player.is_dancing, "la Agente debe bailar despues de tres segundos quieta")
+
+
+func _test_document_only_scope() -> void:
+	for removed_action in ["heavy", "slow", "buy_1", "buy_2", "buy_3"]:
+		_expect(not InputMap.has_action(removed_action), "no debe existir la accion externa al documento: " + removed_action)
+	_expect(not GameState.abilities.has("double_jump"), "las Botas con Propulsores no deben otorgar doble salto")
 
