@@ -8,6 +8,7 @@ const GRAVITY := 900.0
 const PATROL_SPEED := 35.0
 const CHASE_SPEED := 55.0
 const DAMAGE := 15
+const ECHOES := 15
 
 var hp := 45.0
 var max_hp := 45.0
@@ -90,6 +91,7 @@ func hit(dmg: float, from_dir: int, heavy: bool) -> void:
 		state = State.RECOVER   # un golpe pesado interrumpe su ataque
 		windup_beat = Conductor.beat_index
 	if hp <= 0.0:
+		GameState.add_echoes(ECHOES)
 		queue_free()
 
 
