@@ -6,7 +6,7 @@
 Controles de la Agente Fenix:
 
 - A/D o flechas: moverse.
-- Espacio, W o Arriba: saltar.
+- Espacio, W o Arriba: saltar; el punto amarillo de la demo habilita temporalmente el doble salto.
 - J/Z: Arremetida Ritmica, combo de tres golpes.
 - Q: Emboscada Ignea, avance con salto y patada de fuego.
 - E: Detonacion Fenix cuando se desbloquee tras el primer minijefe.
@@ -37,7 +37,9 @@ Golpea justo en el pulso de la música para obtener ¡PERFECTO!
 
 El controlador contiene exclusivamente el kit, la progresion, Coda y el lore
 definidos en el documento de diseno. La unica funcion adicional es el baile
-ritmico solicitado para la inactividad.
+ritmico solicitado para la inactividad. Como excepcion temporal de la demo, el
+punto amarillo de la primera etapa habilita doble salto; no forma parte de las
+Botas con Propulsores ni de la progresion oficial del documento.
 
 ## Cambiar la música por la del grupo
 En `scripts/conductor.gd`, dentro de `_ready()`, reemplazar la pista provisoria:

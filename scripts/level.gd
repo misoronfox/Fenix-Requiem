@@ -1,6 +1,7 @@
 extends Node2D
 ## Etapa: se construye desde un mapa ASCII (16 px por celda).
 ##   #  muro/suelo      P  inicio de la Agente   E  enemigo (según `enemy_legend`)
+##   D  punto amarillo temporal que habilita doble salto
 ##   G  puerta de seguridad (se abre al eliminar a todos los enemigos)
 ##   X  salida de la etapa
 
@@ -27,7 +28,7 @@ const LEVELS := [
 			"#......................................................#",
 			"#......................................................#",
 			"#......................................................#",
-			"#...................................................X..#",
+			"#.........................D.........................X..#",
 			"#.......................#####..................#########",
 			"#..............................................#########",
 			"#..............................................#########",
@@ -69,6 +70,7 @@ var rows: Array
 var width := 0
 var height := 0
 var player: Node2D
+var pickups: Array = []
 var exit_rect := Rect2()
 var gate_body: StaticBody2D
 var gate_cells: Array = []
@@ -105,6 +107,8 @@ func build(index: int) -> Vector2:
 					if e != null:
 						enemies_alive += 1
 						e.tree_exited.connect(_on_enemy_gone)
+				"D":
+					pickups.append({"pos": feet, "taken": false})
 				"X":
 					exit_rect = Rect2(x * TILE - 4, y * TILE - TILE, TILE + 8, TILE * 2)
 				"G":
@@ -163,6 +167,12 @@ func _physics_process(delta: float) -> void:
 	if player == null or finished:
 		return
 	var pp := player.global_position
+	# Excepcion temporal: punto amarillo de doble salto.
+	for pickup in pickups:
+		if not pickup.taken and pp.distance_to(pickup.pos) < 14.0:
+			pickup.taken = true
+			GameState.abilities.double_jump = true
+			GameState.message.emit("Punto amarillo: doble salto temporal desbloqueado")
 	# Puerta de seguridad
 	if gate_body and enemies_alive <= 0:
 		gate_body.queue_free()
@@ -198,6 +208,14 @@ func _draw() -> void:
 		for cell in gate_cells:
 			for k in 4:
 				draw_rect(Rect2(cell.x * TILE + 1 + k * 4, cell.y * TILE, 2, TILE), Color(0.85, 0.15, 0.2, 0.6 + pulse * 0.4))
+	# Punto amarillo temporal de doble salto.
+	for pickup in pickups:
+		if pickup.taken:
+			continue
+		var bob := -absf(sin(Conductor.beat_phase() * PI)) * 3.0
+		var pos: Vector2 = pickup.pos + Vector2(0, bob - 4)
+		draw_circle(pos, 4.0 + pulse, Color("#ffd23f"))
+		draw_circle(pos, 2.0, Color("#fff3a1"))
 	# Salida
 	if exit_rect.size != Vector2.ZERO:
 		var r := exit_rect

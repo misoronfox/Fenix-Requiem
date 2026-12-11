@@ -9,8 +9,11 @@ var max_hp := 100
 var hp := 100
 var damage := 10.0
 var timing_bonus := 0.0      # amplía la ventana de acierto (segundos)
+var echoes := 0              # recompensa interna usada por enemigos y jefes
 var combo := 0
 var abilities := {
+	# Excepcion temporal: se obtiene con el punto amarillo de la demo.
+	"double_jump": false,
 	"detonation": false,
 	"tactical_headphones": false,
 	"propulsor_boots": false,
@@ -64,6 +67,11 @@ func adrenaline_ratio() -> float:
 
 func is_max_adrenaline() -> bool:
 	return combo >= ADRENALINE_MAX_COMBO
+
+
+func add_echoes(amount: int) -> void:
+	echoes += amount
+	stats_changed.emit()
 
 
 func damage_player(amount: int) -> void:

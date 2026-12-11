@@ -182,5 +182,8 @@ func _test_idle_dance() -> void:
 func _test_document_only_scope() -> void:
 	for removed_action in ["heavy", "slow", "buy_1", "buy_2", "buy_3"]:
 		_expect(not InputMap.has_action(removed_action), "no debe existir la accion externa al documento: " + removed_action)
-	_expect(not GameState.abilities.has("double_jump"), "las Botas con Propulsores no deben otorgar doble salto")
+	_expect(GameState.abilities.has("double_jump"), "debe existir la excepcion temporal de doble salto")
+	_expect(not GameState.abilities.double_jump, "el doble salto debe comenzar bloqueado")
+	var first_level_rows: Array = load("res://scripts/level.gd").LEVELS[0].rows
+	_expect(first_level_rows.any(func(row): return (row as String).contains("D")), "la demo debe contener el punto amarillo")
 

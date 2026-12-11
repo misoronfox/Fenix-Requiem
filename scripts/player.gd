@@ -10,6 +10,7 @@ extends CharacterBody2D
 ##   `unlock_detonation()` cuando muera el primer minijefe.
 ## - Fenix Ascendente (R): ultimate base que alcanza a los enemigos en pantalla.
 ## - Tras 3 segundos inmovil, el placeholder baila al pulso de la cancion.
+## - Excepcion temporal de la demo: el punto amarillo habilita doble salto.
 ## - `unlock_progression_reward(id)` conecta todas las recompensas por acto:
 ##   tactical_headphones, propulsor_boots, reinforced_suit, resonant_dagger,
 ##   fireproof_bracers y phoenix_overload.
@@ -36,6 +37,7 @@ const DANCE_DELAY := 3.0
 const RESIDUAL_SPARK_DURATION := 1.8
 
 var facing := 1
+var jumps_left := 1
 var attack_cd := 0.0
 var attack_anim := 0.0
 var attack_grade := Conductor.Grade.MISS
@@ -125,6 +127,8 @@ func _dynamic_music_speed() -> float:
 func _process_movement(delta: float) -> void:
 	if not is_on_floor():
 		_apply_gravity(delta)
+	else:
+		jumps_left = 2 if GameState.abilities.double_jump else 1
 
 	var direction := 0.0 if action_lock > 0.0 else Input.get_axis("move_left", "move_right")
 	if status_disoriented and direction != 0.0:
@@ -133,8 +137,9 @@ func _process_movement(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, direction * speed, 900.0 * delta)
 	if direction != 0.0:
 		facing = 1 if direction > 0.0 else -1
-	if action_lock <= 0.0 and Input.is_action_just_pressed("jump") and is_on_floor():
+	if action_lock <= 0.0 and Input.is_action_just_pressed("jump") and jumps_left > 0:
 		velocity.y = JUMP_VELOCITY
+		jumps_left -= 1
 
 
 func _apply_gravity(delta: float) -> void:
