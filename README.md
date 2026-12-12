@@ -44,6 +44,17 @@ En `scripts/conductor.gd`, dentro de `_ready()`, reemplazar la pista provisoria:
 
 La canción debe empezar exactamente en el primer pulso (sin silencio al inicio).
 
+## Audio de la Agente Fenix
+
+Los efectos entregados en `PROTA Y CODA.zip` estan integrados exclusivamente en
+la protagonista desde `audio/player/`: desenfunde, segundo y tercer golpe del
+combo, Emboscada Ignea, dano recibido, Detonacion Fenix y Fenix Ascendente.
+La daga permanece envainada mientras la Agente no ataca. Al terminar un ataque
+permanece en su mano durante diez segundos; si no vuelve a golpear, la guarda.
+El mismo sonido de preparacion se usa al desenfundar y al guardar porque el
+paquete no incluye un audio separado de envainado. Las voces de Coda no se
+modificaron.
+
 ## Documentación de enemigos
 
 - [Plan de implementación de los 36 enemigos](docs/PLAN_ENEMIGOS.md): alcance, fases, catálogo, tareas, QA y decisiones confirmadas.

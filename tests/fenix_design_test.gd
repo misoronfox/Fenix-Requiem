@@ -38,10 +38,12 @@ func _run() -> void:
 	_test_coda_radar()
 	_test_design_data()
 	_test_idle_dance()
+	_test_player_audio()
+	_test_dagger_draw_and_sheathe()
 
 	var exit_code := 0
 	if failures.is_empty():
-		print("FENIX_DESIGN_TESTS_OK: 11 grupos validados")
+		print("FENIX_DESIGN_TESTS_OK: 13 grupos validados")
 	else:
 		for failure in failures:
 			push_error("FENIX_DESIGN_TEST_FAILED: " + failure)
@@ -50,6 +52,10 @@ func _run() -> void:
 	if Conductor.player:
 		Conductor.player.stop()
 		Conductor.player.stream = null
+	if player and player.sfx_player:
+		player.sfx_player.stop()
+		player.sfx_player.stream = null
+		player.player_sfx.clear()
 	world.queue_free()
 	for _frame in 4:
 		await get_tree().process_frame
@@ -176,4 +182,27 @@ func _test_idle_dance() -> void:
 	player.is_dancing = false
 	player._update_idle_dance(player.DANCE_DELAY + 0.1)
 	_expect(player.is_dancing, "la Agente debe bailar despues de tres segundos quieta")
+
+
+func _test_player_audio() -> void:
+	_expect(player.sfx_player != null, "la Agente debe crear su reproductor de efectos")
+	_expect(player.player_sfx.size() == 7, "la Agente debe cargar los siete audios entregados")
+	player._play_player_sfx(player.player_sfx.prep_desenfunde)
+	_expect(player.sfx_player.stream == player.player_sfx.prep_desenfunde, "el desenfunde debe usar el audio entregado")
+	player.sfx_player.stop()
+	player.sfx_player.stream = null
+
+
+func _test_dagger_draw_and_sheathe() -> void:
+	player.dagger_drawn = false
+	player.combo_window = 0.0
+	player.attack_anim = 0.0
+	player._start_rhythmic_attack()
+	_expect(player.dagger_drawn, "la daga debe desenfundarse al iniciar el combo")
+	player.combo_window = 0.0
+	player.attack_anim = 0.0
+	player._update_timers(0.0, player.DAGGER_SHEATHE_DELAY - 0.1)
+	_expect(player.dagger_drawn, "la daga debe seguir visible antes de diez segundos")
+	player._update_timers(0.0, 0.2)
+	_expect(not player.dagger_drawn, "la daga debe guardarse tras diez segundos sin atacar")
 

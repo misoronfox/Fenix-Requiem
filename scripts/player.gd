@@ -34,8 +34,18 @@ const DETONATION_RADIUS := 72.0
 const DETONATION_MAX := 100.0
 const ULTIMATE_MAX := 100.0
 const DANCE_DELAY := 3.0
+const DAGGER_SHEATHE_DELAY := 10.0
 const MAX_ADRENALINE_LEVEL := 4
 const RESIDUAL_SPARK_DURATION := 1.8
+const SFX_PATHS := {
+	"prep_desenfunde": "res://audio/player/prep_desenfunde.wav",
+	"ataque_daga_2": "res://audio/player/ataque_daga_2.wav",
+	"ataque_daga_3": "res://audio/player/ataque_daga_3.wav",
+	"emboscada_ignea": "res://audio/player/emboscada_ignea.wav",
+	"dano_recibido": "res://audio/player/dano_recibido.wav",
+	"detonacion_fenix": "res://audio/player/detonacion_fenix.wav",
+	"fenix_ascendente": "res://audio/player/fenix_ascendente.wav",
+}
 
 var facing := 1
 var jumps_left := 1
@@ -63,11 +73,21 @@ var residual_sparks: Array[Dictionary] = []
 var status_speed_scale := 1.0
 var status_pull := Vector2.ZERO
 var status_disoriented := false
+var sfx_player: AudioStreamPlayer
+var player_sfx: Dictionary = {}
+var dagger_drawn := false
+var dagger_idle_time := 0.0
 
 
 func _ready() -> void:
 	collision_layer = CollisionLayers.PLAYER
 	collision_mask = CollisionLayers.PLAYER_BODY_MASK
+	sfx_player = AudioStreamPlayer.new()
+	sfx_player.name = "PlayerSFX"
+	sfx_player.volume_db = -3.0
+	add_child(sfx_player)
+	for sfx_name in SFX_PATHS:
+		player_sfx[sfx_name] = load(SFX_PATHS[sfx_name])
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(10, 22)
 	var col := CollisionShape2D.new()
@@ -113,6 +133,12 @@ func _update_timers(delta: float, real_delta: float) -> void:
 	ultimate_fx = maxf(ultimate_fx - real_delta, 0.0)
 	if combo_window <= 0.0 and attack_anim <= 0.0:
 		combo_step = 0
+	if dagger_drawn:
+		dagger_idle_time += real_delta
+		if dagger_idle_time >= DAGGER_SHEATHE_DELAY and attack_anim <= 0.0:
+			dagger_drawn = false
+			dagger_idle_time = 0.0
+			_play_player_sfx(player_sfx.prep_desenfunde)
 
 
 func _update_tempo(real_delta: float) -> void:
@@ -168,6 +194,15 @@ func _process_combat_input() -> void:
 ## Arremetida Ritmica: combo de tres golpes alimentado por el beat.
 func _start_rhythmic_attack() -> void:
 	combo_step = combo_step % 3 + 1 if combo_window > 0.0 else 1
+	if not dagger_drawn:
+		dagger_drawn = true
+		_play_player_sfx(player_sfx.prep_desenfunde)
+	dagger_idle_time = 0.0
+	match combo_step:
+		2:
+			_play_player_sfx(player_sfx.ataque_daga_2)
+		3:
+			_play_player_sfx(player_sfx.ataque_daga_3)
 	attack_grade = Conductor.evaluate(GameState.timing_bonus)
 	GameState.register_grade(attack_grade)
 	var rhythm_multiplier: float = [0.65, 1.0, 1.5][attack_grade]
@@ -206,6 +241,7 @@ func _progression_damage_multiplier() -> float:
 
 ## Emboscada Ignea: dash ofensivo corto; la mejora futura extiende el recorrido.
 func _start_ember_dash() -> void:
+	_play_player_sfx(player_sfx.emboscada_ignea)
 	attack_grade = Conductor.evaluate(GameState.timing_bonus)
 	GameState.register_grade(attack_grade)
 	dash_timer = 0.34 if GameState.abilities.propulsor_boots else DASH_DURATION
@@ -244,6 +280,7 @@ func _try_detonation() -> void:
 
 ## Detonacion Fenix: limpieza radial de carga intermedia.
 func _start_detonation() -> void:
+	_play_player_sfx(player_sfx.detonacion_fenix)
 	detonation_charge = 0.0
 	_detonation_ready_announced = false
 	detonation_fx = 0.48
@@ -273,6 +310,7 @@ func _try_phoenix_rising() -> void:
 
 ## Fenix Ascendente: ultimate base, lento y de alcance practicamente total.
 func _start_phoenix_rising() -> void:
+	_play_player_sfx(player_sfx.fenix_ascendente)
 	ultimate_charge = 0.0
 	_ultimate_ready_announced = false
 	ultimate_fx = 0.9
@@ -454,15 +492,25 @@ func get_combat_resources() -> Dictionary:
 func take_damage(amount: int) -> void:
 	if hurt_cd > 0.0 or is_dead or dash_timer > 0.0 or ultimate_fx > 0.0:
 		return
+	_play_player_sfx(player_sfx.dano_recibido)
 	GameState.damage_player(amount)
 	hurt_cd = 0.8
 	velocity = Vector2(-facing * 140.0, -150.0)
+	dagger_drawn = false
+	dagger_idle_time = 0.0
 	idle_time = 0.0
 	is_dancing = false
 	if GameState.hp <= 0:
 		is_dead = true
 		Conductor.set_speed(1.0)
 		died.emit()
+
+
+func _play_player_sfx(stream: AudioStream) -> void:
+	if sfx_player == null or stream == null:
+		return
+	sfx_player.stream = stream
+	sfx_player.play()
 
 
 ## Aplica un estado alterado (F1-08). Los ataques enemigos llaman a este método
@@ -538,7 +586,7 @@ func _draw() -> void:
 	draw_rect(Rect2(facing * 2 - 1, -8, 2, 1), Color("#0b0a12"))
 	draw_rect(Rect2(-facing * 4 - 1, -9, 2, 3), Color("#d7263d"))
 
-	# Daga y tajo del combo.
+	# La daga solo aparece en la mano durante el combo; en reposo queda envainada.
 	var hand := Vector2(facing * 4, -1)
 	var blade_end := hand + Vector2(facing * 12, -8)
 	if attack_anim > 0.0:
@@ -550,7 +598,10 @@ func _draw() -> void:
 			Vector2(facing * reach, 3), Vector2(facing * 5, 6)
 		]), Color(slash_color, attack_anim / 0.16 * 0.65))
 		blade_end = Vector2(facing * 18, -1)
-	draw_line(hand, blade_end, Color("#b8c4d0"), 2.0)
+	if dagger_drawn:
+		draw_line(hand, blade_end, Color("#b8c4d0"), 2.0)
+	else:
+		draw_line(Vector2(-facing * 2, 3), Vector2(-facing * 10, 10), Color("#555563"), 2.0)
 
 	if is_dancing:
 		draw_circle(Vector2(-9, -16), 1.5 + pulse * 1.5, Color("#ffd23f", 0.5 + pulse * 0.4))
