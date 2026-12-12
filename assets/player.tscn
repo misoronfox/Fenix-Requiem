@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://p66r61br31as"]
+
+[ext_resource type="Script" uid="uid://4ke57ubvpieo" path="res://scripts/player.gd" id="1_player"]
+[ext_resource type="Script" uid="uid://bwe6a8hi3jbyl" path="res://scripts/visuals/sprite_actor.gd" id="2_sprite"]
+[ext_resource type="SpriteFrames" uid="uid://bgyyowragpv8l" path="res://animations/player_frames.tres" id="3_frames"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(10, 39)
+
+[node name="Player" type="CharacterBody2D" unique_id=448775831]
+z_index = 1
+script = ExtResource("1_player")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1432979452]
+position = Vector2(33.73, -98.78)
+limit_enabled = false
+drag_top_margin = 0.0
+drag_bottom_margin = 0.0
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1493277146]
+z_index = -1
+sprite_frames = ExtResource("3_frames")
+animation = &"salto"
+script = ExtResource("2_sprite")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1592827392]
+position = Vector2(0, -8.5)
+shape = SubResource("RectangleShape2D_body")

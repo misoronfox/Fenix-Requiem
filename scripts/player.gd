@@ -23,7 +23,7 @@ signal combat_resources_changed
 signal ability_unlocked(ability: String)
 
 const SPEED := 110.0
-const JUMP_VELOCITY := -330.0
+const JUMP_VELOCITY := -450.0
 const GRAVITY := 900.0
 const MAX_FALL_SPEED := 500.0
 const ATTACK_RANGE := 30.0
@@ -37,14 +37,16 @@ const DANCE_DELAY := 3.0
 const DAGGER_SHEATHE_DELAY := 10.0
 const MAX_ADRENALINE_LEVEL := 4
 const RESIDUAL_SPARK_DURATION := 1.8
+const FRAMES_PATH := "res://animations/player_frames.tres"
+const SpriteActorScript := preload("res://scripts/visuals/sprite_actor.gd")
 const SFX_PATHS := {
-	"prep_desenfunde": "res://audio/player/prep_desenfunde.wav",
-	"ataque_daga_2": "res://audio/player/ataque_daga_2.wav",
-	"ataque_daga_3": "res://audio/player/ataque_daga_3.wav",
-	"emboscada_ignea": "res://audio/player/emboscada_ignea.wav",
-	"dano_recibido": "res://audio/player/dano_recibido.wav",
-	"detonacion_fenix": "res://audio/player/detonacion_fenix.wav",
-	"fenix_ascendente": "res://audio/player/fenix_ascendente.wav",
+	"prep_desenfunde": "res://assets/audio/player/prep_desenfunde.wav",
+	"ataque_daga_2": "res://assets/audio/player/ataque_daga_2.wav",
+	"ataque_daga_3": "res://assets/audio/player/ataque_daga_3.wav",
+	"emboscada_ignea": "res://assets/audio/player/emboscada_ignea.wav",
+	"dano_recibido": "res://assets/audio/player/dano_recibido.wav",
+	"detonacion_fenix": "res://assets/audio/player/detonacion_fenix.wav",
+	"fenix_ascendente": "res://assets/audio/player/fenix_ascendente.wav",
 }
 
 var facing := 1
@@ -77,23 +79,62 @@ var sfx_player: AudioStreamPlayer
 var player_sfx: Dictionary = {}
 var dagger_drawn := false
 var dagger_idle_time := 0.0
+var _sprite = null   # SpriteActor (preload) con las animaciones de Fénix
+var _move_transition := &""
+var _move_transition_left := 0.0
+var _hurt_flash := 0.0
+var _was_moving := false
+var _was_running := false
 
 
 func _ready() -> void:
 	collision_layer = CollisionLayers.PLAYER
 	collision_mask = CollisionLayers.PLAYER_BODY_MASK
+	# La silueta FX de la jugadora se dibuja en este nodo (z=1) y el sprite va
+	# un nivel por debajo, así los efectos de habilidad quedan por delante.
+	z_index = 1
 	sfx_player = AudioStreamPlayer.new()
 	sfx_player.name = "PlayerSFX"
 	sfx_player.volume_db = -3.0
 	add_child(sfx_player)
 	for sfx_name in SFX_PATHS:
 		player_sfx[sfx_name] = load(SFX_PATHS[sfx_name])
+	_setup_collision()
+	_setup_sprite()
+	add_to_group("player")
+
+
+## Solo añade el collider de gameplay si la escena no trae uno propio. Evita la
+## duplicación de formas que existía entre `assets/player.tscn` y el script.
+func _setup_collision() -> void:
+	for child in get_children():
+		if child is CollisionShape2D:
+			return
 	var shape := RectangleShape2D.new()
 	shape.size = Vector2(10, 22)
 	var col := CollisionShape2D.new()
+	col.name = "BodyShape"
 	col.shape = shape
 	add_child(col)
-	add_to_group("player")
+
+
+## Carga el set de animaciones. Si la escena ya trae el nodo `Sprite` (con
+## `sprite_frames` asignado) solo lo enlaza; si no, lo crea en tiempo de
+## ejecución para que las pruebas y los prototipos que instancian el script
+## directamente también tengan animaciones.
+func _setup_sprite() -> void:
+	_sprite = get_node_or_null("Sprite")
+	if _sprite == null and ResourceLoader.exists(FRAMES_PATH):
+		var frames := load(FRAMES_PATH) as SpriteFrames
+		if frames != null:
+			_sprite = SpriteActorScript.new()
+			_sprite.name = "Sprite"
+			_sprite.z_index = -1
+			add_child(_sprite)
+			_sprite.setup(frames, true)
+	if _sprite != null:
+		_sprite.set_facing(facing)
+		_sprite.play_state(&"idle")
 
 
 func _physics_process(delta: float) -> void:
@@ -104,6 +145,7 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		_apply_gravity(delta)
 		move_and_slide()
+		_update_animation(real_delta)
 		queue_redraw()
 		return
 
@@ -118,6 +160,7 @@ func _physics_process(delta: float) -> void:
 		global_position += status_pull * delta
 	move_and_slide()
 	_update_idle_dance(delta)
+	_update_animation(real_delta)
 	queue_redraw()
 
 
@@ -131,6 +174,8 @@ func _update_timers(delta: float, real_delta: float) -> void:
 	dash_cooldown = maxf(dash_cooldown - real_delta, 0.0)
 	detonation_fx = maxf(detonation_fx - real_delta, 0.0)
 	ultimate_fx = maxf(ultimate_fx - real_delta, 0.0)
+	_hurt_flash = maxf(_hurt_flash - real_delta, 0.0)
+	_move_transition_left = maxf(_move_transition_left - real_delta, 0.0)
 	if combo_window <= 0.0 and attack_anim <= 0.0:
 		combo_step = 0
 	if dagger_drawn:
@@ -169,9 +214,34 @@ func _process_movement(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, direction * speed, 900.0 * delta)
 	if direction != 0.0:
 		facing = 1 if direction > 0.0 else -1
+		if is_on_floor():
+			_check_move_transition(absf(velocity.x))
+	else:
+		_was_moving = false
+		_was_running = false
 	if action_lock <= 0.0 and Input.is_action_just_pressed("jump") and jumps_left > 0:
 		velocity.y = JUMP_VELOCITY
 		jumps_left -= 1
+
+
+## Detecta el inicio del movimiento y el cruce al umbral de carrera para
+## reproducir `arranque` y `acelera` como transiciones breves.
+func _check_move_transition(speed_now: float) -> void:
+	var moving_now := speed_now > 20.0
+	var running_now := speed_now >= SPEED * 0.62
+	if moving_now and not _was_moving and _move_transition_left <= 0.0:
+		_start_move_transition(&"arranque", 2.2)
+	elif running_now and not _was_running and _move_transition_left <= 0.0:
+		_start_move_transition(&"acelera", 1.8)
+	_was_moving = moving_now
+	_was_running = running_now
+
+
+func _start_move_transition(anim: StringName, speed: float) -> void:
+	if _sprite == null or _sprite.is_locked() or not _sprite.has_anim(anim):
+		return
+	_move_transition = anim
+	_move_transition_left = minf(_sprite.animation_length(anim) / speed, 0.4)
 
 
 func _apply_gravity(delta: float) -> void:
@@ -228,6 +298,7 @@ func _start_rhythmic_attack() -> void:
 	attack_cd = [0.24, 0.17, 0.12][attack_grade]
 	attack_anim = 0.16
 	action_lock = minf(attack_cd, 0.13)
+	_play_action(StringName("golpe%d" % combo_step), 2.4)
 
 
 func _progression_damage_multiplier() -> float:
@@ -249,6 +320,7 @@ func _start_ember_dash() -> void:
 	action_lock = dash_timer
 	dash_hits.clear()
 	velocity.y = minf(velocity.y, -125.0)
+	_play_action(&"emboscada", 2.2)
 	GameState.message.emit("EMBOSCADA IGNEA")
 
 
@@ -286,6 +358,7 @@ func _start_detonation() -> void:
 	detonation_fx = 0.48
 	action_lock = 0.42
 	velocity.x = 0.0
+	_play_action(&"detonacion", 2.4)
 	var radius := _current_detonation_radius()
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if not is_instance_valid(enemy):
@@ -316,6 +389,7 @@ func _start_phoenix_rising() -> void:
 	ultimate_fx = 0.9
 	action_lock = 0.82
 	velocity = Vector2.ZERO
+	_play_action(&"ascendente", 2.0)
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if is_instance_valid(enemy):
 			var direction := 1 if enemy.global_position.x >= global_position.x else -1
@@ -495,6 +569,7 @@ func take_damage(amount: int) -> void:
 	_play_player_sfx(player_sfx.dano_recibido)
 	GameState.damage_player(amount)
 	hurt_cd = 0.8
+	_hurt_flash = 0.18
 	velocity = Vector2(-facing * 140.0, -150.0)
 	dagger_drawn = false
 	dagger_idle_time = 0.0
@@ -503,7 +578,80 @@ func take_damage(amount: int) -> void:
 	if GameState.hp <= 0:
 		is_dead = true
 		Conductor.set_speed(1.0)
+		_play_action(&"muerte", 1.0)
 		died.emit()
+	else:
+		_play_action(&"danio", 1.2)
+
+
+## Muerte forzada (killzone, caída al vacío). Ignora la invulnerabilidad.
+func kill() -> void:
+	if is_dead:
+		return
+	GameState.hp = 0
+	is_dead = true
+	velocity = Vector2.ZERO
+	dash_timer = 0.0
+	action_lock = 0.0
+	Conductor.set_speed(1.0)
+	_play_action(&"muerte", 1.0)
+	died.emit()
+
+
+## Reincorpora a la jugadora sin recargar la escena. La usa el nivel tras el
+## respawn en el último checkpoint.
+func revive() -> void:
+	is_dead = false
+	GameState.hp = GameState.max_hp
+	GameState.stats_changed.emit()
+	velocity = Vector2.ZERO
+	hurt_cd = 0.0
+	_hurt_flash = 0.0
+	action_lock = 0.0
+	dash_timer = 0.0
+	attack_anim = 0.0
+	combo_step = 0
+	combo_window = 0.0
+	status_pull = Vector2.ZERO
+	status_disoriented = false
+	status_speed_scale = 1.0
+	idle_time = 0.0
+	is_dancing = false
+	_move_transition_left = 0.0
+	_was_moving = false
+	_was_running = false
+	if _sprite != null:
+		_sprite.release()
+		_sprite.play_state(&"idle", true)
+	GameState.message.emit("La Agente se reincorpora")
+
+
+## Selecciona animación de locomoción cuando no hay una acción bloqueada.
+func _update_animation(_real_delta: float) -> void:
+	if _sprite == null:
+		return
+	_sprite.set_facing(facing)
+	_sprite.set_flash(_hurt_flash > 0.0)
+	if is_dead or _sprite.is_locked():
+		return
+	var speed_now := absf(velocity.x)
+	var moving := speed_now > 6.0
+	if not is_on_floor():
+		_sprite.play_state(&"salto")
+	elif _move_transition_left > 0.0 and moving:
+		_sprite.play_state(_move_transition)
+	elif moving:
+		if speed_now > SPEED * 0.62:
+			_sprite.play_state(&"correr")
+		else:
+			_sprite.play_state(&"caminar")
+	else:
+		_sprite.play_state(&"idle")
+
+
+func _play_action(anim: StringName, speed := 1.0) -> void:
+	if _sprite != null:
+		_sprite.play_action(anim, speed)
 
 
 func _play_player_sfx(stream: AudioStream) -> void:
@@ -571,6 +719,11 @@ func _draw() -> void:
 			Vector2(0, 1), Vector2(wing * 0.55, 10), Vector2(wing, -2)
 		]), Color("#ff8a3d", 0.55))
 		draw_circle(Vector2(0, -20 - wing * 0.3), 7.0 + pulse * 3.0, Color("#ffd23f", 0.8))
+
+	# Con sprites reales, el cuerpo y la daga ya vienen en el arte; solo se
+	# conservan los efectos de habilidad y el placeholder cuando falta el arte.
+	if _sprite != null:
+		return
 
 	# Silueta provisional de la Agente Fenix.
 	_draw_ellipse(Vector2(0, 12), Vector2(7, 2), Color(0, 0, 0, 0.35))

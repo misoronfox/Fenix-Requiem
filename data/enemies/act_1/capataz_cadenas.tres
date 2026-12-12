@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyDefinition" format=3 uid="uid://c1nxksdf2u1w7"]
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3 uid="uid://bf8184t70o87y"]
 
 [ext_resource type="Script" uid="uid://bctietxp2ok5o" path="res://scripts/enemies/data/attack_definition.gd" id="1_7hgd7"]
 [ext_resource type="Script" uid="uid://dqxp7fevsfiua" path="res://scripts/enemies/data/hitbox_definition.gd" id="2_d6f6g"]
@@ -13,6 +13,7 @@
 [ext_resource type="Script" uid="uid://c2jjkyhhnqv1u" path="res://scripts/enemies/data/reward_definition.gd" id="11_il1i2"]
 [ext_resource type="Script" uid="uid://xgjpr26hmyc4" path="res://scripts/enemies/data/enemy_definition.gd" id="12_h7bbk"]
 [ext_resource type="Script" uid="uid://cuhnk4aqjcqac" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="13_jbknc"]
+[ext_resource type="SpriteFrames" uid="uid://ck0suxdeg3of1" path="res://animations/enemies/capataz_frames.tres" id="14_d6f6g"]
 
 [sub_resource type="Resource" id="Resource_ptyss"]
 script = ExtResource("2_d6f6g")
@@ -95,6 +96,7 @@ silhouette = &"giant"
 primary_color = Color(0.3529412, 0.22745098, 0.16470589, 1)
 accent_color = Color(0.9411765, 0.627451, 0.2509804, 1)
 glow_color = Color(0.9411765, 0.627451, 0.2509804, 1)
+sprite_frames = ExtResource("14_d6f6g")
 
 [resource]
 script = ExtResource("12_h7bbk")

@@ -217,13 +217,13 @@ La explicación completa, con contratos, diagramas y convenciones, está en [`AR
 ```
 CharacterBody2D
 └── EnemyBase
-    ├── MeleeEnemy
-    │   └── HeavyEnemy
-    ├── RangedEnemy
-    ├── FlyingEnemy
-    ├── ChargerEnemy
-    └── BossEnemy
-        └── MinibossEnemy
+	├── MeleeEnemy
+	│   └── HeavyEnemy
+	├── RangedEnemy
+	├── FlyingEnemy
+	├── ChargerEnemy
+	└── BossEnemy
+		└── MinibossEnemy
 
 AttackBase
 ├── MeleeArcAttack
@@ -240,15 +240,15 @@ AttackBase
 ```
 EnemyCatalog.tres
   └── EnemyDefinition.tres
-        ├── behavior_scene  → MeleeEnemy / HeavyEnemy / ...
-        ├── attacks[]       → AttackDefinition.tres
-        │                      ├── runner_scene → MeleeArcAttack / ...
-        │                      ├── telegraph
-        │                      ├── hitbox / projectile
-        │                      └── status_effect
-        ├── phases[]        → BossPhase.tres
-        ├── visual          → EnemyVisualProfile.tres
-        └── reward          → RewardDefinition.tres
+		├── behavior_scene  → MeleeEnemy / HeavyEnemy / ...
+		├── attacks[]       → AttackDefinition.tres
+		│                      ├── runner_scene → MeleeArcAttack / ...
+		│                      ├── telegraph
+		│                      ├── hitbox / projectile
+		│                      └── status_effect
+		├── phases[]        → BossPhase.tres
+		├── visual          → EnemyVisualProfile.tres
+		└── reward          → RewardDefinition.tres
 ```
 
 **Flujo de spawn:**
@@ -256,8 +256,8 @@ EnemyCatalog.tres
 ```
 LevelData.enemy_legend / spawns
   └── EnemyDatabase.spawn(id, parent, position)
-        └── EnemyFactory instancia behavior_scene
-              └── EnemyBase recibe definition y se configura
+		└── EnemyFactory instancia behavior_scene
+			  └── EnemyBase recibe definition y se configura
 ```
 
 ---
@@ -1285,6 +1285,3 @@ Un enemigo se considera terminado cuando:
 3. Construir el **vertical slice del Acto I** (Diablillo, Espectro, Flagelante, Verdugo, Capataz y Krampus) y hacer la revisión F2-05.
 4. Validar la progresión con los IDs canónicos: Capataz → `detonation`; Krampus → `tactical_headphones`; Cthulhu → `propulsor_boots`; Tifón → `resonant_dagger`; Pazuzu → `fireproof_bracers`; Randall → final. El `phoenix_overload` es del altar oculto del Acto V.
 5. Solo después, escalar a los Actos II–VI con el catálogo como checklist.
-
-
-

@@ -10,6 +10,7 @@
 [ext_resource type="Script" uid="uid://cu2nh6ltnvv5c" path="res://scripts/enemies/data/boss_phase.gd" id="8_4qxjd"]
 [ext_resource type="Script" uid="uid://xgjpr26hmyc4" path="res://scripts/enemies/data/enemy_definition.gd" id="9_q2r4f"]
 [ext_resource type="Script" uid="uid://cuhnk4aqjcqac" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="10_puatt"]
+[ext_resource type="SpriteFrames" uid="uid://bolljmrkskipx" path="res://animations/enemies/flagelante_frames.tres" id="11_lkq45"]
 
 [sub_resource type="Resource" id="Resource_cdjtj"]
 script = ExtResource("2_lkq45")
@@ -48,6 +49,7 @@ script = ExtResource("10_puatt")
 primary_color = Color(0.2, 0.2509804, 0.30980393, 1)
 accent_color = Color(0.7254902, 0.90588236, 1, 1)
 glow_color = Color(0.7254902, 0.90588236, 1, 1)
+sprite_frames = ExtResource("11_lkq45")
 
 [resource]
 script = ExtResource("9_q2r4f")

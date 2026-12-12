@@ -1,0 +1,2 @@
+Enemigos Acto I (Fénix: Réquiem). Todos miran a la IZQUIERDA (hacia la Agente Fénix); espejar si hace falta.
+Cada <enemigo>_<animacion>.png es una tira horizontal; datos en enemigos_acto1.json. Escalar con 'nearest'.

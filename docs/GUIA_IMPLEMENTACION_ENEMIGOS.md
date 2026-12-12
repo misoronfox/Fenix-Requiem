@@ -155,26 +155,26 @@ Una vez guardada la ficha `.tres` en `data/enemies/act_X/`:
 1. **Reconstruir `catalog.tres`** (para que el catálogo incluya tu ficha nueva o editada):
    - En Godot: abre `tools/rebuild_catalog.tscn` y pulsa **Ejecutar escena actual** (`F6`).
    - O desde PowerShell en la carpeta `Fenix-Requiem`:
-     ```powershell
-     & "C:\Users\Arturo\Desktop\Godot_v4.7.2-stable_win64.exe" --headless --quit-after 300 --path . res://tools/rebuild_catalog.tscn
-     ```
+	 ```powershell
+	 & "C:\Users\Arturo\Desktop\Godot_v4.7.2-stable_win64.exe" --headless --quit-after 300 --path . res://tools/rebuild_catalog.tscn
+	 ```
    - Debe imprimir `CATALOG_REBUILT: 36 definiciones`.
 
 2. **Colocar el enemigo en un nivel (`scripts/level.gd`)**:
    - En los datos del nivel dentro de `LEVELS`, agrega la propiedad `"enemy_legend"` asociando una letra del mapa ASCII al `id` de tu enemigo:
-     ```gdscript
-     "enemy_legend": {
-         "E": &"diablillo_cenizas",
-         "F": &"espectro_opulencia",
-         "R": &"flagelante_escarcha",
-         "H": &"verdugo_torre",
-     }
-     ```
+	 ```gdscript
+	 "enemy_legend": {
+		 "E": &"diablillo_cenizas",
+		 "F": &"espectro_opulencia",
+		 "R": &"flagelante_escarcha",
+		 "H": &"verdugo_torre",
+	 }
+	 ```
    - Cada vez que el mapa tenga esa letra, `level.gd` llamará a `EnemyFactory.spawn(id, self, feet)` automáticamente.
    - También puedes invocarlo desde cualquier script con:
-     ```gdscript
-     EnemyFactory.spawn(&"krampus", get_parent(), Vector2(300, 180))
-     ```
+	 ```gdscript
+	 EnemyFactory.spawn(&"krampus", get_parent(), Vector2(300, 180))
+	 ```
 
 ---
 

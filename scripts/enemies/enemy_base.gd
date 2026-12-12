@@ -32,6 +32,7 @@ const FLASH_TIME := 0.1
 const STAGGER_TIME := 0.35
 const LIGHT_KNOCKBACK := 130.0
 const HEAVY_KNOCKBACK := 260.0
+const SpriteActorScript := preload("res://scripts/visuals/sprite_actor.gd")
 
 @export var definition: EnemyDefinition
 
@@ -51,12 +52,14 @@ var _stagger_timer := 0.0
 var _dead := false
 var _runner: AttackBase = null
 var _cooldowns := {}
+var _sprite = null   # SpriteActor (preload) cuando la definición trae frames
 
 
 func _ready() -> void:
 	add_to_group("enemies")
 	_apply_definition()
 	_configure_body()
+	_setup_sprite()
 	Conductor.beat.connect(_on_beat)
 	health_changed.emit(hp, max_hp)
 	_on_ready()
@@ -103,6 +106,21 @@ func _configure_body() -> void:
 	add_child(collider)
 
 
+func _setup_sprite() -> void:
+	var profile := definition.visual if definition else null
+	if profile == null or profile.sprite_frames == null:
+		return
+	var sprite = SpriteActorScript.new()
+	sprite.name = "Sprite"
+	sprite.z_index = 0
+	add_child(sprite)
+	sprite.setup(profile.sprite_frames, profile.art_faces_right)
+	sprite.scale = profile.scale
+	sprite.position = profile.sprite_offset
+	sprite.set_facing(facing)
+	_sprite = sprite
+
+
 func _on_beat(index: int) -> void:
 	beat_index = index
 	if state == State.DEAD:
@@ -117,6 +135,7 @@ func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
 		_apply_gravity(delta)
 		move_and_slide()
+		_update_animation()
 		queue_redraw()
 		return
 
@@ -132,7 +151,24 @@ func _physics_process(delta: float) -> void:
 	knock = move_toward(knock, 0.0, KNOCKBACK_DECAY * delta)
 	_clamp_velocity()
 	move_and_slide()
+	_update_animation()
 	queue_redraw()
+
+
+## Mantiene el sprite sincronizado con el estado de gameplay. Las acciones
+## (ataque, daño, muerte) se disparan en sus eventos, no aquí, para no reiniciar
+## la animación en cada frame.
+func _update_animation() -> void:
+	if _sprite == null:
+		return
+	_sprite.set_facing(facing)
+	_sprite.set_flash(flash > 0.0)
+	if _dead or state == State.ATTACK or state == State.STAGGER:
+		return
+	if absf(velocity.x) > 4.0:
+		_sprite.play_state(&"caminar")
+	else:
+		_sprite.play_state(&"idle")
 
 
 func _apply_gravity(delta: float) -> void:
@@ -177,8 +213,10 @@ func hit(dmg: float, from_dir: int, heavy: bool) -> void:
 
 	if hp <= 0.0:
 		die()
-	elif can_be_staggered(heavy):
-		enter_stagger()
+	else:
+		_play_sprite_once(&"danio", 1.3)
+		if can_be_staggered(heavy):
+			enter_stagger()
 
 
 func can_be_staggered(heavy: bool) -> bool:
@@ -199,6 +237,7 @@ func enter_stagger() -> void:
 	state = State.STAGGER
 	_stagger_timer = STAGGER_TIME
 	velocity.x = 0.0
+	_play_sprite_once(&"danio", 1.3)
 
 
 func die() -> void:
@@ -217,7 +256,21 @@ func die() -> void:
 	_grant_rewards()
 	died.emit(self)
 	_on_death()
-	queue_free()
+	var death_delay := 0.0
+	if _sprite != null and _sprite.has_anim(&"muerte"):
+		death_delay = _sprite.play_action(&"muerte", 1.0)
+	if death_delay > 0.0:
+		_free_after_death(death_delay + 0.1)
+	else:
+		queue_free()
+
+
+## Espera a que termine la animación de muerte antes de liberar el nodo. El
+## `await` se cancela solo si el nodo ya fue liberado externamente.
+func _free_after_death(delay: float) -> void:
+	await get_tree().create_timer(delay).timeout
+	if is_inside_tree():
+		queue_free()
 
 
 func is_dead() -> bool:
@@ -333,6 +386,7 @@ func try_start_attack(attack: AttackDefinition) -> bool:
 	current_attack = attack
 	state = State.ATTACK
 	mark_attack_used(attack)
+	_play_sprite_once(&"ataque", 1.0, attack.total_beats() * Conductor.sec_per_beat)
 	attack_started.emit(attack)
 	return true
 
@@ -445,6 +499,18 @@ func _queue_hit_sound() -> void:
 	pass
 
 
+## Reproduce una animación one-shot si hay sprites. `gameplay_duration` permite
+## acelerar/ralentizar el arte para que dure lo mismo que el ataque real.
+func _play_sprite_once(anim: StringName, speed := 1.0, gameplay_duration := 0.0) -> void:
+	if _sprite == null or not _sprite.has_anim(anim):
+		return
+	var resolved := speed
+	if gameplay_duration > 0.0:
+		resolved = _sprite.animation_length(anim) / gameplay_duration
+		resolved = clampf(resolved, 0.55, 2.6)
+	_sprite.play_action(anim, resolved)
+
+
 # --- Recompensas -------------------------------------------------------------
 
 
@@ -463,7 +529,8 @@ func _grant_rewards() -> void:
 
 
 func _draw() -> void:
-	_draw_body()
+	if _sprite == null:
+		_draw_body()
 	_draw_health_bar()
 
 
@@ -515,6 +582,8 @@ func _draw_health_bar() -> void:
 	var size := definition.body_size if definition else Vector2(12, 20)
 	var width := maxf(size.x + 4.0, 16.0)
 	var top := -size.y * 0.5 - 6.0
+	if _sprite != null and _sprite.visual_height() > 0.0:
+		top = -_sprite.visual_height() * 0.5 - 6.0
 	draw_rect(Rect2(-width * 0.5, top, width, 2), Color("#2b2b2b"))
 	var ratio := clampf(hp / max_hp, 0.0, 1.0) if max_hp > 0.0 else 0.0
 	var fill := Color("#d7263d")

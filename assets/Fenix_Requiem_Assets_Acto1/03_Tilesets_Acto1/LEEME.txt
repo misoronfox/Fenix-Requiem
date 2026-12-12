@@ -1,0 +1,2 @@
+Tilesets Acto I (tiles 32x32, vista lateral, fondo transparente)
+<nombre>.png: 16 tiles base. <nombre>_godot.png: hoja 3x3 para Godot (autotile). <nombre>_wang.png: hoja Wang. <nombre>.json: metadatos (bordes de cada tile).

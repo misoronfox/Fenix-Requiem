@@ -1,0 +1,182 @@
+{
+  "idle": {
+    "archivo": "fenix_idle.png",
+    "ancho_cuadro": 64,
+    "alto_cuadro": 64,
+    "cuadros": 8,
+    "fps": 8,
+    "bucle": true,
+    "pivote_pies": [
+      32,
+      61
+    ]
+  },
+  "arranque": {
+    "archivo": "fenix_arranque.png",
+    "ancho_cuadro": 64,
+    "alto_cuadro": 64,
+    "cuadros": 10,
+    "fps": 12,
+    "bucle": false,
+    "pivote_pies": [
+      32,
+      61
+    ]
+  },
+  "caminar": {
+    "archivo": "fenix_caminar.png",
+    "ancho_cuadro": 64,
+    "alto_cuadro": 64,
+    "cuadros": 10,
+    "fps": 12,
+    "bucle": true,
+    "pivote_pies": [
+      32,
+      61
+    ]
+  },
+  "acelera": {
+    "archivo": "fenix_acelera.png",
+    "ancho_cuadro": 64,
+    "alto_cuadro": 64,
+    "cuadros": 3,
+    "fps": 12,
+    "bucle": false,
+    "pivote_pies": [
+      32,
+      61
+    ]
+  },
+  "correr": {
+    "archivo": "fenix_correr.png",
+    "ancho_cuadro": 64,
+    "alto_cuadro": 64,
+    "cuadros": 8,
+    "fps": 14,
+    "bucle": true,
+    "pivote_pies": [
+      32,
+      61
+    ]
+  },
+  "golpe1": {
+    "archivo": "fenix_golpe1.png",
+    "ancho_cuadro": 128,
+    "alto_cuadro": 96,
+    "cuadros": 9,
+    "fps": 12,
+    "bucle": false,
+    "pivote_pies": [
+      56,
+      93
+    ]
+  },
+  "golpe2": {
+    "archivo": "fenix_golpe2.png",
+    "ancho_cuadro": 128,
+    "alto_cuadro": 96,
+    "cuadros": 9,
+    "fps": 12,
+    "bucle": false,
+    "pivote_pies": [
+      56,
+      93
+    ]
+  },
+  "golpe3": {
+    "archivo": "fenix_golpe3.png",
+    "ancho_cuadro": 128,
+    "alto_cuadro": 96,
+    "cuadros": 9,
+    "fps": 12,
+    "bucle": false,
+    "pivote_pies": [
+      56,
+      93
+    ]
+  },
+  "emboscada": {
+    "archivo": "fenix_emboscada.png",
+    "ancho_cuadro": 128,
+    "alto_cuadro": 96,
+    "cuadros": 13,
+    "fps": 12,
+    "bucle": false,
+    "pivote_pies": [
+      56,
+      93
+    ]
+  },
+  "detonacion": {
+    "archivo": "fenix_detonacion.png",
+    "ancho_cuadro": 128,
+    "alto_cuadro": 128,
+    "cuadros": 13,
+    "fps": 12,
+    "bucle": false,
+    "pivote_pies": [
+      64,
+      125
+    ]
+  },
+  "ascendente": {
+    "archivo": "fenix_ascendente.png",
+    "ancho_cuadro": 128,
+    "alto_cuadro": 128,
+    "cuadros": 17,
+    "fps": 12,
+    "bucle": false,
+    "pivote_pies": [
+      64,
+      125
+    ]
+  },
+  "salto": {
+    "archivo": "fenix_salto.png",
+    "ancho_cuadro": 96,
+    "alto_cuadro": 128,
+    "cuadros": 13,
+    "fps": 12,
+    "bucle": false,
+    "pivote_pies": [
+      48,
+      125
+    ]
+  },
+  "danio": {
+    "archivo": "fenix_danio.png",
+    "ancho_cuadro": 96,
+    "alto_cuadro": 64,
+    "cuadros": 9,
+    "fps": 12,
+    "bucle": false,
+    "pivote_pies": [
+      48,
+      61
+    ]
+  },
+  "muerte": {
+    "archivo": "fenix_muerte.png",
+    "ancho_cuadro": 128,
+    "alto_cuadro": 64,
+    "cuadros": 13,
+    "fps": 12,
+    "bucle": false,
+    "pivote_pies": [
+      64,
+      61
+    ]
+  },
+  "emboscada2": {
+    "archivo": "fenix_emboscada2.png",
+    "ancho_cuadro": 128,
+    "alto_cuadro": 128,
+    "cuadros": 13,
+    "fps": 12,
+    "bucle": false,
+    "pivote_pies": [
+      56,
+      125
+    ]
+  }
+}

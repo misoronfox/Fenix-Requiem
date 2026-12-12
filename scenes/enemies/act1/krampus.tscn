@@ -1,0 +1,7 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/boss_enemy.tscn" id="1_behavior"]
+[ext_resource type="Resource" path="res://data/enemies/act_1/krampus.tres" id="2_definition"]
+
+[node name="Krampus" instance=ExtResource("1_behavior")]
+definition = ExtResource("2_definition")

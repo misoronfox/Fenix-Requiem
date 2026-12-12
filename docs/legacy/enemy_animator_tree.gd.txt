@@ -1,0 +1,36 @@
+extends CharacterBody2D
+
+@onready var anim_tree: AnimationTree = $AnimationTree
+@onready var state_machine: AnimationNodeStateMachinePlayback = anim_tree.get("parameters/playback")
+@onready var sprite: Sprite2D = $Sprite2D
+
+var facing_dir: Vector2 = Vector2.DOWN
+
+func _ready() -> void:
+	anim_tree.active = true
+	# Desync idle animations among duplicate enemies
+	anim_tree.advance(randf_range(0.0, 1.5))
+
+func _physics_process(_delta: float) -> void:
+	if velocity.length() > 10.0:
+		facing_dir = velocity.normalized()
+		update_blend_positions(facing_dir)
+		state_machine.travel("Walk")
+		
+		# Use this line ONLY for side-scrollers without directional BlendSpaces:
+		# sprite.flip_h = velocity.x < 0
+	else:
+		state_machine.travel("Idle")
+
+func update_blend_positions(dir: Vector2) -> void:
+	# Only needed if using Option B (BlendSpace2D for top-down)
+	anim_tree.set("parameters/Idle/blend_position", dir)
+	anim_tree.set("parameters/Walk/blend_position", dir)
+	anim_tree.set("parameters/Attack/blend_position", dir)
+
+func play_attack() -> void:
+	state_machine.travel("Attack")
+
+func play_hurt() -> void:
+	# Set transition to Hurt with Switch Mode: Immediate, and Hurt -> Idle to At End
+	state_machine.travel("Hurt")

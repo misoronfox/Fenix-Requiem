@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://cu2nh6ltnvv5c" path="res://scripts/enemies/data/boss_phase.gd" id="7_3xjot"]
 [ext_resource type="Script" uid="uid://xgjpr26hmyc4" path="res://scripts/enemies/data/enemy_definition.gd" id="8_mgxfg"]
 [ext_resource type="Script" uid="uid://cuhnk4aqjcqac" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="9_yjr4f"]
+[ext_resource type="SpriteFrames" uid="uid://kp43wsjx3j88" path="res://animations/enemies/verdugo_frames.tres" id="10_aqxem"]
 
 [sub_resource type="Resource" id="Resource_wh11l"]
 script = ExtResource("2_aqxem")
@@ -43,6 +44,7 @@ silhouette = &"giant"
 primary_color = Color(0.2901961, 0.17254902, 0.17254902, 1)
 accent_color = Color(1, 0.33333334, 0.26666668, 1)
 glow_color = Color(1, 0.33333334, 0.26666668, 1)
+sprite_frames = ExtResource("10_aqxem")
 
 [resource]
 script = ExtResource("8_mgxfg")

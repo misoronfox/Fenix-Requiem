@@ -1,0 +1,5 @@
+Agente Fénix — sprite sheets (pixel art, mirando a la derecha; espejar para la izquierda)
+Cada fenix_<animacion>.png es una tira horizontal de cuadros del mismo tamaño.
+fenix_sprites.json: tamaño de cuadro, cantidad, fps sugerido, si es bucle y 'pivote_pies' (x,y del punto entre los pies dentro del cuadro)
+para alinear animaciones de distinto tamaño de lienzo. frames/ trae cada cuadro suelto.
+Escalar siempre con filtro 'nearest' (sin suavizado).

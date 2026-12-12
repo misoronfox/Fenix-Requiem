@@ -1,0 +1,101 @@
+[gd_scene format=4 uid="uid://dlx8lq3b01mss"]
+
+[ext_resource type="Script" uid="uid://d0k81q3fugtc3" path="res://scripts/levels/level_template.gd" id="1_2cwkm"]
+[ext_resource type="Texture2D" uid="uid://cbk57ypsurprj" path="res://assets/Fenix_Requiem_Assets_Acto1/04_Fondos_Acto1/1_cielo.png" id="2_7eehh"]
+[ext_resource type="Texture2D" uid="uid://yb8qwibrkibr" path="res://assets/Fenix_Requiem_Assets_Acto1/04_Fondos_Acto1/2_lejano.png" id="3_dt21v"]
+[ext_resource type="Texture2D" uid="uid://b5rtgyhompffw" path="res://assets/Fenix_Requiem_Assets_Acto1/04_Fondos_Acto1/3_medio.png" id="4_wgxfh"]
+[ext_resource type="PackedScene" path="res://scenes/components/killzone.tscn" id="5_wu0bm"]
+[ext_resource type="TileSet" uid="uid://crw1wwjrb6gm8" path="res://resources/tilesets/act1_tower.tres" id="7_xlkq8"]
+[ext_resource type="PackedScene" uid="uid://p66r61br31as" path="res://assets/player.tscn" id="8_3p345"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/double_jump_pickup.tscn" id="10_h1mf3"]
+[ext_resource type="PackedScene" path="res://scenes/pickups/echoes_pickup.tscn" id="12_skdra"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/act1/diablillo.tscn" id="13_hh1de"]
+[ext_resource type="PackedScene" path="res://scenes/components/checkpoint.tscn" id="16_v33bm"]
+
+[node name="Stage1" type="Node2D" unique_id=162668530]
+script = ExtResource("1_2cwkm")
+
+[node name="Environment" type="Node2D" parent="." unique_id=1005522373]
+
+[node name="Sky" type="Parallax2D" parent="Environment" unique_id=1120985300]
+z_index = -30
+scroll_scale = Vector2(0.1, 0.1)
+repeat_size = Vector2(480, 0)
+
+[node name="Sprite" type="Sprite2D" parent="Environment/Sky" unique_id=1544323774]
+position = Vector2(134, 135)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2_7eehh")
+
+[node name="Far" type="Parallax2D" parent="Environment" unique_id=928652606]
+z_index = -20
+scroll_scale = Vector2(0.3, 0.3)
+repeat_size = Vector2(1006.5, 0)
+
+[node name="Sprite" type="Sprite2D" parent="Environment/Far" unique_id=29245706]
+position = Vector2(168, 135)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("3_dt21v")
+
+[node name="Mid" type="Parallax2D" parent="Environment" unique_id=216459111]
+z_index = -10
+scroll_scale = Vector2(0.6, 0.6)
+repeat_size = Vector2(1071, 0)
+
+[node name="Sprite" type="Sprite2D" parent="Environment/Mid" unique_id=1710363173]
+position = Vector2(109.00001, 135)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("4_wgxfh")
+
+[node name="Killzone" parent="Environment" unique_id=1610101788 instance=ExtResource("5_wu0bm")]
+position = Vector2(640, 320)
+
+[node name="TileMaps" type="Node2D" parent="." unique_id=606842507]
+
+[node name="Ground" type="TileMapLayer" parent="TileMaps" unique_id=671986216]
+tile_map_data = PackedByteArray("AAAAAAQAAAABAAYAAAABAAQAAAACAAYAAAACAAQAAAACAAUAAAADAAQAAAADAAYAAAAEAAQAAAABAAYAAAAFAAQAAAACAAYAAAAGAAQAAAACAAUAAAAHAAQAAAADAAYAAAAIAAQAAAABAAYAAAAJAAQAAAACAAYAAAAKAAQAAAACAAUAAAALAAQAAAADAAYAAAAPAAQAAAABAAYAAAAQAAQAAAACAAYAAAARAAQAAAACAAUAAAASAAQAAAADAAYAAAATAAQAAAABAAYAAAAUAAQAAAACAAYAAAAVAAQAAAACAAUAAAAWAAQAAAADAAYAAAAXAAQAAAABAAYAAAAYAAQAAAACAAYAAAAZAAQAAAACAAUAAAAdAAQAAAABAAYAAAAeAAQAAAACAAYAAAAfAAQAAAACAAUAAAAgAAQAAAADAAYAAAAhAAQAAAABAAYAAAAiAAQAAAACAAYAAAAjAAQAAAACAAUAAAAkAAQAAAADAAYAAAAlAAQAAAABAAYAAAAmAAQAAAACAAYAAAAnAAQAAAACAAUAAAAEAAIAAAABAAYAAAAFAAIAAAACAAYAAAAGAAIAAAACAAUAAAAHAAIAAAADAAYAAAAQAAMAAAABAAYAAAARAAMAAAACAAYAAAASAAMAAAACAAUAAAATAAMAAAADAAYAAAAeAAIAAAABAAYAAAAfAAIAAAACAAYAAAAgAAIAAAACAAUAAAAhAAIAAAADAAYAAAA=")
+tile_set = ExtResource("7_xlkq8")
+
+[node name="Decoration" type="TileMapLayer" parent="TileMaps" unique_id=392648989]
+modulate = Color(0.72, 0.72, 0.82, 1)
+z_index = -1
+tile_set = ExtResource("7_xlkq8")
+collision_enabled = false
+
+[node name="Entities" type="Node2D" parent="." unique_id=1634605697]
+
+[node name="SpawnPoint" type="Marker2D" parent="Entities" unique_id=478509408]
+position = Vector2(96, 117)
+
+[node name="Player" parent="Entities" unique_id=1491999267 instance=ExtResource("8_3p345")]
+position = Vector2(96, 117)
+
+[node name="Pickups" type="Node2D" parent="Entities" unique_id=1766148862]
+
+[node name="DoubleJump" parent="Entities/Pickups" unique_id=2058560203 instance=ExtResource("10_h1mf3")]
+position = Vector2(240, 96)
+
+[node name="Echoes" parent="Entities/Pickups" unique_id=214107860 instance=ExtResource("12_skdra")]
+position = Vector2(560, 96)
+
+[node name="Enemies" type="Node2D" parent="." unique_id=1015788543]
+
+[node name="Diablillo" parent="Enemies" unique_id=1955674480 instance=ExtResource("13_hh1de")]
+position = Vector2(320, 128)
+
+[node name="Checkpoints" type="Node2D" parent="." unique_id=1523970631]
+
+[node name="Checkpoint" parent="Checkpoints" unique_id=493719991 instance=ExtResource("16_v33bm")]
+position = Vector2(800, 128)
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=928599927]
+layer = 10
+
+[node name="LevelTitle" type="Label" parent="UI" unique_id=2057588218]
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 8.0
+offset_bottom = 6.0
+theme_override_colors/font_color = Color(1, 0.8235294, 0.24705882, 1)
+theme_override_font_sizes/font_size = 10
+text = "STAGE 1"

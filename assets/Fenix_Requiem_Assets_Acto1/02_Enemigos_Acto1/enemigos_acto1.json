@@ -1,0 +1,284 @@
+{
+  "diablillo": {
+    "idle": {
+      "archivo": "diablillo/diablillo_idle.png",
+      "ancho_cuadro": 96,
+      "alto_cuadro": 64,
+      "cuadros": 9,
+      "fps": 8,
+      "bucle": true,
+      "mira": "izquierda"
+    },
+    "caminar": {
+      "archivo": "diablillo/diablillo_caminar.png",
+      "ancho_cuadro": 96,
+      "alto_cuadro": 64,
+      "cuadros": 9,
+      "fps": 10,
+      "bucle": true,
+      "mira": "izquierda"
+    },
+    "ataque": {
+      "archivo": "diablillo/diablillo_ataque.png",
+      "ancho_cuadro": 128,
+      "alto_cuadro": 96,
+      "cuadros": 13,
+      "fps": 12,
+      "bucle": false,
+      "mira": "izquierda"
+    },
+    "danio": {
+      "archivo": "diablillo/diablillo_danio.png",
+      "ancho_cuadro": 96,
+      "alto_cuadro": 64,
+      "cuadros": 9,
+      "fps": 12,
+      "bucle": false,
+      "mira": "izquierda"
+    },
+    "muerte": {
+      "archivo": "diablillo/diablillo_muerte.png",
+      "ancho_cuadro": 128,
+      "alto_cuadro": 96,
+      "cuadros": 13,
+      "fps": 10,
+      "bucle": false,
+      "mira": "izquierda"
+    }
+  },
+  "espectro": {
+    "idle": {
+      "archivo": "espectro/espectro_idle.png",
+      "ancho_cuadro": 96,
+      "alto_cuadro": 64,
+      "cuadros": 9,
+      "fps": 8,
+      "bucle": true,
+      "mira": "izquierda"
+    },
+    "caminar": {
+      "archivo": "espectro/espectro_caminar.png",
+      "ancho_cuadro": 96,
+      "alto_cuadro": 64,
+      "cuadros": 9,
+      "fps": 10,
+      "bucle": true,
+      "mira": "izquierda"
+    },
+    "ataque": {
+      "archivo": "espectro/espectro_ataque.png",
+      "ancho_cuadro": 128,
+      "alto_cuadro": 96,
+      "cuadros": 13,
+      "fps": 12,
+      "bucle": false,
+      "mira": "izquierda"
+    },
+    "danio": {
+      "archivo": "espectro/espectro_danio.png",
+      "ancho_cuadro": 96,
+      "alto_cuadro": 64,
+      "cuadros": 9,
+      "fps": 12,
+      "bucle": false,
+      "mira": "izquierda"
+    },
+    "muerte": {
+      "archivo": "espectro/espectro_muerte.png",
+      "ancho_cuadro": 128,
+      "alto_cuadro": 96,
+      "cuadros": 13,
+      "fps": 10,
+      "bucle": false,
+      "mira": "izquierda"
+    }
+  },
+  "flagelante": {
+    "idle": {
+      "archivo": "flagelante/flagelante_idle.png",
+      "ancho_cuadro": 96,
+      "alto_cuadro": 64,
+      "cuadros": 9,
+      "fps": 8,
+      "bucle": true,
+      "mira": "izquierda"
+    },
+    "caminar": {
+      "archivo": "flagelante/flagelante_caminar.png",
+      "ancho_cuadro": 96,
+      "alto_cuadro": 64,
+      "cuadros": 9,
+      "fps": 10,
+      "bucle": true,
+      "mira": "izquierda"
+    },
+    "ataque": {
+      "archivo": "flagelante/flagelante_ataque.png",
+      "ancho_cuadro": 128,
+      "alto_cuadro": 96,
+      "cuadros": 13,
+      "fps": 12,
+      "bucle": false,
+      "mira": "izquierda"
+    },
+    "danio": {
+      "archivo": "flagelante/flagelante_danio.png",
+      "ancho_cuadro": 96,
+      "alto_cuadro": 64,
+      "cuadros": 9,
+      "fps": 12,
+      "bucle": false,
+      "mira": "izquierda"
+    },
+    "muerte": {
+      "archivo": "flagelante/flagelante_muerte.png",
+      "ancho_cuadro": 128,
+      "alto_cuadro": 96,
+      "cuadros": 13,
+      "fps": 10,
+      "bucle": false,
+      "mira": "izquierda"
+    }
+  },
+  "verdugo": {
+    "idle": {
+      "archivo": "verdugo/verdugo_idle.png",
+      "ancho_cuadro": 144,
+      "alto_cuadro": 96,
+      "cuadros": 9,
+      "fps": 8,
+      "bucle": true,
+      "mira": "izquierda"
+    },
+    "caminar": {
+      "archivo": "verdugo/verdugo_caminar.png",
+      "ancho_cuadro": 144,
+      "alto_cuadro": 96,
+      "cuadros": 9,
+      "fps": 10,
+      "bucle": true,
+      "mira": "izquierda"
+    },
+    "ataque": {
+      "archivo": "verdugo/verdugo_ataque.png",
+      "ancho_cuadro": 192,
+      "alto_cuadro": 144,
+      "cuadros": 13,
+      "fps": 12,
+      "bucle": false,
+      "mira": "izquierda"
+    },
+    "danio": {
+      "archivo": "verdugo/verdugo_danio.png",
+      "ancho_cuadro": 144,
+      "alto_cuadro": 96,
+      "cuadros": 9,
+      "fps": 12,
+      "bucle": false,
+      "mira": "izquierda"
+    },
+    "muerte": {
+      "archivo": "verdugo/verdugo_muerte.png",
+      "ancho_cuadro": 192,
+      "alto_cuadro": 144,
+      "cuadros": 13,
+      "fps": 10,
+      "bucle": false,
+      "mira": "izquierda"
+    }
+  },
+  "capataz": {
+    "idle": {
+      "archivo": "capataz/capataz_idle.png",
+      "ancho_cuadro": 144,
+      "alto_cuadro": 96,
+      "cuadros": 9,
+      "fps": 8,
+      "bucle": true,
+      "mira": "izquierda"
+    },
+    "caminar": {
+      "archivo": "capataz/capataz_caminar.png",
+      "ancho_cuadro": 144,
+      "alto_cuadro": 96,
+      "cuadros": 9,
+      "fps": 10,
+      "bucle": true,
+      "mira": "izquierda"
+    },
+    "ataque": {
+      "archivo": "capataz/capataz_ataque.png",
+      "ancho_cuadro": 192,
+      "alto_cuadro": 144,
+      "cuadros": 13,
+      "fps": 12,
+      "bucle": false,
+      "mira": "izquierda"
+    },
+    "danio": {
+      "archivo": "capataz/capataz_danio.png",
+      "ancho_cuadro": 144,
+      "alto_cuadro": 96,
+      "cuadros": 9,
+      "fps": 12,
+      "bucle": false,
+      "mira": "izquierda"
+    },
+    "muerte": {
+      "archivo": "capataz/capataz_muerte.png",
+      "ancho_cuadro": 192,
+      "alto_cuadro": 144,
+      "cuadros": 13,
+      "fps": 10,
+      "bucle": false,
+      "mira": "izquierda"
+    }
+  },
+  "krampus": {
+    "idle": {
+      "archivo": "krampus/krampus_idle.png",
+      "ancho_cuadro": 192,
+      "alto_cuadro": 128,
+      "cuadros": 9,
+      "fps": 8,
+      "bucle": true,
+      "mira": "izquierda"
+    },
+    "caminar": {
+      "archivo": "krampus/krampus_caminar.png",
+      "ancho_cuadro": 192,
+      "alto_cuadro": 128,
+      "cuadros": 9,
+      "fps": 10,
+      "bucle": true,
+      "mira": "izquierda"
+    },
+    "ataque": {
+      "archivo": "krampus/krampus_ataque.png",
+      "ancho_cuadro": 256,
+      "alto_cuadro": 192,
+      "cuadros": 13,
+      "fps": 12,
+      "bucle": false,
+      "mira": "izquierda"
+    },
+    "danio": {
+      "archivo": "krampus/krampus_danio.png",
+      "ancho_cuadro": 192,
+      "alto_cuadro": 128,
+      "cuadros": 9,
+      "fps": 12,
+      "bucle": false,
+      "mira": "izquierda"
+    },
+    "muerte": {
+      "archivo": "krampus/krampus_muerte.png",
+      "ancho_cuadro": 256,
+      "alto_cuadro": 192,
+      "cuadros": 13,
+      "fps": 10,
+      "bucle": false,
+      "mira": "izquierda"
+    }
+  }
+}

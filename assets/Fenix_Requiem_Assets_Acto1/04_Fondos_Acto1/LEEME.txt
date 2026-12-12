@@ -1,0 +1,6 @@
+Fondos Acto I (Fénix: Réquiem)
+1_cielo.png: fondo más lejano, fijo o casi fijo (640x360).
+2_lejano.png y 3_medio.png: capas de paralaje con transparencia, repetibles en horizontal (el borde derecho empalma con el izquierdo).
+  Velocidades sugeridas respecto a la cámara: cielo 0.1, lejano 0.3, medio 0.6, tiles 1.0.
+4_interior.png: fondo para salas interiores de la torre (640x360).
+Escalar con 'nearest'.
