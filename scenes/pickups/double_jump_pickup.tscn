@@ -1,7 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cruqkjwqx55dp"]
 
 [ext_resource type="PackedScene" path="res://scenes/pickups/level_pickup.tscn" id="1_base"]
 
-[node name="DoubleJumpPickup" instance=ExtResource("1_base")]
+[node name="DoubleJumpPickup" unique_id=1517981128 instance=ExtResource("1_base")]
 kind = "double_jump"
 amount = 0

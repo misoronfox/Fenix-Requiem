@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://mcfsmxrw62s3"]
 
-[ext_resource type="Script" path="res://tests/capataz_test.gd" id="1"]
+[ext_resource type="Script" uid="uid://cuppb3j5biwhf" path="res://tests/capataz_test.gd" id="1"]
 
-[node name="CapatazTest" type="Node"]
+[node name="CapatazTest" type="Node" unique_id=801839644]
 script = ExtResource("1")

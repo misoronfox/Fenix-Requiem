@@ -44,12 +44,16 @@ En `scripts/conductor.gd`, dentro de `_ready()`, reemplazar la pista provisoria:
 
 La canción debe empezar exactamente en el primer pulso (sin silencio al inicio).
 
-## Audio de la Agente Fenix y Coda
+## Audio de la Agente Fenix
 
-Los efectos entregados en `PROTA Y CODA.zip` estan integrados en:
-
-- `assets/audio/player/` (7 SFX en `scripts/player.gd`): desenfunde (`prep_desenfunde.wav`), segundo y tercer golpe del combo (`ataque_daga_2.wav`, `ataque_daga_3.wav`), Emboscada Ignea (`emboscada_ignea.wav`), dano recibido (`dano_recibido.wav`), Detonacion Fenix (`detonacion_fenix.wav`) y Fenix Ascendente (`fenix_ascendente.wav`). La daga permanece envainada mientras la Agente no ataca; tras un ataque permanece en su mano durante diez segundos y luego se guarda reutilizando `prep_desenfunde.wav`.
-- `assets/audio/coda/` (8 lineas de enlace tactico en `scripts/coda.gd`): `confirmar.wav` (habilidades listas/desbloqueadas y checkpoints), `entendido.wav` (pulso de apoyo y reincorporacion), `alerta.wav` (hordas, minijefes y jefes), `objetivo.wav` (unidades pesadas y ventanas vulnerables), `cuidado.wav` (jugadora rodeada o vida critica), `ruta_libre.wav` (amenazas despejadas), `senal_perdida.wav` (caida/Game Over) y `buen_trabajo.wav` (jefe derrotado).
+Los efectos entregados en `PROTA Y CODA.zip` estan integrados exclusivamente en
+la protagonista desde `audio/player/`: desenfunde, segundo y tercer golpe del
+combo, Emboscada Ignea, dano recibido, Detonacion Fenix y Fenix Ascendente.
+La daga permanece envainada mientras la Agente no ataca. Al terminar un ataque
+permanece en su mano durante diez segundos; si no vuelve a golpear, la guarda.
+El mismo sonido de preparacion se usa al desenfundar y al guardar porque el
+paquete no incluye un audio separado de envainado. Las voces de Coda no se
+modificaron.
 
 ## Documentación de enemigos
 

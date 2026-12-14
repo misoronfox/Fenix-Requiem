@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://b83g5agehcvdu"]
 
-[ext_resource type="PackedScene" path="res://scenes/enemies/boss_enemy.tscn" id="1_behavior"]
-[ext_resource type="Resource" path="res://data/enemies/act_1/krampus.tres" id="2_definition"]
+[ext_resource type="PackedScene" uid="uid://cenoruixv8hln" path="res://scenes/enemies/boss_enemy.tscn" id="1_behavior"]
+[ext_resource type="Resource" uid="uid://bny5pceo60yuw" path="res://data/enemies/act_1/krampus.tres" id="2_definition"]
 
-[node name="Krampus" instance=ExtResource("1_behavior")]
+[node name="Krampus" unique_id=2087978678 instance=ExtResource("1_behavior")]
 definition = ExtResource("2_definition")

@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://d2ynuxljgud6g"]
 
-[ext_resource type="Script" path="res://tests/telegraph_test.gd" id="1"]
+[ext_resource type="Script" uid="uid://dcoybkcj4amt4" path="res://tests/telegraph_test.gd" id="1"]
 
-[node name="TelegraphTest" type="Node"]
+[node name="TelegraphTest" type="Node" unique_id=805474656]
 script = ExtResource("1")

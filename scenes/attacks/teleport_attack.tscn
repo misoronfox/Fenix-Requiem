@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dt7bn3xsuc0ef"]
 
-[ext_resource type="Script" path="res://scripts/enemies/attacks/teleport_attack.gd" id="1"]
+[ext_resource type="Script" uid="uid://cgwedn582fcwp" path="res://scripts/enemies/attacks/teleport_attack.gd" id="1"]
 
-[node name="TeleportAttack" type="Node2D"]
+[node name="TeleportAttack" type="Node2D" unique_id=140229659]
 script = ExtResource("1")

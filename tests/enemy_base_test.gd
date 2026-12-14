@@ -60,6 +60,19 @@ func _ready() -> void:
 	_check(far.size() == 1 and far[0].id == &"far", "a larga distancia solo el ataque largo")
 	_check(distance_target.pick_attack(150.0) == far[0], "pick_attack respeta el rango")
 
+	# La mirada sigue a la jugadora incluso fuera del ciclo normal de decisión.
+	var player_target := Node2D.new()
+	player_target.add_to_group("player")
+	player_target.global_position = Vector2(80, 0)
+	add_child(player_target)
+	distance_target.global_position = Vector2.ZERO
+	distance_target.state = EnemyBase.State.ATTACK
+	distance_target._face_player()
+	_check(distance_target.facing == 1.0, "el enemigo debe mirar a la derecha si Fénix cruza detrás")
+	player_target.global_position.x = -80.0
+	distance_target._face_player()
+	_check(distance_target.facing == -1.0, "el enemigo debe girar de inmediato hacia Fénix")
+
 	# Los cinco arquetipos instancian sin errores.
 	var archetypes: Array[EnemyBase] = [
 		MeleeEnemy.new(),

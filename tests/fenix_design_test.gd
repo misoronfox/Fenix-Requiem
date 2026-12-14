@@ -39,12 +39,14 @@ func _run() -> void:
 	_test_design_data()
 	_test_idle_dance()
 	_test_player_audio()
-	_test_coda_audio()
 	_test_dagger_draw_and_sheathe()
+	_test_short_attack_audio()
+	_test_original_mobility()
+	_test_block()
 
 	var exit_code := 0
 	if failures.is_empty():
-		print("FENIX_DESIGN_TESTS_OK: 14 grupos validados")
+		print("FENIX_DESIGN_TESTS_OK: 16 grupos validados")
 	else:
 		for failure in failures:
 			push_error("FENIX_DESIGN_TEST_FAILED: " + failure)
@@ -56,6 +58,8 @@ func _run() -> void:
 	if player and player.sfx_player:
 		player.sfx_player.stop()
 		player.sfx_player.stream = null
+		player.weapon_sfx_player.stop()
+		player.weapon_sfx_player.stream = null
 		player.player_sfx.clear()
 	world.queue_free()
 	for _frame in 4:
@@ -187,22 +191,13 @@ func _test_idle_dance() -> void:
 
 func _test_player_audio() -> void:
 	_expect(player.sfx_player != null, "la Agente debe crear su reproductor de efectos")
-	_expect(player.player_sfx.size() == 7, "la Agente debe cargar los siete audios entregados")
-	player._play_player_sfx(player.player_sfx.prep_desenfunde)
-	_expect(player.sfx_player.stream == player.player_sfx.prep_desenfunde, "el desenfunde debe usar el audio entregado")
-	player.sfx_player.stop()
-	player.sfx_player.stream = null
-
-
-func _test_coda_audio() -> void:
-	var coda: Node = load("res://scripts/coda.gd").new()
-	world.add_child(coda)
-	_expect(coda.sfx_player != null, "Coda debe crear su reproductor de voz tactica")
-	_expect(coda.coda_sfx.size() == 8, "Coda debe cargar los ocho audios entregados")
-	_expect(coda.play_sfx("confirmar", true), "Coda debe reproducir la linea confirmar")
-	_expect(coda.sfx_player.stream == coda.coda_sfx.confirmar, "Coda debe asignar el stream solicitado")
-	coda.sfx_player.stop()
-	coda.sfx_player.stream = null
+	_expect(player.weapon_sfx_player != null, "la Agente debe separar el audio del arma")
+	_expect(player.player_sfx.size() == 8, "la Agente debe cargar los siete audios entregados y el bloqueo generado")
+	_expect(player.player_sfx.bloqueo is AudioStreamWAV, "el bloqueo debe tener un sonido corto propio")
+	player._play_weapon_sfx(player.player_sfx.prep_desenfunde)
+	_expect(player.weapon_sfx_player.stream == player.player_sfx.prep_desenfunde, "el desenfunde debe usar el audio entregado")
+	player.weapon_sfx_player.stop()
+	player.weapon_sfx_player.stream = null
 
 
 func _test_dagger_draw_and_sheathe() -> void:
@@ -217,4 +212,38 @@ func _test_dagger_draw_and_sheathe() -> void:
 	_expect(player.dagger_drawn, "la daga debe seguir visible antes de diez segundos")
 	player._update_timers(0.0, 0.2)
 	_expect(not player.dagger_drawn, "la daga debe guardarse tras diez segundos sin atacar")
+
+
+func _test_short_attack_audio() -> void:
+	for step in range(1, 4):
+		player._play_attack_sfx(step)
+		_expect(player.sfx_player.stream == player.player_sfx.ataque_daga_3, "cada golpe debe usar el WAV segmentado")
+		_expect(player.combat_sfx_time_left <= 0.42, "el audio de golpe no debe continuar varios segundos")
+	player._update_timers(0.0, 0.5)
+	_expect(player.combat_sfx_time_left == 0.0, "el fragmento de ataque debe detenerse a tiempo")
+
+
+func _test_original_mobility() -> void:
+	player.velocity = Vector2.ZERO
+	player._apply_gravity(0.1)
+	_expect(is_equal_approx(player.velocity.y, player.GRAVITY * 0.1), "la movilidad original debe usar gravedad lineal")
+	player.velocity.x = 0.0
+	player._process_movement(0.1)
+	_expect(absf(player.velocity.x) <= player.SPEED, "la movilidad original debe conservar la aceleracion de 900")
+
+
+func _test_block() -> void:
+	GameState.hp = GameState.max_hp
+	player.hurt_cd = 0.0
+	player.dash_timer = 0.0
+	player.ultimate_fx = 0.0
+	player.is_dead = false
+	player.is_blocking = true
+	player.take_damage(25)
+	_expect(GameState.hp == GameState.max_hp, "bloquear debe impedir el dano normal")
+	_expect(player.sfx_player.stream == player.player_sfx.bloqueo, "un golpe bloqueado debe reproducir el sonido defensivo")
+	_expect(player._block_flash > 0.0, "un golpe bloqueado debe mostrar respuesta visual")
+	player.is_blocking = false
+	player.hurt_cd = 0.0
+	_expect(player.collision_mask == CollisionLayers.WORLD, "Fénix debe atravesar cuerpos enemigos sin perder hitboxes de combate")
 

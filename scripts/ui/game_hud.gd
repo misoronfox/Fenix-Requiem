@@ -21,15 +21,18 @@ const COLOR_BOSS := Color("#b93328")
 const COLOR_CYAN := Color("#4ff0ff")
 const COLOR_GOLD := Color("#ffd23f")
 const COLOR_TEXT := Color("#f2f2f2")
+const RhythmBarScript := preload("res://scripts/ui/rhythm_bar.gd")
+const SlimProgressBarScript := preload("res://scripts/ui/slim_progress_bar.gd")
 
 var _root: Control
-var _hp_bar: ProgressBar
+var _hp_bar
 var _hp_text: Label
 var _echo_text: Label
 var _item_text: Label
 var _level_label: Label
+var _rhythm_bar: RhythmBar
 var _boss_panel: Control
-var _boss_bar: ProgressBar
+var _boss_bar
 var _boss_name: Label
 var _boss_tween: Tween
 var _pause_panel: Control
@@ -70,40 +73,52 @@ func set_level_title(text: String) -> void:
 
 
 func _build_hud() -> void:
-	_hp_bar = _make_bar(Vector2(8, 8), Vector2(132, 9), COLOR_HP)
+	_hp_bar = _make_bar(Vector2(8, 7), Vector2(96, 5), COLOR_HP)
 	_root.add_child(_hp_bar)
 
 	_hp_text = _make_label("HP 100/100", 8, COLOR_TEXT)
-	_hp_text.position = Vector2(8, 18)
+	_hp_text.position = Vector2(8, 13)
 	_root.add_child(_hp_text)
 
 	_echo_text = _make_label("ECOS 0", 8, COLOR_CYAN)
-	_echo_text.position = Vector2(8, 30)
+	_echo_text.position = Vector2(8, 25)
 	_root.add_child(_echo_text)
 
 	_item_text = _make_label("OBJETOS 0/8", 8, COLOR_GOLD)
-	_item_text.position = Vector2(8, 42)
+	_item_text.position = Vector2(8, 37)
 	_root.add_child(_item_text)
 
 	_level_label = _make_label("", 9, COLOR_TEXT)
 	_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_level_label.anchor_left = 1.0
 	_level_label.anchor_right = 1.0
-	_level_label.offset_left = -220.0
+	_level_label.offset_left = -138.0
 	_level_label.offset_right = -8.0
-	_level_label.offset_top = 7.0
-	_level_label.offset_bottom = 21.0
+	_level_label.offset_top = 24.0
+	_level_label.offset_bottom = 38.0
 	_root.add_child(_level_label)
+
+	_rhythm_bar = RhythmBarScript.new()
+	_rhythm_bar.name = "RhythmBar"
+	_rhythm_bar.anchor_left = 0.5
+	_rhythm_bar.anchor_right = 0.5
+	_rhythm_bar.anchor_top = 0.0
+	_rhythm_bar.anchor_bottom = 0.0
+	_rhythm_bar.offset_left = -110.0
+	_rhythm_bar.offset_right = 110.0
+	_rhythm_bar.offset_top = 4.0
+	_rhythm_bar.offset_bottom = 18.0
+	_root.add_child(_rhythm_bar)
 
 	# Barra del jefe: oculta hasta que se cruza el BossTrigger.
 	_boss_panel = Control.new()
 	_boss_panel.name = "BossPanel"
 	_boss_panel.anchor_left = 0.5
 	_boss_panel.anchor_right = 0.5
-	_boss_panel.offset_left = -112.0
-	_boss_panel.offset_right = 112.0
-	_boss_panel.offset_top = 8.0
-	_boss_panel.offset_bottom = 40.0
+	_boss_panel.offset_left = -102.0
+	_boss_panel.offset_right = 102.0
+	_boss_panel.offset_top = 22.0
+	_boss_panel.offset_bottom = 49.0
 	_boss_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_boss_panel.visible = false
 	_root.add_child(_boss_panel)
@@ -117,12 +132,12 @@ func _build_hud() -> void:
 	_boss_name = _make_label("JEFE", 9, COLOR_GOLD)
 	_boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_boss_name.offset_left = 6.0
-	_boss_name.offset_right = 218.0
+	_boss_name.offset_right = 198.0
 	_boss_name.offset_top = 2.0
 	_boss_name.offset_bottom = 16.0
 	_boss_panel.add_child(_boss_name)
 
-	_boss_bar = _make_bar(Vector2(8, 20), Vector2(208, 9), COLOR_BOSS)
+	_boss_bar = _make_bar(Vector2(8, 19), Vector2(188, 6), COLOR_BOSS)
 	_boss_panel.add_child(_boss_bar)
 
 
@@ -239,25 +254,14 @@ func _make_label(text: String, size: int, color: Color) -> Label:
 	return label
 
 
-func _make_bar(at: Vector2, dimensions: Vector2, fill_color: Color) -> ProgressBar:
-	var bar := ProgressBar.new()
+func _make_bar(at: Vector2, dimensions: Vector2, fill_color: Color):
+	var bar := SlimProgressBarScript.new()
 	bar.position = at
 	bar.size = dimensions
 	bar.custom_minimum_size = dimensions
-	bar.show_percentage = false
 	bar.max_value = 100.0
 	bar.value = 100.0
-	var back := StyleBoxFlat.new()
-	back.bg_color = COLOR_INK
-	back.border_color = Color("#302638")
-	back.set_border_width_all(1)
-	back.set_corner_radius_all(1)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = fill_color
-	fill.set_corner_radius_all(1)
-	bar.add_theme_stylebox_override("background", back)
-	bar.add_theme_stylebox_override("fill", fill)
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.fill_color = fill_color
 	return bar
 
 

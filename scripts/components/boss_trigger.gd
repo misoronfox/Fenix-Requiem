@@ -42,9 +42,9 @@ func engage() -> bool:
 
 	_boss.visible = true
 	_boss.process_mode = Node.PROCESS_MODE_INHERIT
-	if _boss.has_signal("health_changed"):
+	if _boss.has_signal("health_changed") and not _boss.health_changed.is_connected(_on_boss_health):
 		_boss.health_changed.connect(_on_boss_health)
-	if _boss.has_signal("died"):
+	if _boss.has_signal("died") and not _boss.died.is_connected(_on_boss_died):
 		_boss.died.connect(_on_boss_died)
 	if _boss.has_method("begin_intro"):
 		_boss.begin_intro(intro_beats)
@@ -60,6 +60,25 @@ func is_engaged() -> bool:
 
 func get_boss() -> Node:
 	return _boss
+
+
+## Limpia arena, vida, fases y ataques para que Reintentar sea una pelea nueva.
+func reset_encounter() -> bool:
+	if _boss == null:
+		_boss = get_node_or_null(boss_path)
+	if _boss == null or not is_instance_valid(_boss):
+		return false
+	if _boss.has_signal("health_changed") and _boss.health_changed.is_connected(_on_boss_health):
+		_boss.health_changed.disconnect(_on_boss_health)
+	if _boss.has_signal("died") and _boss.died.is_connected(_on_boss_died):
+		_boss.died.disconnect(_on_boss_died)
+	if _boss.has_method("reset_for_retry"):
+		_boss.reset_for_retry()
+	_gate = get_node_or_null(gate_path)
+	if _gate != null and _gate.has_method("open"):
+		_gate.open()
+	_engaged = false
+	return true
 
 
 func _on_body_entered(body: Node) -> void:

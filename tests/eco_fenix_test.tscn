@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cbg7qg04bb4yo"]
 
-[ext_resource type="Script" path="res://tests/eco_fenix_test.gd" id="1_test"]
+[ext_resource type="Script" uid="uid://d276qp8i3i0h8" path="res://tests/eco_fenix_test.gd" id="1_test"]
 
-[node name="EcoFenixTest" type="Node"]
+[node name="EcoFenixTest" type="Node" unique_id=1858741954]
 script = ExtResource("1_test")

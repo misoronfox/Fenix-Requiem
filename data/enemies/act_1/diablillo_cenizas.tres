@@ -2,14 +2,14 @@
 
 [ext_resource type="Script" uid="uid://bctietxp2ok5o" path="res://scripts/enemies/data/attack_definition.gd" id="1_q5gff"]
 [ext_resource type="Script" uid="uid://dqxp7fevsfiua" path="res://scripts/enemies/data/hitbox_definition.gd" id="2_pap6j"]
-[ext_resource type="PackedScene" path="res://scenes/attacks/dash_attack.tscn" id="3_q5gff"]
+[ext_resource type="PackedScene" uid="uid://bjrs7mb66dfj4" path="res://scenes/attacks/dash_attack.tscn" id="3_q5gff"]
 [ext_resource type="Script" uid="uid://qf5glfnf3ygu" path="res://scripts/enemies/data/dash_attack_definition.gd" id="4_pap6j"]
 [ext_resource type="Script" uid="uid://cwf0b7tjt07yn" path="res://scripts/enemies/data/telegraph_definition.gd" id="5_lndrb"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/charger_enemy.tscn" id="6_leocs"]
+[ext_resource type="PackedScene" uid="uid://dk6ffmyxv5o4r" path="res://scenes/enemies/charger_enemy.tscn" id="6_leocs"]
 [ext_resource type="Script" uid="uid://cu2nh6ltnvv5c" path="res://scripts/enemies/data/boss_phase.gd" id="7_r84td"]
 [ext_resource type="Script" uid="uid://xgjpr26hmyc4" path="res://scripts/enemies/data/enemy_definition.gd" id="8_2bo7w"]
 [ext_resource type="Script" uid="uid://cuhnk4aqjcqac" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="9_vuma8"]
-[ext_resource type="SpriteFrames" path="res://animations/enemies/diablillo_frames.tres" id="10_pap6j"]
+[ext_resource type="SpriteFrames" uid="uid://d3o3431ofcjce" path="res://animations/enemies/diablillo_frames.tres" id="10_pap6j"]
 
 [sub_resource type="Resource" id="Resource_jj4hj"]
 script = ExtResource("2_pap6j")

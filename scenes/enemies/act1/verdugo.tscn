@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://b4l5gkirhjo0m"]
 
-[ext_resource type="PackedScene" path="res://scenes/enemies/heavy_enemy.tscn" id="1_behavior"]
-[ext_resource type="Resource" path="res://data/enemies/act_1/verdugo_torre.tres" id="2_definition"]
+[ext_resource type="PackedScene" uid="uid://dke3c52a1utrd" path="res://scenes/enemies/heavy_enemy.tscn" id="1_behavior"]
+[ext_resource type="Resource" uid="uid://di0bs2yvu1tg3" path="res://data/enemies/act_1/verdugo_torre.tres" id="2_definition"]
 
-[node name="Verdugo" instance=ExtResource("1_behavior")]
+[node name="Verdugo" unique_id=476588560 instance=ExtResource("1_behavior")]
 definition = ExtResource("2_definition")

@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://dvy3fgj0c3nqd"]
 
-[ext_resource type="PackedScene" path="res://scenes/enemies/melee_enemy.tscn" id="1_behavior"]
-[ext_resource type="Resource" path="res://data/enemies/act_1/espectro_opulencia.tres" id="2_definition"]
+[ext_resource type="PackedScene" uid="uid://bhtfkscell10b" path="res://scenes/enemies/melee_enemy.tscn" id="1_behavior"]
+[ext_resource type="Resource" uid="uid://0t83agm7p85s" path="res://data/enemies/act_1/espectro_opulencia.tres" id="2_definition"]
 
-[node name="Espectro" instance=ExtResource("1_behavior")]
+[node name="Espectro" unique_id=113089821 instance=ExtResource("1_behavior")]
 definition = ExtResource("2_definition")

@@ -47,6 +47,7 @@ func _process(delta: float) -> void:
 func advance(delta: float) -> void:
 	match phase:
 		Phase.WINDUP:
+			_track_target_during_windup()
 			_phase_time += delta
 			if _phase_time >= windup_seconds():
 				_begin_active()
@@ -129,6 +130,21 @@ func _resolve_facing() -> float:
 		if not is_zero_approx(direction):
 			return direction
 	return float(attacker.get("facing")) if attacker.get("facing") != null else 1.0
+
+
+## Durante el aviso el enemigo mantiene la mirada sobre Fénix. La dirección
+## queda fijada al comenzar la fase activa para que una embestida no gire en el aire.
+func _track_target_during_windup() -> void:
+	if definition == null or definition.aim == AttackDefinition.Aim.SELF or not is_instance_valid(target):
+		return
+	var updated_facing := _resolve_facing()
+	if is_zero_approx(updated_facing) or is_equal_approx(updated_facing, facing):
+		return
+	facing = updated_facing
+	if is_instance_valid(attacker) and attacker.get("facing") != null:
+		attacker.set("facing", facing)
+	if is_instance_valid(_telegraph):
+		_telegraph.set_facing(facing)
 
 
 func _begin_windup() -> void:

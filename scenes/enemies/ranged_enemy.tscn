@@ -1,6 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://b2qre5qvoms30"]
 
-[ext_resource type="Script" path="res://scripts/enemies/archetypes/ranged_enemy.gd" id="1"]
+[ext_resource type="Script" uid="uid://bkh8h42bn111i" path="res://scripts/enemies/archetypes/ranged_enemy.gd" id="1"]
 
-[node name="RangedEnemy" type="CharacterBody2D"]
+[sub_resource type="RectangleShape2D" id="BodyShape"]
+size = Vector2(12, 20)
+
+[node name="RangedEnemy" type="CharacterBody2D" unique_id=373519635]
 script = ExtResource("1")
+
+[node name="BodyShape" type="CollisionShape2D" parent="." unique_id=1528426816]
+position = Vector2(0, 1)
+shape = SubResource("BodyShape")

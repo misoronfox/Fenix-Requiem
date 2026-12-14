@@ -181,6 +181,20 @@ func phase_label() -> String:
 	return current_phase.display_name if current_phase != null else ""
 
 
+func reset_for_retry() -> void:
+	super.reset_for_retry()
+	invulnerable = false
+	_transitioning = false
+	_transition_timer = 0.0
+	_transition_target = -1
+	_in_intro = false
+	_intro_timer = 0.0
+	_last_attack = null
+	_repeat_count = 0
+	if not phases.is_empty():
+		_apply_phase(0)
+
+
 # --- Ataques de la fase ------------------------------------------------------
 
 

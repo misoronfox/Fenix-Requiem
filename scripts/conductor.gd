@@ -41,6 +41,20 @@ func set_track(stream: AudioStream, new_bpm: float) -> void:
 	player.play()
 
 
+func play_default_track() -> void:
+	set_track(_build_placeholder_loop(140.0), 140.0)
+
+
+func set_looping_track(stream: AudioStream, new_bpm: float) -> void:
+	var looping := stream.duplicate(true) if stream != null else null
+	if looping is AudioStreamWAV:
+		looping.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		if looping.loop_end <= looping.loop_begin:
+			looping.loop_begin = 0
+			looping.loop_end = int(looping.get_length() * float(looping.mix_rate))
+	set_track(looping, new_bpm)
+
+
 ## Ralentizar: baja el tempo de la música y del juego en la misma proporción,
 ## así el pulso sigue alineado pero la jugadora tiene más tiempo real para acertar.
 func set_speed(new_speed: float) -> void:

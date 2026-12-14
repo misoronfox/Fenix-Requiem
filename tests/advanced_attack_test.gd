@@ -8,6 +8,7 @@ var errors: PackedStringArray = []
 func _ready() -> void:
 	_test_factory()
 	await _test_dash()
+	await _test_dash_tracks_during_windup()
 	await _test_dash_wall()
 	await _test_combo()
 	await _test_teleport()
@@ -80,6 +81,26 @@ func _test_dash_wall() -> void:
 	_check(enemy.global_position.x < 60.0, "el cuerpo no atraviesa la pared (x=%.1f)" % enemy.global_position.x)
 
 	_cleanup(enemy, wall)
+	await get_tree().process_frame
+
+
+func _test_dash_tracks_during_windup() -> void:
+	var dash := _dash_definition(120.0, true)
+	dash.windup_beats = 1.0
+	var enemy := _spawn_enemy(Vector2.ZERO)
+	var target := _spawn_probe(Vector2(60, 0))
+	target.add_to_group("player")
+	enemy.definition.attacks = [dash]
+	_check(enemy.try_start_attack(dash), "el dash con seguimiento arranca")
+	var runner := enemy.attack_runner() as DashAttack
+	target.global_position.x = -60.0
+	runner.advance(runner.windup_seconds() + 0.01)
+	_check(runner.facing < 0.0, "el enemigo sigue mirando al objetivo durante el aviso")
+	_check(runner.dash_direction().x < 0.0, "el dash sale hacia la última posición seguida")
+	target.global_position.x = 60.0
+	runner.advance(0.01)
+	_check(runner.dash_direction().x < 0.0, "el dash no gira después de lanzarse")
+	_cleanup(enemy, target)
 	await get_tree().process_frame
 
 

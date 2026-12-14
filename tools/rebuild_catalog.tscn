@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://82v5yslfk1o5"]
 
-[ext_resource type="Script" path="res://tools/rebuild_catalog.gd" id="1"]
+[ext_resource type="Script" uid="uid://co1w6njvxghhh" path="res://tools/rebuild_catalog.gd" id="1"]
 
-[node name="RebuildCatalog" type="Node"]
+[node name="RebuildCatalog" type="Node" unique_id=1509193503]
 script = ExtResource("1")

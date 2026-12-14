@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dsh6r2oj501gs"]
 
-[ext_resource type="Script" path="res://tests/cthulhu_test.gd" id="1_test"]
+[ext_resource type="Script" uid="uid://dh3ped3dpmthk" path="res://tests/cthulhu_test.gd" id="1_test"]
 
-[node name="CthulhuTest" type="Node"]
+[node name="CthulhuTest" type="Node" unique_id=1129730622]
 script = ExtResource("1_test")

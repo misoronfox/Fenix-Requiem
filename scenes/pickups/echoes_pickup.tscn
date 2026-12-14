@@ -1,7 +1,5 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://c7qkr3kaofxlu"]
 
 [ext_resource type="PackedScene" path="res://scenes/pickups/level_pickup.tscn" id="1_base"]
 
-[node name="EchoesPickup" instance=ExtResource("1_base")]
-kind = "echoes"
-amount = 10
+[node name="EchoesPickup" unique_id=894532858 instance=ExtResource("1_base")]

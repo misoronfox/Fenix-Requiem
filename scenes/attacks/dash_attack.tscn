@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bjrs7mb66dfj4"]
 
-[ext_resource type="Script" path="res://scripts/enemies/attacks/dash_attack.gd" id="1"]
+[ext_resource type="Script" uid="uid://cjrkxgl6w4qfx" path="res://scripts/enemies/attacks/dash_attack.gd" id="1"]
 
-[node name="DashAttack" type="Node2D"]
+[node name="DashAttack" type="Node2D" unique_id=1710501446]
 script = ExtResource("1")
