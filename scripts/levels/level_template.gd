@@ -22,6 +22,8 @@ extends Node2D
 signal player_downed
 signal player_revived
 
+const CodaScript := preload("res://scripts/coda.gd")
+
 @export var respawn_delay := 1.1
 @export var camera_margin := Vector2(96, 96)
 ## Si su tamaño es mayor que cero, sustituye a los límites calculados desde el
@@ -31,6 +33,7 @@ signal player_revived
 @export var auto_respawn := true
 
 var respawn_position := Vector2.ZERO
+var coda: Node = null
 var _downed := false
 var _respawning := false
 var _level_finished := false
@@ -47,6 +50,19 @@ func _ready() -> void:
 	respawn_position = spawn_point.global_position if spawn_point != null else Vector2(64, 64)
 	_apply_camera_limits()
 	_connect_actors()
+	_setup_coda()
+
+
+func _setup_coda() -> void:
+	if player == null:
+		return
+	coda = get_node_or_null("Coda")
+	if coda == null:
+		coda = CodaScript.new()
+		coda.name = "Coda"
+		add_child(coda)
+	if coda.has_method("observe"):
+		coda.observe(player, self)
 
 
 func _connect_actors() -> void:
@@ -104,6 +120,8 @@ func _apply_bounds(bounds: Rect2) -> void:
 
 func _on_checkpoint_activated(position: Vector2) -> void:
 	respawn_position = position
+	if coda != null and coda.has_method("notify_checkpoint"):
+		coda.notify_checkpoint()
 
 
 func _on_killzone_entered(_body: Node) -> void:
@@ -143,6 +161,8 @@ func revive_from_checkpoint() -> void:
 	player.global_position = respawn_position
 	if player.has_method("revive"):
 		player.revive()
+	if coda != null and coda.has_method("notify_revived"):
+		coda.notify_revived()
 	player_revived.emit()
 
 

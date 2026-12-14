@@ -39,11 +39,12 @@ func _run() -> void:
 	_test_design_data()
 	_test_idle_dance()
 	_test_player_audio()
+	_test_coda_audio()
 	_test_dagger_draw_and_sheathe()
 
 	var exit_code := 0
 	if failures.is_empty():
-		print("FENIX_DESIGN_TESTS_OK: 13 grupos validados")
+		print("FENIX_DESIGN_TESTS_OK: 14 grupos validados")
 	else:
 		for failure in failures:
 			push_error("FENIX_DESIGN_TEST_FAILED: " + failure)
@@ -191,6 +192,17 @@ func _test_player_audio() -> void:
 	_expect(player.sfx_player.stream == player.player_sfx.prep_desenfunde, "el desenfunde debe usar el audio entregado")
 	player.sfx_player.stop()
 	player.sfx_player.stream = null
+
+
+func _test_coda_audio() -> void:
+	var coda: Node = load("res://scripts/coda.gd").new()
+	world.add_child(coda)
+	_expect(coda.sfx_player != null, "Coda debe crear su reproductor de voz tactica")
+	_expect(coda.coda_sfx.size() == 8, "Coda debe cargar los ocho audios entregados")
+	_expect(coda.play_sfx("confirmar", true), "Coda debe reproducir la linea confirmar")
+	_expect(coda.sfx_player.stream == coda.coda_sfx.confirmar, "Coda debe asignar el stream solicitado")
+	coda.sfx_player.stop()
+	coda.sfx_player.stream = null
 
 
 func _test_dagger_draw_and_sheathe() -> void:
