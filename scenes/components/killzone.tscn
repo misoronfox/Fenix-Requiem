@@ -1,15 +1,14 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://kbtcleeiyno4"]
 
-[ext_resource type="Script" path="res://scripts/components/killzone.gd" id="1_killzone"]
+[ext_resource type="Script" uid="uid://b5jxlqqirk4dd" path="res://scripts/components/killzone.gd" id="1_killzone"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_zone"]
 size = Vector2(1400, 120)
 
-[node name="Killzone" type="Area2D"]
+[node name="Killzone" type="Area2D" unique_id=1447848372]
 collision_layer = 0
 collision_mask = 2
-monitoring = true
 script = ExtResource("1_killzone")
 
-[node name="Shape" type="CollisionShape2D" parent="."]
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=2093101415]
 shape = SubResource("RectangleShape2D_zone")

@@ -53,10 +53,12 @@ var _dead := false
 var _runner: AttackBase = null
 var _cooldowns := {}
 var _sprite = null   # SpriteActor (preload) cuando la definición trae frames
+var _spawn_position := Vector2.ZERO
 
 
 func _ready() -> void:
 	add_to_group("enemies")
+	_spawn_position = global_position
 	_apply_definition()
 	_configure_body()
 	_setup_sprite()
@@ -100,10 +102,16 @@ func _configure_body() -> void:
 	var size := definition.body_size if definition else Vector2(12, 20)
 	var shape := RectangleShape2D.new()
 	shape.size = size
-	var collider := CollisionShape2D.new()
-	collider.name = "BodyShape"
+	var collider := get_node_or_null("BodyShape") as CollisionShape2D
+	if collider == null:
+		collider = CollisionShape2D.new()
+		collider.name = "BodyShape"
+		add_child(collider)
 	collider.shape = shape
-	add_child(collider)
+	# Todos los sprites generados usan los pies a y=11 respecto del origen,
+	# igual que la protagonista. Alinear allí la base del collider evita que los
+	# enemigos altos queden enterrados o los bajos flotando.
+	collider.position.y = 11.0 - size.y * 0.5
 
 
 func _setup_sprite() -> void:
@@ -136,9 +144,13 @@ func _physics_process(delta: float) -> void:
 		_apply_gravity(delta)
 		move_and_slide()
 		_update_animation()
-		queue_redraw()
+		if _sprite == null:
+			queue_redraw()
 		return
 
+	# Actualiza la mirada antes de pensar o atacar para que nunca empiece una
+	# acción dando la espalda a Fénix, incluso si ella acaba de cruzarlo.
+	_face_player()
 	_apply_gravity(delta)
 	_tick_stagger(delta)
 	tick_cooldowns(delta)
@@ -151,8 +163,12 @@ func _physics_process(delta: float) -> void:
 	knock = move_toward(knock, 0.0, KNOCKBACK_DECAY * delta)
 	_clamp_velocity()
 	move_and_slide()
+	_face_player()
 	_update_animation()
-	queue_redraw()
+	# Los sprites animados se actualizan solos. Redibujar cada enemigo completo
+	# en cada tick era trabajo innecesario; el placeholder procedural sí lo usa.
+	if _sprite == null:
+		queue_redraw()
 
 
 ## Mantiene el sprite sincronizado con el estado de gameplay. Las acciones
@@ -210,6 +226,7 @@ func hit(dmg: float, from_dir: int, heavy: bool) -> void:
 	health_changed.emit(hp, max_hp)
 	_on_damaged(amount, heavy)
 	_queue_hit_sound()
+	queue_redraw()
 
 	if hp <= 0.0:
 		die()
@@ -282,6 +299,27 @@ func heal(amount: float) -> void:
 		return
 	hp = minf(hp + amount, max_hp)
 	health_changed.emit(hp, max_hp)
+	queue_redraw()
+
+
+## Restaura el mismo nodo para un nuevo intento desde checkpoint.
+func reset_for_retry() -> void:
+	interrupt_attack()
+	_dead = false
+	state = State.IDLE
+	hp = max_hp
+	flash = 0.0
+	knock = 0.0
+	_stagger_timer = 0.0
+	_cooldowns.clear()
+	velocity = Vector2.ZERO
+	global_position = _spawn_position
+	if _sprite != null:
+		_sprite.release()
+		_sprite.set_flash(false)
+		_sprite.play_state(&"idle", true)
+	health_changed.emit(hp, max_hp)
+	queue_redraw()
 
 
 # --- Preguntas útiles para arquetipos ---------------------------------------
@@ -289,6 +327,24 @@ func heal(amount: float) -> void:
 
 func get_player() -> Node2D:
 	return get_tree().get_first_node_in_group("player") as Node2D
+
+
+## Mantiene la mirada sobre Fénix incluso durante ataques y aturdimientos. El
+## movimiento o una carga ya iniciada conservan su trayectoria, pero el sprite
+## vuelve la cara de inmediato si la jugadora cruza detrás del enemigo.
+func _face_player() -> void:
+	var player := get_player()
+	if player == null:
+		return
+	var horizontal := player.global_position.x - global_position.x
+	if absf(horizontal) > 1.0:
+		var new_facing := signf(horizontal)
+		if not is_equal_approx(new_facing, facing):
+			facing = new_facing
+			if _sprite != null:
+				_sprite.set_facing(facing)
+			else:
+				queue_redraw()
 
 
 func distance_to_player() -> float:

@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cygc7qb6m70bn"]
 
-[ext_resource type="Script" path="res://tests/debug_overlay_test.gd" id="1"]
+[ext_resource type="Script" uid="uid://bgbunai7v2c0h" path="res://tests/debug_overlay_test.gd" id="1"]
 
-[node name="DebugOverlayTest" type="Node"]
+[node name="DebugOverlayTest" type="Node" unique_id=684080722]
 script = ExtResource("1")

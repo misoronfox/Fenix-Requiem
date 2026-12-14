@@ -1,14 +1,14 @@
-[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3 uid="uid://bd8fsi18txgvh"]
 
-[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_55bjf"]
-[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="2_k3w0l"]
-[ext_resource type="PackedScene" path="res://scenes/attacks/dash_attack.tscn" id="3_a7hpp"]
-[ext_resource type="Script" path="res://scripts/enemies/data/dash_attack_definition.gd" id="4_x7x5v"]
-[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="5_6cvqj"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/charger_enemy.tscn" id="6_lf7bv"]
-[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="7_6ag64"]
-[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="8_cxq6s"]
-[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="9_opvgv"]
+[ext_resource type="Script" uid="uid://bctietxp2ok5o" path="res://scripts/enemies/data/attack_definition.gd" id="1_55bjf"]
+[ext_resource type="Script" uid="uid://dqxp7fevsfiua" path="res://scripts/enemies/data/hitbox_definition.gd" id="2_k3w0l"]
+[ext_resource type="PackedScene" uid="uid://bjrs7mb66dfj4" path="res://scenes/attacks/dash_attack.tscn" id="3_a7hpp"]
+[ext_resource type="Script" uid="uid://qf5glfnf3ygu" path="res://scripts/enemies/data/dash_attack_definition.gd" id="4_x7x5v"]
+[ext_resource type="Script" uid="uid://cwf0b7tjt07yn" path="res://scripts/enemies/data/telegraph_definition.gd" id="5_6cvqj"]
+[ext_resource type="PackedScene" uid="uid://dk6ffmyxv5o4r" path="res://scenes/enemies/charger_enemy.tscn" id="6_lf7bv"]
+[ext_resource type="Script" uid="uid://cu2nh6ltnvv5c" path="res://scripts/enemies/data/boss_phase.gd" id="7_6ag64"]
+[ext_resource type="Script" uid="uid://xgjpr26hmyc4" path="res://scripts/enemies/data/enemy_definition.gd" id="8_cxq6s"]
+[ext_resource type="Script" uid="uid://cuhnk4aqjcqac" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="9_opvgv"]
 
 [sub_resource type="Resource" id="Resource_klow6"]
 script = ExtResource("2_k3w0l")
@@ -60,6 +60,4 @@ stagger_resistance = 0.3
 knockback_resistance = 0.1
 echo_reward = 14
 attacks = Array[ExtResource("1_55bjf")]([SubResource("Resource_uc157")])
-status_immunities = PackedStringArray()
 visual = SubResource("Resource_4nw1x")
-tags = PackedStringArray()

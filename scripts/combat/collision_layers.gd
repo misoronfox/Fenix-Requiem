@@ -30,8 +30,11 @@ static func hitbox_mask(team: Team) -> int:
 	return ENEMY if team == Team.PLAYER else PLAYER
 
 # Máscaras de cuerpos.
-const PLAYER_BODY_MASK := WORLD | ENEMY
-const ENEMY_BODY_MASK := WORLD | PLAYER | ENEMY
+# Jugadora y enemigos solo chocan con el escenario. El contacto de combate se
+# resuelve exclusivamente mediante hitboxes; así los enemigos no pueden
+# apilarse, bloquear el paso ni pararse sobre Fénix.
+const PLAYER_BODY_MASK := WORLD
+const ENEMY_BODY_MASK := WORLD
 
 # Máscaras de combate.
 const PLAYER_HITBOX_MASK := ENEMY

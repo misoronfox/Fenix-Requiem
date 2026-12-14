@@ -39,6 +39,7 @@ func _run() -> void:
 	_check_enemy_frames()
 	await _check_player_scene()
 	await _check_enemy_scene()
+	await _check_legacy_diablillo_alias()
 	await _check_level("res://scenes/levels/level_template.tscn", false)
 	await _check_level("res://scenes/areas/stage1.tscn", true)
 
@@ -122,6 +123,20 @@ func _check_enemy_scene() -> void:
 	_check(enemy is EnemyBase, "diablillo.tscn no instancia EnemyBase")
 	_check(enemy.definition != null, "diablillo.tscn no tiene definición")
 	_check(enemy.get_node_or_null("Sprite") != null, "el enemigo no creó su Sprite")
+	enemy.queue_free()
+	await get_tree().process_frame
+
+
+func _check_legacy_diablillo_alias() -> void:
+	var scene := load("res://animations/diablillo.tscn") as PackedScene
+	_check(scene != null, "el acceso historico animations/diablillo.tscn debe seguir abriendo")
+	if scene == null:
+		return
+	var enemy := scene.instantiate()
+	add_child(enemy)
+	await get_tree().physics_frame
+	_check(enemy is EnemyBase, "el acceso historico debe instanciar el Diablillo real")
+	_check(enemy.get_node_or_null("Animator") == null, "el acceso historico no debe usar el Animator obsoleto")
 	enemy.queue_free()
 	await get_tree().process_frame
 

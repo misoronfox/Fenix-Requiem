@@ -37,6 +37,7 @@ func _ready() -> void:
 	_bind("move_left", [KEY_A, KEY_LEFT])
 	_bind("move_right", [KEY_D, KEY_RIGHT])
 	_bind("jump", [KEY_SPACE, KEY_W, KEY_UP])
+	_bind("block", [KEY_DOWN])
 	_bind("attack", [KEY_J, KEY_Z])
 	_bind("heavy", [KEY_K, KEY_X])
 	_bind("slow", [KEY_L, KEY_SHIFT])

@@ -7,15 +7,22 @@ signal activated(respawn_position: Vector2)
 @export var one_shot := true
 
 const CollisionLayersScript := preload("res://scripts/combat/collision_layers.gd")
+const GameplaySfxScript := preload("res://scripts/audio/gameplay_sfx.gd")
 
 var _used := false
 var _pulse := 0.0
+var _sfx_player: AudioStreamPlayer
 
 
 func _ready() -> void:
 	collision_layer = 0
 	collision_mask = CollisionLayersScript.PLAYER
 	monitoring = true
+	_sfx_player = AudioStreamPlayer.new()
+	_sfx_player.name = "CheckpointSfx"
+	_sfx_player.stream = GameplaySfxScript.checkpoint()
+	_sfx_player.volume_db = -2.0
+	add_child(_sfx_player)
 	if not body_entered.is_connected(_on_body_entered):
 		body_entered.connect(_on_body_entered)
 
@@ -32,6 +39,7 @@ func _on_body_entered(body: Node) -> void:
 	var respawn := global_position + Vector2(0, -11)
 	activated.emit(respawn)
 	GameState.message.emit("Punto de control activado")
+	_sfx_player.play()
 	queue_redraw()
 
 

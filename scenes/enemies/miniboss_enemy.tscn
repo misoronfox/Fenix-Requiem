@@ -1,6 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://gff5rtrswehx"]
 
-[ext_resource type="Script" path="res://scripts/enemies/miniboss_enemy.gd" id="1"]
+[ext_resource type="Script" uid="uid://cucxrxh7a8mcp" path="res://scripts/enemies/miniboss_enemy.gd" id="1"]
 
-[node name="MinibossEnemy" type="CharacterBody2D"]
+[sub_resource type="RectangleShape2D" id="BodyShape"]
+size = Vector2(12, 20)
+
+[node name="MinibossEnemy" type="CharacterBody2D" unique_id=1432103558]
 script = ExtResource("1")
+
+[node name="BodyShape" type="CollisionShape2D" parent="." unique_id=1368712288]
+position = Vector2(0, 1)
+shape = SubResource("BodyShape")

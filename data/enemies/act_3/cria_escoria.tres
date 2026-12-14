@@ -1,17 +1,17 @@
-[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3 uid="uid://6gctremh4rnj"]
 
-[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_ejfvg"]
-[ext_resource type="PackedScene" path="res://scenes/attacks/combo_attack.tscn" id="2_g21po"]
-[ext_resource type="Script" path="res://scripts/enemies/data/combo_attack_definition.gd" id="3_y6anl"]
-[ext_resource type="Script" path="res://scripts/enemies/data/attack_step.gd" id="4_keo3r"]
-[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="5_ohs22"]
-[ext_resource type="PackedScene" path="res://scenes/attacks/melee_arc_attack.tscn" id="6_88vql"]
-[ext_resource type="Script" path="res://scripts/enemies/data/melee_arc_attack_definition.gd" id="7_4grs0"]
-[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="8_tb0be"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/melee_enemy.tscn" id="9_adad3"]
-[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="10_u0xqo"]
-[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="11_7ojtg"]
-[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="12_idl8m"]
+[ext_resource type="Script" uid="uid://bctietxp2ok5o" path="res://scripts/enemies/data/attack_definition.gd" id="1_ejfvg"]
+[ext_resource type="PackedScene" uid="uid://3me166vpdply" path="res://scenes/attacks/combo_attack.tscn" id="2_g21po"]
+[ext_resource type="Script" uid="uid://c3g4r4s6cy8se" path="res://scripts/enemies/data/combo_attack_definition.gd" id="3_y6anl"]
+[ext_resource type="Script" uid="uid://b8k63uet7gqc7" path="res://scripts/enemies/data/attack_step.gd" id="4_keo3r"]
+[ext_resource type="Script" uid="uid://dqxp7fevsfiua" path="res://scripts/enemies/data/hitbox_definition.gd" id="5_ohs22"]
+[ext_resource type="PackedScene" uid="uid://cy5hxrq1hd7hc" path="res://scenes/attacks/melee_arc_attack.tscn" id="6_88vql"]
+[ext_resource type="Script" uid="uid://cxgxhuvah6urk" path="res://scripts/enemies/data/melee_arc_attack_definition.gd" id="7_4grs0"]
+[ext_resource type="Script" uid="uid://cwf0b7tjt07yn" path="res://scripts/enemies/data/telegraph_definition.gd" id="8_tb0be"]
+[ext_resource type="PackedScene" uid="uid://bhtfkscell10b" path="res://scenes/enemies/melee_enemy.tscn" id="9_adad3"]
+[ext_resource type="Script" uid="uid://cu2nh6ltnvv5c" path="res://scripts/enemies/data/boss_phase.gd" id="10_u0xqo"]
+[ext_resource type="Script" uid="uid://xgjpr26hmyc4" path="res://scripts/enemies/data/enemy_definition.gd" id="11_7ojtg"]
+[ext_resource type="Script" uid="uid://cuhnk4aqjcqac" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="12_idl8m"]
 
 [sub_resource type="Resource" id="Resource_n2tux"]
 script = ExtResource("5_ohs22")
@@ -113,6 +113,4 @@ stagger_resistance = 0.25
 knockback_resistance = 0.05
 echo_reward = 18
 attacks = Array[ExtResource("1_ejfvg")]([SubResource("Resource_vbe16")])
-status_immunities = PackedStringArray()
 visual = SubResource("Resource_mokbg")
-tags = PackedStringArray()

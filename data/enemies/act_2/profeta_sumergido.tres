@@ -1,27 +1,24 @@
-[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3 uid="uid://fi5ajrtord8w"]
 
-[ext_resource type="Script" path="res://scripts/enemies/data/attack_definition.gd" id="1_atk"]
-[ext_resource type="Script" path="res://scripts/enemies/data/projectile_definition.gd" id="2_pdef"]
-[ext_resource type="PackedScene" path="res://scenes/attacks/projectile_attack.tscn" id="3_patk_scn"]
-[ext_resource type="Script" path="res://scripts/enemies/data/projectile_attack_definition.gd" id="4_patk"]
-[ext_resource type="Script" path="res://scripts/enemies/data/status_effect_definition.gd" id="5_status"]
-[ext_resource type="Script" path="res://scripts/enemies/data/telegraph_definition.gd" id="6_tel"]
-[ext_resource type="Script" path="res://scripts/enemies/data/hitbox_definition.gd" id="7_hb"]
-[ext_resource type="PackedScene" path="res://scenes/attacks/slam_attack.tscn" id="8_satk_scn"]
-[ext_resource type="Script" path="res://scripts/enemies/data/slam_attack_definition.gd" id="9_satk"]
-[ext_resource type="PackedScene" path="res://scenes/enemies/miniboss_enemy.tscn" id="10_mb"]
-[ext_resource type="Script" path="res://scripts/enemies/data/boss_phase.gd" id="11_phase"]
-[ext_resource type="Script" path="res://scripts/enemies/data/reward_definition.gd" id="12_rew"]
-[ext_resource type="Script" path="res://scripts/enemies/data/enemy_definition.gd" id="13_edef"]
-[ext_resource type="Script" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="14_vis"]
+[ext_resource type="Script" uid="uid://bctietxp2ok5o" path="res://scripts/enemies/data/attack_definition.gd" id="1_atk"]
+[ext_resource type="Script" uid="uid://bpah5g1xqv61q" path="res://scripts/enemies/data/projectile_definition.gd" id="2_pdef"]
+[ext_resource type="PackedScene" uid="uid://cubuwvj4oo7wr" path="res://scenes/attacks/projectile_attack.tscn" id="3_patk_scn"]
+[ext_resource type="Script" uid="uid://dmm3e088aeiyu" path="res://scripts/enemies/data/projectile_attack_definition.gd" id="4_patk"]
+[ext_resource type="Script" uid="uid://bovjqvocr0u" path="res://scripts/enemies/data/status_effect_definition.gd" id="5_status"]
+[ext_resource type="Script" uid="uid://cwf0b7tjt07yn" path="res://scripts/enemies/data/telegraph_definition.gd" id="6_tel"]
+[ext_resource type="Script" uid="uid://dqxp7fevsfiua" path="res://scripts/enemies/data/hitbox_definition.gd" id="7_hb"]
+[ext_resource type="PackedScene" uid="uid://vqoca4xp12ea" path="res://scenes/attacks/slam_attack.tscn" id="8_satk_scn"]
+[ext_resource type="Script" uid="uid://cjfoqg3a45pww" path="res://scripts/enemies/data/slam_attack_definition.gd" id="9_satk"]
+[ext_resource type="PackedScene" uid="uid://gff5rtrswehx" path="res://scenes/enemies/miniboss_enemy.tscn" id="10_mb"]
+[ext_resource type="Script" uid="uid://cu2nh6ltnvv5c" path="res://scripts/enemies/data/boss_phase.gd" id="11_phase"]
+[ext_resource type="Script" uid="uid://c2jjkyhhnqv1u" path="res://scripts/enemies/data/reward_definition.gd" id="12_rew"]
+[ext_resource type="Script" uid="uid://xgjpr26hmyc4" path="res://scripts/enemies/data/enemy_definition.gd" id="13_edef"]
+[ext_resource type="Script" uid="uid://cuhnk4aqjcqac" path="res://scripts/enemies/data/enemy_visual_profile.gd" id="14_vis"]
 
 [sub_resource type="Resource" id="Resource_slow"]
 script = ExtResource("5_status")
 id = &"marea_slow"
-kind = 0
-duration = 1.5
 magnitude = 0.3
-max_stacks = 1
 color = Color(0.3529412, 0.8784314, 0.78431374, 1)
 
 [sub_resource type="Resource" id="Resource_proj"]
@@ -49,7 +46,6 @@ spawn_offset = Vector2(14, -8)
 id = &"marea_concha"
 display_name = "Marea de la Concha Abisal"
 runner_scene = ExtResource("3_patk_scn")
-windup_beats = 1.0
 active_beats = 0.5
 recover_beats = 1.75
 cooldown_beats = 3.0
@@ -100,7 +96,6 @@ message = "Profeta Sumergido derrotado"
 
 [sub_resource type="Resource" id="Resource_visual"]
 script = ExtResource("14_vis")
-silhouette = &"humanoid"
 primary_color = Color(0.11372549, 0.23529412, 0.25882354, 1)
 accent_color = Color(0.3529412, 0.8784314, 0.78431374, 1)
 glow_color = Color(0.3529412, 0.8784314, 0.78431374, 1)
@@ -122,7 +117,5 @@ stagger_resistance = 0.75
 knockback_resistance = 0.6
 echo_reward = 50
 attacks = Array[ExtResource("1_atk")]([SubResource("Resource_atk_wave"), SubResource("Resource_atk_slam")])
-status_immunities = PackedStringArray()
 visual = SubResource("Resource_visual")
 reward = SubResource("Resource_reward")
-tags = PackedStringArray("coda_priority")

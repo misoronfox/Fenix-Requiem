@@ -22,21 +22,24 @@ extends Node2D
 signal player_downed
 signal player_revived
 
-const CodaScript := preload("res://scripts/coda.gd")
-
 @export var respawn_delay := 1.1
 @export var camera_margin := Vector2(96, 96)
 ## Si su tamaño es mayor que cero, sustituye a los límites calculados desde el
 ## TileMapLayer. Útil para mapas con mucho cielo o arena de jefe.
 @export var camera_bounds := Rect2()
+## Mantiene el horizonte estable en niveles laterales. Evita que un salto haga
+## desaparecer el piso y deja siempre visible el lugar de aterrizaje.
+@export var lock_camera_vertical := false
+@export var camera_vertical_position := 0.0
 ## `false` deja la decisión de reanimar en manos del nivel (Game Over).
 @export var auto_respawn := true
 
 var respawn_position := Vector2.ZERO
-var coda: Node = null
 var _downed := false
 var _respawning := false
 var _level_finished := false
+var _locked_camera_y := 0.0
+var _camera_follow_offset_x := 0.0
 
 @onready var player = get_node_or_null("Entities/Player")
 @onready var spawn_point: Marker2D = get_node_or_null("Entities/SpawnPoint")
@@ -49,20 +52,27 @@ func _ready() -> void:
 	add_to_group("level")
 	respawn_position = spawn_point.global_position if spawn_point != null else Vector2(64, 64)
 	_apply_camera_limits()
+	if lock_camera_vertical and camera != null:
+		_camera_follow_offset_x = camera.position.x
+		# La cámara deja de heredar el salto del CharacterBody2D. Conserva el
+		# seguimiento lateral, pero su horizonte queda realmente fijo.
+		camera.top_level = true
+		camera.drag_vertical_enabled = false
+		_locked_camera_y = camera_vertical_position if not is_zero_approx(camera_vertical_position) else camera.global_position.y
+		_sync_locked_camera()
+		camera.reset_smoothing()
 	_connect_actors()
-	_setup_coda()
 
 
-func _setup_coda() -> void:
-	if player == null:
+func _process(_delta: float) -> void:
+	if lock_camera_vertical and is_instance_valid(camera):
+		_sync_locked_camera()
+
+
+func _sync_locked_camera() -> void:
+	if not is_instance_valid(camera) or not is_instance_valid(player):
 		return
-	coda = get_node_or_null("Coda")
-	if coda == null:
-		coda = CodaScript.new()
-		coda.name = "Coda"
-		add_child(coda)
-	if coda.has_method("observe"):
-		coda.observe(player, self)
+	camera.global_position = Vector2(player.global_position.x + _camera_follow_offset_x, _locked_camera_y)
 
 
 func _connect_actors() -> void:
@@ -109,6 +119,7 @@ func set_camera_bounds(bounds: Rect2, snap := true) -> void:
 
 
 func _apply_bounds(bounds: Rect2) -> void:
+	camera.limit_enabled = true
 	camera.limit_left = int(floor(bounds.position.x))
 	camera.limit_top = int(floor(bounds.position.y))
 	camera.limit_right = int(ceil(bounds.end.x))
@@ -120,8 +131,6 @@ func _apply_bounds(bounds: Rect2) -> void:
 
 func _on_checkpoint_activated(position: Vector2) -> void:
 	respawn_position = position
-	if coda != null and coda.has_method("notify_checkpoint"):
-		coda.notify_checkpoint()
 
 
 func _on_killzone_entered(_body: Node) -> void:
@@ -161,8 +170,6 @@ func revive_from_checkpoint() -> void:
 	player.global_position = respawn_position
 	if player.has_method("revive"):
 		player.revive()
-	if coda != null and coda.has_method("notify_revived"):
-		coda.notify_revived()
 	player_revived.emit()
 
 

@@ -6,6 +6,7 @@ extends "res://scripts/levels/level_template.gd"
 ## derrotarlo dispara Victoria / Stage Clear.
 
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
+const KRAMPUS_THEME := preload("res://assets/audio/music/krampus_theme.wav")
 
 @export var boss_arena_bounds := Rect2()
 @export var level_bounds := Rect2()
@@ -20,6 +21,7 @@ var _victory_pending := false
 
 func _ready() -> void:
 	auto_respawn = false
+	Conductor.play_default_track()
 	super._ready()
 	if level_bounds.size.x > 0.0 and level_bounds.size.y > 0.0:
 		set_camera_bounds(level_bounds, false)
@@ -50,11 +52,18 @@ func _on_player_revived() -> void:
 
 
 func _on_retry_requested() -> void:
+	var restart_boss_fight := _boss_active
 	if hud != null:
 		hud.dismiss_overlays()
 	get_tree().paused = false
 	Conductor.set_speed(1.0)
+	if restart_boss_fight and boss_trigger != null:
+		boss_trigger.reset_encounter()
+		_boss_active = false
+		_victory_pending = false
 	revive_from_checkpoint()
+	if restart_boss_fight and boss_trigger != null:
+		boss_trigger.engage()
 
 
 func _on_restart_requested() -> void:
@@ -71,6 +80,7 @@ func _on_menu_requested() -> void:
 
 func _on_boss_started(target: Node) -> void:
 	_boss_active = true
+	Conductor.set_looping_track(KRAMPUS_THEME, 140.0)
 	set_camera_bounds(boss_arena_bounds, true)
 	GameState.message.emit("¡KRAMPUS DESPIERTA!")
 	var boss_name := "KRAMPUS"

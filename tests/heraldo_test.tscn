@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://j2l81o7hgyy1"]
 
-[ext_resource type="Script" path="res://tests/heraldo_test.gd" id="1_test"]
+[ext_resource type="Script" uid="uid://bgso3n4ilvjui" path="res://tests/heraldo_test.gd" id="1_test"]
 
-[node name="HeraldoTest" type="Node"]
+[node name="HeraldoTest" type="Node" unique_id=474215726]
 script = ExtResource("1_test")

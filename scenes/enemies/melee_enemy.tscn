@@ -1,6 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bhtfkscell10b"]
 
-[ext_resource type="Script" path="res://scripts/enemies/archetypes/melee_enemy.gd" id="1"]
+[ext_resource type="Script" uid="uid://b38at0sa13awg" path="res://scripts/enemies/archetypes/melee_enemy.gd" id="1"]
 
-[node name="MeleeEnemy" type="CharacterBody2D"]
+[sub_resource type="RectangleShape2D" id="BodyShape"]
+size = Vector2(12, 20)
+
+[node name="MeleeEnemy" type="CharacterBody2D" unique_id=863960073]
 script = ExtResource("1")
+
+[node name="BodyShape" type="CollisionShape2D" parent="." unique_id=71931206]
+position = Vector2(0, 1)
+shape = SubResource("BodyShape")

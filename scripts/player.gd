@@ -22,10 +22,21 @@ signal died
 signal combat_resources_changed
 signal ability_unlocked(ability: String)
 
-const SPEED := 110.0
-const JUMP_VELOCITY := -450.0
+const RUN_SPEED := 120.0
+const GROUND_ACCEL := 1100.0
+const AIR_ACCEL := 720.0
+const GROUND_FRICTION := 1400.0
+## Sin las Botas Tácticas, Fénix usa un salto deliberadamente más bajo.
+## Al recogerlas recupera la altura estándar y obtiene un segundo impulso.
+const BASE_JUMP_VELOCITY := -285.0
+const BOOTS_JUMP_VELOCITY := -330.0
+const DOUBLE_JUMP_VELOCITY := -310.0
 const GRAVITY := 900.0
 const MAX_FALL_SPEED := 500.0
+const COYOTE_TIME := 0.1
+const JUMP_BUFFER_TIME := 0.12
+const ATTACK_SFX_OFFSETS := [0.10, 0.78, 1.55]
+const ATTACK_SFX_DURATIONS := [0.32, 0.34, 0.42]
 const ATTACK_RANGE := 30.0
 const SLOW_SPEED := 0.6
 const DASH_SPEED := 255.0
@@ -51,6 +62,9 @@ const SFX_PATHS := {
 
 var facing := 1
 var jumps_left := 1
+var coyote_timer := 0.0
+var jump_buffer_timer := 0.0
+var was_on_floor := false
 var attack_cd := 0.0
 var attack_anim := 0.0
 var attack_grade := Conductor.Grade.MISS
@@ -76,7 +90,10 @@ var status_speed_scale := 1.0
 var status_pull := Vector2.ZERO
 var status_disoriented := false
 var sfx_player: AudioStreamPlayer
+var weapon_sfx_player: AudioStreamPlayer
 var player_sfx: Dictionary = {}
+var combat_sfx_time_left := 0.0
+var weapon_sfx_time_left := 0.0
 var dagger_drawn := false
 var dagger_idle_time := 0.0
 var _sprite = null   # SpriteActor (preload) con las animaciones de Fénix
@@ -85,6 +102,8 @@ var _move_transition_left := 0.0
 var _hurt_flash := 0.0
 var _was_moving := false
 var _was_running := false
+var is_blocking := false
+var _block_flash := 0.0
 
 
 func _ready() -> void:
@@ -97,8 +116,13 @@ func _ready() -> void:
 	sfx_player.name = "PlayerSFX"
 	sfx_player.volume_db = -3.0
 	add_child(sfx_player)
+	weapon_sfx_player = AudioStreamPlayer.new()
+	weapon_sfx_player.name = "WeaponSFX"
+	weapon_sfx_player.volume_db = -4.0
+	add_child(weapon_sfx_player)
 	for sfx_name in SFX_PATHS:
 		player_sfx[sfx_name] = load(SFX_PATHS[sfx_name])
+	player_sfx["bloqueo"] = _build_block_sfx()
 	_setup_collision()
 	_setup_sprite()
 	add_to_group("player")
@@ -150,8 +174,14 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_update_tempo(real_delta)
+	_update_block_state()
+	_update_jump_state(delta)
+	if Input.is_action_just_pressed("jump"):
+		jump_buffer_timer = JUMP_BUFFER_TIME
 	if dash_timer > 0.0:
 		_process_ember_dash()
+	elif is_blocking:
+		_process_blocking(delta)
 	else:
 		_process_movement(delta)
 		_process_combat_input()
@@ -175,7 +205,17 @@ func _update_timers(delta: float, real_delta: float) -> void:
 	detonation_fx = maxf(detonation_fx - real_delta, 0.0)
 	ultimate_fx = maxf(ultimate_fx - real_delta, 0.0)
 	_hurt_flash = maxf(_hurt_flash - real_delta, 0.0)
+	_block_flash = maxf(_block_flash - real_delta, 0.0)
 	_move_transition_left = maxf(_move_transition_left - real_delta, 0.0)
+	jump_buffer_timer = maxf(jump_buffer_timer - delta, 0.0)
+	if combat_sfx_time_left > 0.0:
+		combat_sfx_time_left = maxf(combat_sfx_time_left - real_delta, 0.0)
+		if combat_sfx_time_left <= 0.0 and sfx_player != null:
+			sfx_player.stop()
+	if weapon_sfx_time_left > 0.0:
+		weapon_sfx_time_left = maxf(weapon_sfx_time_left - real_delta, 0.0)
+		if weapon_sfx_time_left <= 0.0 and weapon_sfx_player != null:
+			weapon_sfx_player.stop()
 	if combo_window <= 0.0 and attack_anim <= 0.0:
 		combo_step = 0
 	if dagger_drawn:
@@ -183,7 +223,7 @@ func _update_timers(delta: float, real_delta: float) -> void:
 		if dagger_idle_time >= DAGGER_SHEATHE_DELAY and attack_anim <= 0.0:
 			dagger_drawn = false
 			dagger_idle_time = 0.0
-			_play_player_sfx(player_sfx.prep_desenfunde)
+			_play_weapon_sfx(player_sfx.prep_desenfunde)
 
 
 func _update_tempo(real_delta: float) -> void:
@@ -204,14 +244,18 @@ func _dynamic_music_speed() -> float:
 func _process_movement(delta: float) -> void:
 	if not is_on_floor():
 		_apply_gravity(delta)
-	else:
-		jumps_left = 2 if GameState.abilities.double_jump else 1
 
 	var direction := 0.0 if action_lock > 0.0 else Input.get_axis("move_left", "move_right")
 	if status_disoriented and direction != 0.0:
 		direction = -direction
-	var speed := SPEED * status_speed_scale
-	velocity.x = move_toward(velocity.x, direction * speed, 900.0 * delta)
+	var speed := RUN_SPEED * status_speed_scale
+	var acceleration := GROUND_ACCEL if is_on_floor() else AIR_ACCEL
+	if direction != 0.0:
+		velocity.x = move_toward(velocity.x, direction * speed, acceleration * delta)
+	elif is_on_floor():
+		velocity.x = move_toward(velocity.x, 0.0, GROUND_FRICTION * delta)
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, AIR_ACCEL * 0.18 * delta)
 	if direction != 0.0:
 		facing = 1 if direction > 0.0 else -1
 		if is_on_floor():
@@ -219,16 +263,71 @@ func _process_movement(delta: float) -> void:
 	else:
 		_was_moving = false
 		_was_running = false
-	if action_lock <= 0.0 and Input.is_action_just_pressed("jump") and jumps_left > 0:
-		velocity.y = JUMP_VELOCITY
+	if action_lock <= 0.0:
+		_consume_jump_buffer()
+	_apply_jump_cut()
+
+
+## Conserva el salto tolerante de la movilidad fluida anterior: permite saltar
+## unas décimas después de abandonar un borde y recuerda pulsaciones tempranas.
+func _update_jump_state(delta: float) -> void:
+	var grounded := is_on_floor()
+	if grounded:
+		coyote_timer = COYOTE_TIME
+		jumps_left = 2 if GameState.abilities.double_jump else 1
+	else:
+		if was_on_floor:
+			jumps_left = 1 if GameState.abilities.double_jump else 0
+		coyote_timer = maxf(coyote_timer - delta, 0.0)
+	was_on_floor = grounded
+
+
+func _consume_jump_buffer() -> void:
+	if jump_buffer_timer <= 0.0:
+		return
+	var has_boots := bool(GameState.abilities.double_jump)
+	var can_ground_jump := is_on_floor() or coyote_timer > 0.0
+	if can_ground_jump:
+		velocity.y = BOOTS_JUMP_VELOCITY if has_boots else BASE_JUMP_VELOCITY
+		jump_buffer_timer = 0.0
+		coyote_timer = 0.0
+		jumps_left = 1 if has_boots else 0
+	elif has_boots and jumps_left > 0:
+		velocity.y = DOUBLE_JUMP_VELOCITY
+		jump_buffer_timer = 0.0
 		jumps_left -= 1
+		GameState.message.emit("Impulso de las Botas Tácticas")
+
+
+func _apply_jump_cut() -> void:
+	if Input.is_action_just_released("jump") and velocity.y < -100.0:
+		velocity.y *= 0.5
+
+
+func _update_block_state() -> void:
+	var can_block := (
+		not is_dead
+		and is_on_floor()
+		and action_lock <= 0.0
+		and dash_timer <= 0.0
+		and attack_anim <= 0.0
+		and detonation_fx <= 0.0
+		and ultimate_fx <= 0.0
+	)
+	is_blocking = can_block and Input.is_action_pressed("block")
+
+
+func _process_blocking(delta: float) -> void:
+	velocity.x = move_toward(velocity.x, 0.0, 1400.0 * delta)
+	idle_time = 0.0
+	is_dancing = false
 
 
 ## Detecta el inicio del movimiento y el cruce al umbral de carrera para
 ## reproducir `arranque` y `acelera` como transiciones breves.
 func _check_move_transition(speed_now: float) -> void:
 	var moving_now := speed_now > 20.0
-	var running_now := speed_now >= SPEED * 0.62
+	var running_now := speed_now >= RUN_SPEED * 0.62
 	if moving_now and not _was_moving and _move_transition_left <= 0.0:
 		_start_move_transition(&"arranque", 2.2)
 	elif running_now and not _was_running and _move_transition_left <= 0.0:
@@ -266,13 +365,9 @@ func _start_rhythmic_attack() -> void:
 	combo_step = combo_step % 3 + 1 if combo_window > 0.0 else 1
 	if not dagger_drawn:
 		dagger_drawn = true
-		_play_player_sfx(player_sfx.prep_desenfunde)
+		_play_weapon_sfx(player_sfx.prep_desenfunde)
 	dagger_idle_time = 0.0
-	match combo_step:
-		2:
-			_play_player_sfx(player_sfx.ataque_daga_2)
-		3:
-			_play_player_sfx(player_sfx.ataque_daga_3)
+	_play_attack_sfx(combo_step)
 	attack_grade = Conductor.evaluate(GameState.timing_bonus)
 	GameState.register_grade(attack_grade)
 	var rhythm_multiplier: float = [0.65, 1.0, 1.5][attack_grade]
@@ -312,7 +407,7 @@ func _progression_damage_multiplier() -> float:
 
 ## Emboscada Ignea: dash ofensivo corto; la mejora futura extiende el recorrido.
 func _start_ember_dash() -> void:
-	_play_player_sfx(player_sfx.emboscada_ignea)
+	_play_player_sfx(player_sfx.emboscada_ignea, 0.0, 0.65)
 	attack_grade = Conductor.evaluate(GameState.timing_bonus)
 	GameState.register_grade(attack_grade)
 	dash_timer = 0.34 if GameState.abilities.propulsor_boots else DASH_DURATION
@@ -352,7 +447,7 @@ func _try_detonation() -> void:
 
 ## Detonacion Fenix: limpieza radial de carga intermedia.
 func _start_detonation() -> void:
-	_play_player_sfx(player_sfx.detonacion_fenix)
+	_play_player_sfx(player_sfx.detonacion_fenix, 0.0, 1.0)
 	detonation_charge = 0.0
 	_detonation_ready_announced = false
 	detonation_fx = 0.48
@@ -383,7 +478,7 @@ func _try_phoenix_rising() -> void:
 
 ## Fenix Ascendente: ultimate base, lento y de alcance practicamente total.
 func _start_phoenix_rising() -> void:
-	_play_player_sfx(player_sfx.fenix_ascendente)
+	_play_player_sfx(player_sfx.fenix_ascendente, 0.0, 1.5)
 	ultimate_charge = 0.0
 	_ultimate_ready_announced = false
 	ultimate_fx = 0.9
@@ -485,6 +580,7 @@ func _update_idle_dance(delta: float) -> void:
 		or Input.is_action_pressed("detonation")
 		or Input.is_action_pressed("ultimate")
 		or Input.is_action_pressed("slow")
+		or Input.is_action_pressed("block")
 	)
 	if is_on_floor() and no_direction and no_action and absf(velocity.x) < 2.0 and action_lock <= 0.0:
 		idle_time += delta
@@ -566,7 +662,14 @@ func get_combat_resources() -> Dictionary:
 func take_damage(amount: int) -> void:
 	if hurt_cd > 0.0 or is_dead or dash_timer > 0.0 or ultimate_fx > 0.0:
 		return
-	_play_player_sfx(player_sfx.dano_recibido)
+	if is_blocking:
+		_play_player_sfx(player_sfx.bloqueo, 0.0, 0.18)
+		hurt_cd = 0.12
+		_block_flash = 0.18
+		GameState.message.emit("BLOQUEO")
+		queue_redraw()
+		return
+	_play_player_sfx(player_sfx.dano_recibido, 0.0, 0.70)
 	GameState.damage_player(amount)
 	hurt_cd = 0.8
 	_hurt_flash = 0.18
@@ -593,6 +696,11 @@ func kill() -> void:
 	velocity = Vector2.ZERO
 	dash_timer = 0.0
 	action_lock = 0.0
+	is_blocking = false
+	if sfx_player != null:
+		sfx_player.stop()
+	if weapon_sfx_player != null:
+		weapon_sfx_player.stop()
 	Conductor.set_speed(1.0)
 	_play_action(&"muerte", 1.0)
 	died.emit()
@@ -612,6 +720,12 @@ func revive() -> void:
 	attack_anim = 0.0
 	combo_step = 0
 	combo_window = 0.0
+	is_blocking = false
+	_block_flash = 0.0
+	combat_sfx_time_left = 0.0
+	weapon_sfx_time_left = 0.0
+	dagger_drawn = false
+	dagger_idle_time = 0.0
 	status_pull = Vector2.ZERO
 	status_disoriented = false
 	status_speed_scale = 1.0
@@ -620,6 +734,13 @@ func revive() -> void:
 	_move_transition_left = 0.0
 	_was_moving = false
 	_was_running = false
+	coyote_timer = 0.0
+	jump_buffer_timer = 0.0
+	was_on_floor = false
+	if sfx_player != null:
+		sfx_player.stop()
+	if weapon_sfx_player != null:
+		weapon_sfx_player.stop()
 	if _sprite != null:
 		_sprite.release()
 		_sprite.play_state(&"idle", true)
@@ -633,15 +754,23 @@ func _update_animation(_real_delta: float) -> void:
 	_sprite.set_facing(facing)
 	_sprite.set_flash(_hurt_flash > 0.0)
 	if is_dead or _sprite.is_locked():
+		_reset_dance_pose()
 		return
+	if is_dancing:
+		_apply_rhythmic_dance_pose()
+		_sprite.play_state(&"idle")
+		return
+	_reset_dance_pose()
 	var speed_now := absf(velocity.x)
 	var moving := speed_now > 6.0
-	if not is_on_floor():
+	if is_blocking:
+		_sprite.play_state(&"idle")
+	elif not is_on_floor():
 		_sprite.play_state(&"salto")
 	elif _move_transition_left > 0.0 and moving:
 		_sprite.play_state(_move_transition)
 	elif moving:
-		if speed_now > SPEED * 0.62:
+		if speed_now > RUN_SPEED * 0.62:
 			_sprite.play_state(&"correr")
 		else:
 			_sprite.play_state(&"caminar")
@@ -649,16 +778,76 @@ func _update_animation(_real_delta: float) -> void:
 		_sprite.play_state(&"idle")
 
 
+## La Agente nueva no trae todavía una tira de baile dedicada. Esta pose usa
+## el sprite definitivo y el pulso real de la canción para un balanceo elegante
+## y coqueto, sin reemplazar ni deformar sus animaciones de gameplay.
+func _apply_rhythmic_dance_pose() -> void:
+	var phase := Conductor.beat_phase()
+	var sway := sin(phase * TAU)
+	var accent := sin(phase * TAU * 2.0)
+	_sprite.position = Vector2(sway * 2.4, -absf(accent) * 1.4)
+	_sprite.rotation = sway * 0.065
+	_sprite.scale = Vector2(1.0 + absf(sway) * 0.025, 1.0 - absf(sway) * 0.018)
+
+
+func _reset_dance_pose() -> void:
+	_sprite.position = Vector2.ZERO
+	_sprite.rotation = 0.0
+	_sprite.scale = Vector2.ONE
+
+
 func _play_action(anim: StringName, speed := 1.0) -> void:
 	if _sprite != null:
 		_sprite.play_action(anim, speed)
 
 
-func _play_player_sfx(stream: AudioStream) -> void:
+func _play_attack_sfx(step: int) -> void:
+	var index := clampi(step - 1, 0, ATTACK_SFX_OFFSETS.size() - 1)
+	# El WAV `ataque_daga_3` contiene tres impactos separados. Se reproduce
+	# solamente el fragmento correspondiente para que ninguna voz quede sonando
+	# despues de que termine el golpe.
+	_play_player_sfx(
+		player_sfx.ataque_daga_3,
+		ATTACK_SFX_OFFSETS[index],
+		ATTACK_SFX_DURATIONS[index]
+	)
+
+
+func _play_player_sfx(stream: AudioStream, from_position := 0.0, max_duration := 0.0) -> void:
 	if sfx_player == null or stream == null:
 		return
+	sfx_player.stop()
 	sfx_player.stream = stream
-	sfx_player.play()
+	sfx_player.play(from_position)
+	combat_sfx_time_left = maxf(max_duration, 0.0)
+
+
+func _play_weapon_sfx(stream: AudioStream) -> void:
+	if weapon_sfx_player == null or stream == null:
+		return
+	weapon_sfx_player.stop()
+	weapon_sfx_player.stream = stream
+	weapon_sfx_player.play()
+	weapon_sfx_time_left = 0.45
+
+
+func _build_block_sfx() -> AudioStreamWAV:
+	var rate := 22050
+	var sample_count := int(rate * 0.14)
+	var bytes := PackedByteArray()
+	bytes.resize(sample_count * 2)
+	for index in sample_count:
+		var time := float(index) / rate
+		var envelope := exp(-time * 24.0)
+		var metallic := sin(TAU * 1180.0 * time) + 0.55 * sin(TAU * 1870.0 * time)
+		var sample := clampf(metallic * envelope * 0.42, -1.0, 1.0)
+		bytes.encode_s16(index * 2, int(sample * 30000.0))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = rate
+	wav.stereo = false
+	wav.data = bytes
+	return wav
 
 
 ## Aplica un estado alterado (F1-08). Los ataques enemigos llaman a este método
@@ -719,6 +908,12 @@ func _draw() -> void:
 			Vector2(0, 1), Vector2(wing * 0.55, 10), Vector2(wing, -2)
 		]), Color("#ff8a3d", 0.55))
 		draw_circle(Vector2(0, -20 - wing * 0.3), 7.0 + pulse * 3.0, Color("#ffd23f", 0.8))
+	if is_blocking or _block_flash > 0.0:
+		var shield_alpha := 0.92 if _block_flash > 0.0 else 0.55
+		var shield_center := Vector2(facing * 7.0, -2.0)
+		draw_arc(shield_center, 12.0 + pulse, -PI * 0.55, PI * 0.55, 18, Color("#4ff0ff", shield_alpha), 2.0)
+		if _block_flash > 0.0:
+			draw_circle(Vector2(facing * 17.0, -2.0), 3.0 + pulse * 2.0, Color("#ffd23f", shield_alpha))
 
 	# Con sprites reales, el cuerpo y la daga ya vienen en el arte; solo se
 	# conservan los efectos de habilidad y el placeholder cuando falta el arte.

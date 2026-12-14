@@ -13,14 +13,19 @@ var _blocked := false
 
 
 func _begin_windup() -> void:
+	_travelled = 0.0
+	_blocked = false
+	super._begin_windup()
+
+
+func _begin_active() -> void:
+	# Usa la última dirección seguida durante el windup y después la bloquea.
 	var dash := definition as DashAttackDefinition
 	if dash != null and dash.diagonal:
 		_dash_direction = Vector2(facing, -1.0).normalized()
 	else:
 		_dash_direction = Vector2(facing, 0.0)
-	_travelled = 0.0
-	_blocked = false
-	super._begin_windup()
+	super._begin_active()
 
 
 ## La ventana activa del dash la marca `dash_duration_beats`, no `active_beats`.

@@ -1,7 +1,10 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://cb3gt22aoticy"]
 
-[ext_resource type="PackedScene" path="res://scenes/enemies/charger_enemy.tscn" id="1_behavior"]
-[ext_resource type="Resource" path="res://data/enemies/act_1/diablillo_cenizas.tres" id="2_definition"]
+[ext_resource type="PackedScene" uid="uid://dk6ffmyxv5o4r" path="res://scenes/enemies/charger_enemy.tscn" id="1_behavior"]
+[ext_resource type="Resource" uid="uid://dl2kpo8q6f8h7" path="res://data/enemies/act_1/diablillo_cenizas.tres" id="2_definition"]
 
-[node name="Diablillo" instance=ExtResource("1_behavior")]
+[node name="Diablillo" unique_id=1410047011 instance=ExtResource("1_behavior")]
 definition = ExtResource("2_definition")
+
+[node name="Node2D" type="Node2D" parent="." index="1" unique_id=1835467644]
+position = Vector2(-1, 0)

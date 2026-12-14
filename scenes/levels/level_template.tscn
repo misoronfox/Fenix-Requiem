@@ -1,18 +1,14 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://dtsbfx3yvfntv"]
 
-[ext_resource type="Script" path="res://scripts/levels/level_template.gd" id="1_g1ai2"]
-[ext_resource type="Texture2D" path="res://assets/Fenix_Requiem_Assets_Acto1/04_Fondos_Acto1/1_cielo.png" id="2_fwulr"]
-[ext_resource type="Texture2D" path="res://assets/Fenix_Requiem_Assets_Acto1/04_Fondos_Acto1/2_lejano.png" id="3_i403b"]
-[ext_resource type="Texture2D" path="res://assets/Fenix_Requiem_Assets_Acto1/04_Fondos_Acto1/3_medio.png" id="4_2l0hg"]
-[ext_resource type="PackedScene" path="res://scenes/components/killzone.tscn" id="5_7gsxw"]
-[ext_resource type="Script" path="res://scripts/components/killzone.gd" id="6_quo62"]
-[ext_resource type="TileSet" path="res://resources/tilesets/act1_tower.tres" id="7_j5y0x"]
-[ext_resource type="PackedScene" path="res://assets/player.tscn" id="8_mvorh"]
-[ext_resource type="Script" path="res://scripts/player.gd" id="9_hulh5"]
+[ext_resource type="Script" uid="uid://d0k81q3fugtc3" path="res://scripts/levels/level_template.gd" id="1_g1ai2"]
+[ext_resource type="Texture2D" uid="uid://cbk57ypsurprj" path="res://assets/Fenix_Requiem_Assets_Acto1/04_Fondos_Acto1/1_cielo.png" id="2_fwulr"]
+[ext_resource type="Texture2D" uid="uid://yb8qwibrkibr" path="res://assets/Fenix_Requiem_Assets_Acto1/04_Fondos_Acto1/2_lejano.png" id="3_i403b"]
+[ext_resource type="Texture2D" uid="uid://b5rtgyhompffw" path="res://assets/Fenix_Requiem_Assets_Acto1/04_Fondos_Acto1/3_medio.png" id="4_2l0hg"]
+[ext_resource type="PackedScene" uid="uid://kbtcleeiyno4" path="res://scenes/components/killzone.tscn" id="5_7gsxw"]
+[ext_resource type="TileSet" uid="uid://crw1wwjrb6gm8" path="res://resources/tilesets/act1_tower.tres" id="7_j5y0x"]
+[ext_resource type="PackedScene" uid="uid://p66r61br31as" path="res://assets/player.tscn" id="8_mvorh"]
 [ext_resource type="PackedScene" path="res://scenes/pickups/echoes_pickup.tscn" id="10_yw11j"]
-[ext_resource type="Script" path="res://scripts/components/level_pickup.gd" id="11_icp1j"]
-[ext_resource type="PackedScene" path="res://scenes/components/checkpoint.tscn" id="12_4gpp4"]
-[ext_resource type="Script" path="res://scripts/components/checkpoint.gd" id="13_rdr40"]
+[ext_resource type="PackedScene" uid="uid://v7buehuva3mt" path="res://scenes/components/checkpoint.tscn" id="12_4gpp4"]
 
 [node name="LevelTemplate" type="Node2D" unique_id=1910135218]
 script = ExtResource("1_g1ai2")
@@ -49,11 +45,8 @@ position = Vector2(240, 135)
 scale = Vector2(0.75, 0.75)
 texture = ExtResource("4_2l0hg")
 
-[node name="Killzone" type="Area2D" parent="Environment" unique_id=1938422028 instance=ExtResource("5_7gsxw")]
+[node name="Killzone" parent="Environment" unique_id=1938422028 instance=ExtResource("5_7gsxw")]
 position = Vector2(640, 320)
-collision_layer = 0
-collision_mask = 2
-script = ExtResource("6_quo62")
 
 [node name="TileMaps" type="Node2D" parent="." unique_id=205824706]
 
@@ -72,28 +65,20 @@ collision_enabled = false
 [node name="SpawnPoint" type="Marker2D" parent="Entities" unique_id=1053547898]
 position = Vector2(96, 117)
 
-[node name="Player" type="CharacterBody2D" parent="Entities" unique_id=415045552 instance=ExtResource("8_mvorh")]
-z_index = 1
+[node name="Player" parent="Entities" unique_id=415045552 instance=ExtResource("8_mvorh")]
 position = Vector2(96, 117)
-script = ExtResource("9_hulh5")
 
 [node name="Pickups" type="Node2D" parent="Entities" unique_id=234320698]
 
-[node name="Echoes" type="Area2D" parent="Entities/Pickups" unique_id=586946371 instance=ExtResource("10_yw11j")]
+[node name="Echoes" parent="Entities/Pickups" unique_id=586946371 instance=ExtResource("10_yw11j")]
 position = Vector2(400, 96)
-collision_layer = 0
-collision_mask = 2
-script = ExtResource("11_icp1j")
 
 [node name="Enemies" type="Node2D" parent="." unique_id=1833103597]
 
 [node name="Checkpoints" type="Node2D" parent="." unique_id=1453242668]
 
-[node name="Checkpoint" type="Area2D" parent="Checkpoints" unique_id=1447149354 instance=ExtResource("12_4gpp4")]
+[node name="Checkpoint" parent="Checkpoints" unique_id=1447149354 instance=ExtResource("12_4gpp4")]
 position = Vector2(720, 128)
-collision_layer = 0
-collision_mask = 2
-script = ExtResource("13_rdr40")
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=895150946]
 layer = 10
@@ -103,6 +88,6 @@ offset_left = 8.0
 offset_top = 6.0
 offset_right = 8.0
 offset_bottom = 6.0
-theme_override_font_sizes/font_size = 10
 theme_override_colors/font_color = Color(1, 0.8235294, 0.24705882, 1)
+theme_override_font_sizes/font_size = 10
 text = "LEVEL TEMPLATE"

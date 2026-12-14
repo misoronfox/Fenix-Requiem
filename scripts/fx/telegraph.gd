@@ -43,6 +43,14 @@ func stop() -> void:
 	visible = false
 
 
+## Reorienta el aviso durante la preparación sin reiniciar su duración.
+func set_facing(new_facing: float) -> void:
+	if is_zero_approx(new_facing):
+		return
+	facing = signf(new_facing)
+	queue_redraw()
+
+
 func is_active() -> bool:
 	return _active
 

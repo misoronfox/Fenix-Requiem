@@ -1,15 +1,14 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://b1c10gwn2xveb"]
 
-[ext_resource type="Script" path="res://scripts/components/level_pickup.gd" id="1_pickup"]
+[ext_resource type="Script" uid="uid://bps5ae22bxo0g" path="res://scripts/components/level_pickup.gd" id="1_pickup"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_pickup"]
 radius = 11.0
 
-[node name="LevelPickup" type="Area2D"]
+[node name="LevelPickup" type="Area2D" unique_id=2145475747]
 collision_layer = 0
 collision_mask = 2
-monitoring = true
 script = ExtResource("1_pickup")
 
-[node name="Shape" type="CollisionShape2D" parent="."]
+[node name="Shape" type="CollisionShape2D" parent="." unique_id=547506559]
 shape = SubResource("CircleShape2D_pickup")

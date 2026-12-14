@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://rwdq6njw1rk1"]
 
-[ext_resource type="Script" path="res://tests/combat_hitbox_test.gd" id="1"]
+[ext_resource type="Script" uid="uid://busvx78d3vixq" path="res://tests/combat_hitbox_test.gd" id="1"]
 
-[node name="CombatHitboxTest" type="Node"]
+[node name="CombatHitboxTest" type="Node" unique_id=1010855931]
 script = ExtResource("1")

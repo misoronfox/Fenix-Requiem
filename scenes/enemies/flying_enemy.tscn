@@ -1,6 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dsewymxwhs57d"]
 
-[ext_resource type="Script" path="res://scripts/enemies/archetypes/flying_enemy.gd" id="1"]
+[ext_resource type="Script" uid="uid://c6fh84j8nmkg2" path="res://scripts/enemies/archetypes/flying_enemy.gd" id="1"]
 
-[node name="FlyingEnemy" type="CharacterBody2D"]
+[sub_resource type="RectangleShape2D" id="BodyShape"]
+size = Vector2(12, 20)
+
+[node name="FlyingEnemy" type="CharacterBody2D" unique_id=1807587291]
 script = ExtResource("1")
+
+[node name="BodyShape" type="CollisionShape2D" parent="." unique_id=1540245679]
+position = Vector2(0, 1)
+shape = SubResource("BodyShape")
